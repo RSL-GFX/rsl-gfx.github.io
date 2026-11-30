@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796043022">
+<meta name="rsl-build" content="1796043595">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -935,7 +935,7 @@ function resolvedDay(mw){const days=mwDays(mw);if(O.day!=='auto'&&days.includes(
  const p=ms.filter(isPlayed);return p.length?p[p.length-1].date:days[0];}
 function opts(){const mw=resolvedMw();return{...O,achBoxS:O.achBoxS,achBoxY:O.achBoxY,rawMw:O.mw,mw,day:resolvedDay(mw),photoY:O.photoY/100,photoZ:O.photoZ/100,photoX:O.photoX/100};}
 let drawQueued=false;function scheduleDraw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;drawPreview();});}
-function drawPreview(){drawTo($('#cv'),opts());}
+function drawPreview(){const cv=$('#cv'),T=TEMPLATES[O.tpl],w=(cv.clientWidth||540)*(window.devicePixelRatio||1);drawTo(cv,opts(),Math.min(1,Math.max(1080,w)/T.W));} // preview drawn at screen resolution so it stays sharp
 function renderStudio(){
  $('#tpls').innerHTML=Object.entries(TEMPLATES).filter(([k,v])=>!v.hidden).map(([k,v])=>`<button class="tpl ${k===O.tpl||(groupOf(O.tpl)&&groupOf(O.tpl).tile===k)?'on':''}" data-tpl="${k}"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('');
  const isT=O.tpl==='table',isTG=TABLE_GROUP.includes(O.tpl),isThumb=O.tpl==='thumb';if(TEMPLATES[O.tpl].enOnly)O.lang='en';const mw=resolvedMw();
@@ -1025,10 +1025,10 @@ function syncPhotoX(){$('#o-photo-x-wrap').style.display=(O.photoZ>100||PANX.inc
 $('#o-photo-z').oninput=e=>{O.photoZ=+e.target.value;if(O.photoZ<=100&&!PANX.includes(O.tpl))O.photoX=50,$('#o-photo-x').value=50;syncPhotoX();scheduleDraw();};
 $('#o-photo-x').oninput=e=>{O.photoX=+e.target.value;scheduleDraw();};
 $('#o-photo-reset').onclick=()=>{O.photoZ=100;O.photoX=50;O.photoY=30;renderStudio();scheduleDraw();};
-$('#o-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await resizeImage(f,3400,'image/jpeg',0.86);PHOTO_MEM[O.tpl]=d;e.target.value='';
+$('#o-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await resizeImage(f,O.tpl==='thumb'?4096:3400,'image/jpeg',O.tpl==='thumb'?0.94:0.86);PHOTO_MEM[O.tpl]=d;e.target.value='';
  if(O.tpl==='achB'){PHOTO_MEM.achP=false;renderStudio();runCutout();return;}renderStudio();};
 function canvasBlob(cv,type,q){return new Promise(r=>cv.toBlob(r,type||'image/png',q));}
-const jpg=cv=>canvasBlob(cv,'image/jpeg',0.9);
+const jpg=(cv,q)=>canvasBlob(cv,'image/jpeg',q||0.9);
 async function saveBlob(name,blob){
  if(DL){try{await DL.save({filename:name,data:blob});toast('Saved '+name);return;}
   catch(e){const c=e&&e.code;if(c==='declined'){toast('Download cancelled');return;}if(c==='rate_limited'){toast('A download is already waiting. Try again in a moment.');return;}}}
@@ -1036,7 +1036,7 @@ async function saveBlob(name,blob){
  const url=URL.createObjectURL(blob);const isImg=blob.type.startsWith('image/');
  openDlg(`<h2>${esc(name)}</h2><p class="note" style="margin-top:0">${isImg?'Right-click the image (or long-press on a phone) and choose Save.':'Click the link to download.'}</p>${isImg?`<img src="${url}" alt="">`:`<p><a class="btn pri" href="${url}" download="${esc(name)}">Download ${esc(name)}</a></p>`}<div class="btns"><button class="btn" data-close>Close</button></div>`);}
 function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
-function exportScale(o){return 2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080)
+function exportScale(o){return o.tpl==='thumb'?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
 function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
  if(o.tpl==='cmp')return `RSL_Comparison_${(O.cmp.p[0].en||'P1').replace(/\W+/g,'')}_${(O.cmp.p[1].en||'P2').replace(/\W+/g,'')}`;
@@ -1045,7 +1045,7 @@ function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_
  if(o.tpl==='top4'||o.tpl==='bot4')return `RSL_Table_${o.tpl==='top4'?'Top4':'Bottom4'}_MW${pad2(tableRows(o).mw)}`;
  if(o.tpl==='ft'){const m=ftMatch(o);return `RSL_FullTime_MW${pad2(o.mw)}_${m?(team(m.home)?.short+'-'+team(m.away)?.short):''}`;}
  if(o.tpl==='table')return `RSL_Table_MW${pad2(tableRows(o).mw)}`;const T=TEMPLATES[o.tpl];return `RSL_${T.fix?'Fixtures':'Results'}_MW${pad2(o.mw)}${T.day?'_'+weekday(o.day):''}`;}
-$('#b-png').onclick=async()=>{await fontsReady;const o=opts();await Promise.all(collectImgs(o).map(loadImg));const cv=document.createElement('canvas');drawTo(cv,o,exportScale(o));saveBlob(fileName(o)+'.jpg',await jpg(cv));};
+$('#b-png').onclick=async()=>{await fontsReady;const o=opts();await Promise.all(collectImgs(o).map(loadImg));const cv=document.createElement('canvas');drawTo(cv,o,exportScale(o));saveBlob(fileName(o)+'.jpg',await jpg(cv,o.tpl==='thumb'?0.95:0.9));};
 $('#b-zip').onclick=async()=>{if(!window.JSZip){toast('The ZIP library didn\'t load. Download each day one at a time instead.');return;}
  await fontsReady;const o0=opts();await Promise.all(collectImgs(o0).map(loadImg));const zip=new JSZip();const cv=document.createElement('canvas');
  for(const d of mwDays(o0.mw)){const o={...o0,day:d,dayLabel:''};if(!dayMatches(o).length)continue;drawTo(cv,o,exportScale(o));zip.file(fileName(o)+'.jpg',await jpg(cv));}
