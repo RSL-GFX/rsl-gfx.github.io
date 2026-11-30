@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796042491">
+<meta name="rsl-build" content="1796042904">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -769,9 +769,9 @@ function drawGS(c,o){
  const W=3168,H=3960,ar=o.lang==='ar',X=v=>ar?W-v:v,N=Math.max(2,Math.min(5,+o.gsN||5));c.direction='ltr';
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  const TOP=420,AREA=3430,pitch=AREA/N,rowTop=i=>TOP+i*pitch,rowBot=i=>i===N-1?H:TOP+(i+1)*pitch;
- const PW=2000; // photo area (under the panel's soft left edge)
- if(!o.gsSplit)cover(c,img(photoSrc('gs')),ar?W-PW-200:0,0,PW+200,H,o.photoY,o.photoZ,o.photoX);
- else for(let i=0;i<N;i++){const y0=i===0?0:rowTop(i)+3,y1=rowBot(i)-3;cover(c,img(photoSrc('gs'+(i+1))),ar?W-PW-200:0,y0,PW+200,y1-y0,o.photoY,o.photoZ,o.photoX);}
+ const PW=1971,PX=ar?W-PW:0; // photo area = the visible part beside the stats panel (only its soft edge overlaps), so centring and left/right work on what you see
+ if(!o.gsSplit)cover(c,img(photoSrc('gs')),PX,0,PW,H,o.photoY,o.photoZ,o.photoX);
+ else for(let i=0;i<N;i++){const y0=i===0?0:rowTop(i)+3,y1=rowBot(i)-3;cover(c,img(photoSrc('gs'+(i+1))),PX,y0,PW,y1-y0,o.photoY,o.photoZ,o.photoX);}
  const pn=img(A.panelGS);if(pn){c.save();if(ar){c.translate(W,0);c.scale(-1,1);}c.drawImage(pn,1736,0,1432,H);c.restore();}
  const rl=img(A.rsl);if(rl)contain(c,rl,X(2173),214,285,252);
  // title
@@ -887,7 +887,7 @@ function drawCmp(c,o){
 /* ---- Highlights thumbnail (thumbnail psd, 3840 x 2160, English only) ---- */
 function drawThumb(c,o){
  const W=3840,H=2160;c.direction='ltr';c.fillStyle='#05080e';c.fillRect(0,0,W,H);
- cover(c,img(photoSrc('thumb')),0,0,W,H,o.photoY,o.photoZ,o.photoX);
+ cover(c,img(photoSrc('thumb')),1185,0,W-1185,H,o.photoY,o.photoZ,o.photoX); // visible area right of the panel (tucked under its rounded corners)
  const pn=img(A.panelThumb);c.save();rr(c,-200,0,1335+200,H,[0,150,150,0]);c.clip();if(pn)c.drawImage(pn,0,0,1335,H);else{c.fillStyle='#0b0f17';c.fillRect(0,0,1335,H);}c.restore();
  const rl=img(A.rsl);if(rl)contain(c,rl,191.5,172.5,213,189);
  const title=(o.title||'HIGHLIGHTS').toUpperCase();
@@ -1020,8 +1020,9 @@ $('#o-src').onchange=e=>{O.src=e.target.value;renderStudio();};
 $('#o-title').oninput=e=>{O.title=e.target.value;scheduleDraw();};
 $('#o-daylbl').oninput=e=>{O.dayLabel=e.target.value;scheduleDraw();};
 $('#o-photo-y').oninput=e=>{O.photoY=+e.target.value;scheduleDraw();};
-function syncPhotoX(){$('#o-photo-x-wrap').style.display=O.photoZ>100?'':'none';}
-$('#o-photo-z').oninput=e=>{O.photoZ=+e.target.value;if(O.photoZ<=100)O.photoX=50,$('#o-photo-x').value=50;syncPhotoX();scheduleDraw();};
+const PANX=['gs','thumb']; // photo box narrower than the photo: left/right works without zooming
+function syncPhotoX(){$('#o-photo-x-wrap').style.display=(O.photoZ>100||PANX.includes(O.tpl))?'':'none';}
+$('#o-photo-z').oninput=e=>{O.photoZ=+e.target.value;if(O.photoZ<=100&&!PANX.includes(O.tpl))O.photoX=50,$('#o-photo-x').value=50;syncPhotoX();scheduleDraw();};
 $('#o-photo-x').oninput=e=>{O.photoX=+e.target.value;scheduleDraw();};
 $('#o-photo-reset').onclick=()=>{O.photoZ=100;O.photoX=50;O.photoY=30;renderStudio();scheduleDraw();};
 $('#o-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await resizeImage(f,3400,'image/jpeg',0.86);PHOTO_MEM[O.tpl]=d;e.target.value='';
