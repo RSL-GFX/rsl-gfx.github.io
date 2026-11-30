@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1795432179">
+<meta name="rsl-build" content="1796041751">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,6 +213,7 @@ body.team #nav{display:none}
         <div class="btns"><label class="btn sm">Photo · player 1<input type="file" accept="image/*" data-slot="cmp1" hidden></label><label class="btn sm">Photo · player 2<input type="file" accept="image/*" data-slot="cmp2" hidden></label></div>
       </div>
       <div id="o-gs-wrap">
+        <label class="f"><span>Stat</span><select id="o-gsstat"><option value="goals">Top scorers (goals)</option><option value="assists">Top assists</option><option value="cs">Top clean sheets</option></select></label>
         <div class="row"><label class="f"><span>Players</span><select id="o-gsn"><option value="5">Top 5</option><option value="4">Top 4</option><option value="3">Top 3</option><option value="2">Top 2</option></select></label>
         <label class="f"><span>Photos</span><select id="o-gssplit"><option value="0">One photo</option><option value="1">One per player</option></select></label></div>
         <div id="o-gs-names"></div>
@@ -755,6 +756,15 @@ function drawShort(c,o,bottom){
 }
 /* ---- Top goalscorers (goalscorers psd, 3168 x 3960; English layout, Arabic is the mirror) ---- */
 function scorersList(){return (S.scorers&&Array.isArray(S.scorers.list))?S.scorers.list:[];}
+const GS_STAT={goals:{en:'TOP GOAL SCORERS',ar:'ترتيب الهدافين',unit:'goals',file:'TopScorers',key:'list',f:'goals'},
+ assists:{en:'TOP ASSISTS',ar:'ترتيب صناع الأهداف',unit:'assists',file:'TopAssists',key:'assists',f:'assists'},
+ cs:{en:'MOST CLEAN SHEETS',ar:'الأكثر حفاظاً على نظافة الشباك',unit:'clean sheets',file:'TopCleanSheets',key:'cleanSheets',f:'cs'}};
+// Synced list for the chosen stat (goals today; assists / clean sheets when the sync provides them)
+function gsSynced(st){const sc=S.scorers||{},l=sc[GS_STAT[st].key];return Array.isArray(l)?l.map(g=>({...g,val:g[GS_STAT[st].f]??g.value})):[];}
+// One row = synced data, overridden by whatever was typed or picked in the options
+function gsRows(o,N){const st=o.gsStat||'goals',D=(o.gsD||{})[st]||{},L=gsSynced(st),ar=o.lang==='ar';
+ return Array.from({length:N},(_,i)=>{const g=L[i]||{},nm=((D[o.lang]||[])[i]||'').trim()||(ar?(g.ar||g.en):g.en)||'',tm=(D.team||[])[i]||g.team||'',v=((D.val||[])[i]??'').toString().trim()||(g.val!=null?String(g.val):'');
+  return (nm||tm||v)?{name:nm,team:tm,val:v}:null;});}
 function drawGS(c,o){
  const W=3168,H=3960,ar=o.lang==='ar',X=v=>ar?W-v:v,N=Math.max(2,Math.min(5,+o.gsN||5));c.direction='ltr';
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
@@ -766,7 +776,7 @@ function drawGS(c,o){
  const rl=img(A.rsl);if(rl)contain(c,rl,X(2173),214,285,252);
  // title
  // title: split into two balanced lines; shrinks to fit when it's long
- const tw=(o.title||(ar?'ترتيب الهدافين':'TOP GOAL SCORERS')).trim().split(/\s+/);let t1=tw.join(' '),t2='';if(tw.length>1){setF(c,ar?FT.arTitle:FT.title,96);let best=1e9; // split into two lines of similar width
+ const tw=(o.title||GS_STAT[o.gsStat||'goals'][ar?'ar':'en']).trim().split(/\s+/);let t1=tw.join(' '),t2='';if(tw.length>1){setF(c,ar?FT.arTitle:FT.title,96);let best=1e9; // split into two lines of similar width
   for(let j=1;j<tw.length;j++){const a1=tw.slice(0,j).join(' '),a2=tw.slice(j).join(' ');const m=Math.max(c.measureText(ar?a1:a1.toUpperCase()).width,c.measureText(ar?a2:a2.toUpperCase()).width);if(m<best-1){best=m;t1=a1;t2=a2;}}}
  const TMAX=W-70-2392;
  if(ar){c.direction='rtl';const ts=Math.min(fitSize(c,FT.arTitle,t1,96,TMAX),t2?fitSize(c,FT.arTitle,t2,96,TMAX):96);
@@ -775,15 +785,15 @@ function drawGS(c,o){
  else{const T1=t1.toUpperCase(),T2=t2.toUpperCase();c.save();c.translate(2392,0);c.scale(1.066,1);
   const ts=Math.min(fitSize(c,FT.title,T1,96.4,TMAX/1.066),T2?fitSize(c,FT.title,T2,96.4,TMAX/1.066):96.4);
   if(T2){gradText(c,T1,0,205,FT.title,ts,{stops:GRAD});gradText(c,T2,0,205+ts*0.985,FT.title,ts,{stops:GRAD});}else gradText(c,T1,0,255,FT.title,ts,{stops:GRAD});c.restore();}
- const L=scorersList().slice(0,N);
+ const L=gsRows(o,N);
  const k=Math.min(1.3,pitch/686);
  for(let i=0;i<N;i++){
   if(i>0){c.fillStyle='rgba(130,160,220,0.30)';c.fillRect(ar?0:1971,rowTop(i)-2,W-1971,4);}
   const g=L[i];if(!g)continue;const t=team(g.team);
-  const top=rowTop(i),bot=Math.min(rowBot(i),H-20);const nm=((o.gsNames||{})[o.lang]||[])[i]||(ar?(g.ar||g.en):g.en)||'';
+  const top=rowTop(i),bot=Math.min(rowBot(i),H-20);const nm=g.name;
   c.save();c.translate(X(1971),top);c.scale(ar?-k:k,k); // club tile at the top of the row, flush with the panel edge
   rr(c,0,10,234,178,[0,30,30,0]);c.fillStyle=(t&&t.color)||'#444';c.fill();
-  c.save();if(ar){c.scale(-1,1);}const cs=isTile(t,'logo')?130/TILE:130;contain(c,img(logoColor(t)),ar?-117:117,99,cs,cs);c.restore();
+  if(t){c.save();if(ar){c.scale(-1,1);}const cs=isTile(t,'logo')?130/TILE:130;contain(c,img(logoColor(t)),ar?-117:117,99,cs,cs);c.restore();}
   c.restore();
   const nx=X(1971+287*k),maxW=(W-60)-(1971+287*k);
   if(ar){c.direction='rtl';txt(c,nm,nx,top+131*k,FT.boldAr,98*k,'#ffffff','right','alphabetic',maxW);c.direction='ltr';}
@@ -791,7 +801,7 @@ function drawGS(c,o){
   const NS=492*Math.min(k,1.05),capH=NS*0.72; // number size stays close to Top 5, right under the name
   const by0=top+188*k+40+capH,cx=X(2608),by=N<5?by0+Math.max(0,(bot-60)-by0)*0.4:by0; // fewer players: move it part of the way into the spare room
   c.save();c.translate(cx,by);c.scale(1.066,1);const gr=c.createLinearGradient(-200*k,0,200*k,-380*k);gr.addColorStop(0,'#ffffff');gr.addColorStop(0.45,'#f6f8fd');gr.addColorStop(1,'#d6e4ff');
-  txt(c,String(g.goals??''),0,0,FT.score,NS,gr,'center','alphabetic',2*(W-60-2608)/1.066);c.restore();
+  txt(c,g.val,0,0,FT.score,NS,gr,'center','alphabetic',2*(W-60-2608)/1.066);c.restore();
  }
 }
 /* ---- Achievement (Q psd, 1080 x 1350): box at the bottom, or box at the top with the player cut-out in front ---- */
@@ -900,7 +910,7 @@ const TEMPLATES={
  achA:{name:'Achievement',desc:'Standout moments',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,false)},
  achB:{hidden:true,name:'Achievement',desc:'Player in front',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,true)},
  cmp:{name:'Comparison',desc:'Two players',W:2112,H:2640,draw:drawCmp},
- gs:{name:'Top scorers',desc:'Goalscorers',W:3168,H:3960,draw:drawGS},
+ gs:{name:'Top players',desc:'Player leaderboards',W:3168,H:3960,draw:drawGS},
  thumb:{hidden:true,name:'Thumbnail',desc:'Highlights',W:3840,H:2160,draw:drawThumb,enOnly:true},
  top4:{name:'Top 4',desc:'Short table',W:2160,H:2700,draw:(c,o)=>drawShort(c,o,false),hidden:true,table:true},
  bot4:{name:'Bottom 4',desc:'Short table',W:2160,H:2700,draw:(c,o)=>drawShort(c,o,true),hidden:true,table:true}
@@ -918,7 +928,7 @@ function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.
 
 /* ============ studio UI ============ */
 const O={achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
- rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},gsNames:{en:[],ar:[]},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
+ rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
 function resolvedDay(mw){const days=mwDays(mw);if(O.day!=='auto'&&days.includes(O.day))return O.day;const ms=mwMatches(mw);
  if(TEMPLATES[O.tpl].fix){const u=ms.find(m=>!isPlayed(m));return u?u.date:days[0];}
@@ -936,13 +946,13 @@ function renderStudio(){
  $('#o-lang').value=O.lang;renderGS();renderCmp();renderAch();$('#o-lang-wrap').style.display=isThumb?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===O.tpl?'selected':''}>${esc(l)}</option>`).join('');}}$('#o-src-wrap').style.display=isTG?'':'none';$('#o-src').value=O.src;$('#o-photo-y').value=O.photoY;$('#o-photo-z').value=O.photoZ;$('#o-photo-x').value=O.photoX;syncPhotoX();
  $('#b-zip').style.display=isDay?'':'none';
  const AR=O.lang==='ar';
- $('#o-title').placeholder=isThumb?'HIGHLIGHTS':isTG?(AR?`الجولة ${tableRows(opts()).mw}`:`MW ${tableRows(opts()).mw}`):O.tpl==='dayfix'?(AR?`الجولة ${mw}`:`MW ${mw}`):O.tpl==='mwfix'?(AR?'المباريات':'FIXTURES'):(AR?'النتائج':'RESULTS');$('#o-daylbl').placeholder=isDay?(AR?weekdayAr(rd):weekday(rd)):(AR?`الجولة ${mw}`:`MW ${mw}`);
+ $('#o-title').placeholder=O.tpl==='gs'?GS_STAT[O.gsStat][AR?'ar':'en']:isThumb?'HIGHLIGHTS':isTG?(AR?`الجولة ${tableRows(opts()).mw}`:`MW ${tableRows(opts()).mw}`):O.tpl==='dayfix'?(AR?`الجولة ${mw}`:`MW ${mw}`):O.tpl==='mwfix'?(AR?'المباريات':'FIXTURES'):(AR?'النتائج':'RESULTS');$('#o-daylbl').placeholder=isDay?(AR?weekdayAr(rd):weekday(rd)):(AR?`الجولة ${mw}`:`MW ${mw}`);
  const o=opts();let hint='';
  if(isTG){const T=tableRows(o);hint=(O.tpl!=='table'?(O.tpl==='top4'?'Top 4 of the ':'Bottom 4 of the '):'')+T.official?`Official SAFF table after matchweek ${T.mw}${S.sync&&S.sync.at?', synced '+new Date(S.sync.at).toLocaleString():''}.`:`Calculated from every result up to matchweek ${o.mw} (points, goal difference, goals scored). Set Matchweek to Automatic to use the official SAFF table.`;}
  else if(!isDay){const ms=mwMatches(o.mw);hint=`${ms.length} matches in matchweek ${o.mw}${ms.some(m=>!isPlayed(m))&&O.tpl==='mwres'?' (unplayed matches show their kick-off time)':''}.`;}
  else{const n=dayMatches(o).length;hint=`${n} match${n===1?'':'es'} on ${weekday(o.day)} ${o.day||''}. Cards resize to fit the number of matches.`;}
  if(O.tpl==='cmp')hint='Type the players and stats. Add or remove rows: the box grows or shrinks to fit.';
- if(O.tpl==='gs'){const sc=S.scorers;hint=sc&&sc.list&&sc.list.length?`Top scorers from spl.com.sa${sc.at?', updated '+new Date(sc.at).toLocaleString():''}.`:'No goalscorer stats yet. They load with the next spl.com.sa sync.';}
+ if(O.tpl==='gs'){const sc=S.scorers,L=gsSynced(O.gsStat);hint=L.length?`Filled from spl.com.sa${sc&&sc.at?', updated '+new Date(sc.at).toLocaleString():''}. Type over any name or number, or pick another club logo.`:'Type each player\'s name and number and pick their club logo.';}
  if(O.tpl==='ft'){const m=ftMatch(o);hint=m&&!isPlayed(m)?'This match has no result yet; the score appears once it is played.':'Pick the match, then type the scorers. The score comes from the synced results.';}
  $('#o-hint').textContent=hint;
  renderFT(o);
@@ -965,7 +975,7 @@ $('#o-ach-bs').oninput=e=>{O.achBoxS=+e.target.value;scheduleDraw();};$('#o-ach-
 ['t','s'].forEach(k=>{$('#o-ach-'+k).oninput=e=>{O.ach[O.lang==='ar'?'ar':'en'][k]=e.target.value;scheduleDraw();};});
 $('#o-ach-auto').onclick=()=>runCutout();
 $('#o-ach-cut').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const d=await resizeImage(f,2400,'image/png');PHOTO_MEM.achP=d;e.target.value='';renderStudio();});
-function renderCmp(){const on=O.tpl==='cmp';$('#o-cmp-wrap').style.display=on?'':'none';$('#o-mw').closest('label').style.display=(on||O.tpl==='achA'||O.tpl==='achB')?'none':'';if(!on)return;
+function renderCmp(){const on=O.tpl==='cmp';$('#o-cmp-wrap').style.display=on?'':'none';$('#o-mw').closest('label').style.display=(on||O.tpl==='achA'||O.tpl==='achB'||O.tpl==='gs')?'none':'';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-cmp-wrap').contains(ae))return;const L=O.lang,C=O.cmp; // don't rebuild while typing
  $('#o-cmp-players').innerHTML=C.p.map((p,j)=>`<div class="row"><label class="f" style="flex:0 0 42%"><span>Player ${j+1} club</span><select data-cp="${j}" data-f="team">${S.teams.map(t=>`<option value="${t.id}" ${t.id===p.team?'selected':''}>${esc(t.en)}</option>`).join('')}</select></label><label class="f"><span>Name${L==='ar'?' (Arabic)':''}</span><input type="text" data-cp="${j}" data-f="${L}" ${L==='ar'?'dir="rtl"':''} value="${esc(p[L]||'')}"></label></div>`).join('');
@@ -975,16 +985,22 @@ $('#o-cmp-wrap').addEventListener('change',e=>{const d=e.target.dataset;if(d.cp!
  const k=d.slot;if(k&&e.target.files&&e.target.files[0]){resizeImage(e.target.files[0],3400,'image/jpeg',0.86).then(u=>{PHOTO_MEM[k]=u;e.target.value='';renderStudio();});}});
 $('#o-cmp-wrap').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){if(O.cmp.rows.length>1){O.cmp.rows.splice(+b.dataset.del,1);document.activeElement.blur();renderStudio();}else toast('Keep at least one row.');}});
 $('#o-cmp-add').onclick=()=>{if(O.cmp.rows.length>=8){toast('Up to 8 rows.');return;}O.cmp.rows.push({en:'',ar:'',l:'0',r:'0'});renderStudio();const ins=$$('#o-cmp-rows input[data-f="'+O.lang+'"]');ins[ins.length-1]?.focus();};
-function renderGS(){const on=O.tpl==='gs';$('#o-gs-wrap').style.display=on?'':'none';if(!on)return;
- $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='';$('#o-title').placeholder=O.lang==='ar'?'ترتيب الهدافين':'TOP GOAL SCORERS';
+function renderGS(){const on=O.tpl==='gs';$('#o-gs-wrap').style.display=on?'':'none';if(!on)return;$('#o-mw').closest('label').style.display='none';
+ $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='';$('#o-title').placeholder=GS_STAT[O.gsStat][O.lang==='ar'?'ar':'en'];$('#o-gsstat').value=O.gsStat;
  renderGSNames();
  $('#o-gsn').value=String(O.gsN);$('#o-gssplit').value=O.gsSplit?'1':'0';
  $('#o-photo').closest('.btns').style.display=O.gsSplit?'none':'';
- const L=scorersList();$('#o-gs-uploads').innerHTML=O.gsSplit?Array.from({length:O.gsN},(_,i)=>`<label class="btn sm">Photo ${i+1}${L[i]?' · '+esc(L[i].en):''}<input type="file" accept="image/*" data-slot="gs${i+1}" hidden></label>`).join(''):'';}
-function renderGSNames(){const L=scorersList(),ar=O.lang==='ar',cur=(O.gsNames[O.lang]||[]);
- if($('#o-gs-names').contains(document.activeElement))return;
- $('#o-gs-names').innerHTML=Array.from({length:O.gsN},(_,i)=>{const d=L[i]?(ar?(L[i].ar||L[i].en):L[i].en):'';return `<label class="f"><span>Player ${i+1} name${L[i]?' · '+L[i].goals+' goals':''}</span><input type="text" data-gsi="${i}" ${ar?'dir="rtl"':''} value="${esc(cur[i]||'')}" placeholder="${esc(d)}"></label>`}).join('');}
-$('#o-gs-names').addEventListener('input',e=>{const i=+e.target.dataset.gsi;if(isNaN(i))return;(O.gsNames[O.lang]=O.gsNames[O.lang]||[])[i]=e.target.value;scheduleDraw();});
+ const L=gsSynced(O.gsStat);$('#o-gs-uploads').innerHTML=O.gsSplit?Array.from({length:O.gsN},(_,i)=>`<label class="btn sm">Photo ${i+1}${L[i]?' · '+esc(L[i].en):''}<input type="file" accept="image/*" data-slot="gs${i+1}" hidden></label>`).join(''):'';}
+function renderGSNames(){const st=O.gsStat,L=gsSynced(st),ar=O.lang==='ar',D=O.gsD[st],U=GS_STAT[st].unit;
+ const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('#o-gs-names').contains(ae))return; // don't rebuild while typing
+ $('#o-gs-names').innerHTML=Array.from({length:O.gsN},(_,i)=>{const g=L[i]||{},dn=ar?(g.ar||g.en||''):(g.en||''),tm=D.team[i]||'';
+  return `<label class="f" style="margin-top:6px"><span>Player ${i+1}${g.en?' · '+esc(g.en)+' · '+g.val+' '+U:''}</span></label><div class="row">
+  <input type="text" data-gsi="${i}" data-f="${O.lang}" ${ar?'dir="rtl"':''} value="${esc(D[O.lang][i]||'')}" placeholder="${esc(dn||(ar?'اسم اللاعب':'Name'))}">
+  <select data-gsi="${i}" data-f="team" style="flex:0 0 34%" title="Club logo"><option value="">${g.team?'Club · '+esc((team(g.team)||{}).en||g.team):'Club…'}</option>${S.teams.map(t=>`<option value="${t.id}" ${t.id===tm?'selected':''}>${esc(t.en)}</option>`).join('')}</select>
+  <input type="text" inputmode="numeric" data-gsi="${i}" data-f="val" value="${esc(D.val[i]??'')}" placeholder="${g.val!=null?esc(String(g.val)):'0'}" style="flex:0 0 16%;text-align:center" title="${U}"></div>`}).join('');}
+$('#o-gs-names').addEventListener('input',e=>{const d=e.target.dataset,i=+d.gsi;if(isNaN(i)||!d.f)return;O.gsD[O.gsStat][d.f][i]=e.target.value;scheduleDraw();});
+$('#o-gs-names').addEventListener('change',e=>{const d=e.target.dataset,i=+d.gsi;if(isNaN(i)||d.f!=='team')return;O.gsD[O.gsStat].team[i]=e.target.value;renderGSNames();scheduleDraw();});
+$('#o-gsstat').onchange=e=>{O.gsStat=e.target.value;O.title='';$('#o-title').value='';renderStudio();};
 $('#o-gsn').onchange=e=>{O.gsN=+e.target.value;renderStudio();};
 $('#o-gssplit').onchange=e=>{O.gsSplit=e.target.value==='1';renderStudio();};
 $('#o-gs-uploads').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],k=e.target.dataset.slot;if(!f||!k)return;const d=await resizeImage(f,3400,'image/jpeg',0.86);PHOTO_MEM[k]=d;e.target.value='';renderStudio();});
@@ -1023,7 +1039,7 @@ function exportScale(o){return 2160/TEMPLATES[o.tpl].W;} // every export is 2160
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
 function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
  if(o.tpl==='cmp')return `RSL_Comparison_${(O.cmp.p[0].en||'P1').replace(/\W+/g,'')}_${(O.cmp.p[1].en||'P2').replace(/\W+/g,'')}`;
- if(o.tpl==='gs')return `RSL_TopScorers_Top${o.gsN}`;
+ if(o.tpl==='gs')return `RSL_${GS_STAT[o.gsStat||'goals'].file}_Top${o.gsN}`;
  if(o.tpl==='thumb'){const m=ftMatch(o);return `RSL_Thumbnail_MW${pad2(o.mw)}_${m?(team(m.home)?.short+'-'+team(m.away)?.short):''}`;}
  if(o.tpl==='top4'||o.tpl==='bot4')return `RSL_Table_${o.tpl==='top4'?'Top4':'Bottom4'}_MW${pad2(tableRows(o).mw)}`;
  if(o.tpl==='ft'){const m=ftMatch(o);return `RSL_FullTime_MW${pad2(o.mw)}_${m?(team(m.home)?.short+'-'+team(m.away)?.short):''}`;}
