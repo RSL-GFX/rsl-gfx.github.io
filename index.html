@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796041751">
+<meta name="rsl-build" content="1796042491">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -952,7 +952,7 @@ function renderStudio(){
  else if(!isDay){const ms=mwMatches(o.mw);hint=`${ms.length} matches in matchweek ${o.mw}${ms.some(m=>!isPlayed(m))&&O.tpl==='mwres'?' (unplayed matches show their kick-off time)':''}.`;}
  else{const n=dayMatches(o).length;hint=`${n} match${n===1?'':'es'} on ${weekday(o.day)} ${o.day||''}. Cards resize to fit the number of matches.`;}
  if(O.tpl==='cmp')hint='Type the players and stats. Add or remove rows: the box grows or shrinks to fit.';
- if(O.tpl==='gs'){const sc=S.scorers,L=gsSynced(O.gsStat);hint=L.length?`Filled from spl.com.sa${sc&&sc.at?', updated '+new Date(sc.at).toLocaleString():''}. Type over any name or number, or pick another club logo.`:'Type each player\'s name and number and pick their club logo.';}
+ if(O.tpl==='gs'){const sc=S.scorers,L=gsSynced(O.gsStat);hint=L.length?`Filled from ${O.gsStat==='cs'?((sc&&sc.csSource)||'fotmob.com'):'spl.com.sa'}${sc&&sc.at?', updated '+new Date(sc.at).toLocaleString():''}. Type over any name or number, or pick another club logo.`:'Type each player\'s name and number and pick their club logo.';}
  if(O.tpl==='ft'){const m=ftMatch(o);hint=m&&!isPlayed(m)?'This match has no result yet; the score appears once it is played.':'Pick the match, then type the scorers. The score comes from the synced results.';}
  $('#o-hint').textContent=hint;
  renderFT(o);
