@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796044771">
+<meta name="rsl-build" content="1796044960">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,6 +216,7 @@ body.team #nav{display:none}
         <div id="o-stat-player"></div>
         <label class="f"><span>Stats</span></label><div id="o-stat-rows"></div>
         <div class="btns" style="margin-top:8px"><button class="btn sm" id="o-stat-add" type="button">+ Add stat</button></div>
+        <label class="f"><span>Box position (up / down)</span><input type="range" id="o-stat-y" min="0" max="100" value="50" style="width:100%"></label>
       </div>
       <div id="o-gs-wrap">
         <label class="f"><span>Stat</span><select id="o-gsstat"><option value="goals">Top scorers (goals)</option><option value="assists">Top assists</option><option value="cs">Top clean sheets</option></select></label>
@@ -890,6 +891,7 @@ function drawCmp(c,o){
   else{c.save();c.translate(1056,by-34);c.scale(0.7,1);txt(c,lb,0,0,{fam:'"LamaSans-Regular","LamaSans-Medium",sans-serif',w:400,st:'normal'},80,'#eef0f4','center','alphabetic',600/0.7);c.restore();}});
 }
 /* ---- Player stats (STAT psd, 3240 x 4050; English layout, Arabic is the mirror). The box grows or shrinks with the number of stats ---- */
+let STAT_RANGE={tMin:70,tMax:2000};
 const STF={fam:'"RSL-NumIt","RSL-Title","Archivo",sans-serif',w:900,st:'extra-expanded'}; // numbers; % and other signs fall back to Lama Sans
 function lightColor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return false;const v=parseInt(m[1],16),r=v>>16,g=v>>8&255,b=v&255;return (0.299*r+0.587*g+0.114*b)>165;}
 function drawStat(c,o){
@@ -897,21 +899,30 @@ function drawStat(c,o){
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  cover(c,img(photoSrc('stat')),0,0,W,H,o.photoY,o.photoZ,o.photoX); // full frame: the box doesn't reach the top or bottom
  // vertical layout (PSD px): header 223, 179 to the first number, item = number 459 + 120 + label 97, 278 between items, 263 + logo 265 + 169 at the bottom
- const BX=2040,BW=1200,TOP=296,HDR=223,CX=2641;
+ const BX=2040,BW=1200,TOP0=296,HDR=223,CX=2641;
  // each number shrinks to fit the box width; a smaller number takes less room (as "90%" does in the PSD)
  const caps=rows.map(r=>{const str=String(r.n??'');if(!str)return 459;const s0=fitSize(c,STF,str,459/0.72,870/1.066);return s0*0.72;});
  const item=(cp)=>cp+(120-(1-cp/459)*40)+97,gapA=(cp)=>278+(1-cp/459)*42;
  const need=k=>HDR+179*k+caps.reduce((a,cp,i)=>a+item(cp)*k+(i?gapA(cp)*k:0),0)+(263+265+169)*k;
- const k=Math.min(1,(H-TOP-70)/need(1)),BH=need(k);
- // box art: fixed top and bottom (corners, shadow), stretched middle
- const pn=img(A.panelStat),bot=TOP+BH;
- if(pn){const ks=pn.naturalWidth/1429;const sl=(sy0,sy1,dy0,dy1)=>{if(dy1>dy0)c.drawImage(pn,0,sy0*ks,1429*ks,(sy1-sy0)*ks,1811,dy0,1429,dy1-dy0);};
-  c.save();if(ar){c.translate(W,0);c.scale(-1,1);}
-  const top1=67+700,bot0=bot-487;sl(0,700,67,top1);sl(700,3200,top1,bot0);sl(3200,3917,bot0,bot0+717);c.restore();}
- else{rr(c,ar?0:BX,TOP,BW,BH,ar?[0,180,180,0]:[180,0,0,180]);c.fillStyle='#0b0f17';c.fill();}
+ const k=Math.min(1,(H-TOP0-70)/need(1)),BH=need(k);
+ // box position: the "Box position" slider moves a shorter box up or down (default = PSD position)
+ const tMin=70,tMax=Math.max(tMin,H-70-BH);STAT_RANGE={tMin,tMax};
+ const TOP=O.statY==null?Math.min(TOP0,tMax):tMin+(tMax-tMin)*O.statY/100,bot=TOP+BH;
+ // box art: never stretched, so the pattern is the same at every size. The art is cut at the box's bottom and the PSD's bottom glow is faded back in
+ const pn=img(A.panelStat);
+ c.save();if(ar){c.translate(W,0);c.scale(-1,1);}
+ c.save();c.shadowColor='rgba(0,0,0,0.55)';c.shadowBlur=90;c.shadowOffsetY=18;rr(c,BX,TOP,BW,BH,[180,0,0,180]);c.fillStyle='#0b0f17';c.fill();c.restore();
+ if(pn){const ks=pn.naturalWidth/1429,AH=3458,G=520;c.save();rr(c,BX,TOP,BW,BH,[180,0,0,180]);c.clip();
+  const h1=Math.min(BH,AH);c.drawImage(pn,229*ks,229*ks,BW*ks,h1*ks,BX,TOP,BW,h1);
+  if(BH>AH){c.drawImage(pn,229*ks,(229+AH-2)*ks,BW*ks,2*ks,BX,TOP+AH-1,BW,BH-AH+1);}
+  const g=document.createElement('canvas');g.width=BW;g.height=G;const gc=g.getContext('2d');gc.drawImage(pn,229*ks,(229+AH-G)*ks,BW*ks,G*ks,0,0,BW,G);
+  gc.globalCompositeOperation='destination-in';const fd=gc.createLinearGradient(0,0,0,G);fd.addColorStop(0,'rgba(0,0,0,0)');fd.addColorStop(0.55,'rgba(0,0,0,1)');fd.addColorStop(1,'rgba(0,0,0,1)');gc.fillStyle=fd;gc.fillRect(0,0,BW,G);
+  c.drawImage(g,BX,bot-G,BW,G);c.restore();}
+ c.restore();
  // header in the club colour
  const t=team(P.team),hc=(t&&t.color)||'#444',lt=lightColor(hc);
  c.save();rr(c,ar?0:BX,TOP,BW,HDR,ar?[0,180,0,0]:[180,0,0,0]);c.fillStyle=hc;c.fill();c.restore();
+
  const cs=isTile(t,'logo')?150/TILE:150;contain(c,img(logoColor(t)),X(2226),TOP+109,cs,cs);
  const nm=ar?(P.ar||P.en||''):(P.en||'').toUpperCase(),ncol=lt?'#042057':'#ffffff',NX=2362,nmax=3240-70-NX;
  if(ar){c.direction='rtl';txt(c,nm,X(NX),TOP+150,FT.arTitle,104,ncol,'right','alphabetic',nmax);c.direction='ltr';}
@@ -1034,11 +1045,13 @@ function renderStat(){const on=O.tpl==='stat';$('#o-stat-wrap').style.display=on
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('#o-stat-wrap').contains(ae))return; // don't rebuild while typing
  const L=O.lang,P=O.stat;
+ {const R0=STAT_RANGE,d=R0.tMax-R0.tMin;$('#o-stat-y').value=O.statY!=null?O.statY:(d>0?Math.round((Math.min(296,R0.tMax)-R0.tMin)/d*100):0);}
  $('#o-stat-player').innerHTML=`<div class="row"><label class="f" style="flex:0 0 42%"><span>Club</span><select data-sp="team">${S.teams.map(t=>`<option value="${t.id}" ${t.id===P.team?'selected':''}>${esc(t.en)}</option>`).join('')}</select></label><label class="f"><span>Player name${L==='ar'?' (Arabic)':''}</span><input type="text" data-sp="${L}" ${L==='ar'?'dir="rtl"':''} value="${esc(P[L]||'')}"></label></div>`;
  $('#o-stat-rows').innerHTML=P.rows.map((r,i)=>`<div class="row" style="margin-top:6px"><input type="text" data-sr="${i}" data-f="n" value="${esc(r.n)}" style="flex:0 0 22%;text-align:center" placeholder="0"><input type="text" data-sr="${i}" data-f="${L}" ${L==='ar'?'dir="rtl"':''} value="${esc(r[L]||'')}" placeholder="${L==='ar'?'الإحصائية':'Stat'}"><button class="btn sm danger" data-sdel="${i}" type="button" style="flex:0 0 auto" title="Remove stat">×</button></div>`).join('');}
 $('#o-stat-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.sp&&d.sp!=='team')O.stat[d.sp]=e.target.value;else if(d.sr!=null)O.stat.rows[+d.sr][d.f]=e.target.value;else return;scheduleDraw();});
 $('#o-stat-wrap').addEventListener('change',e=>{if(e.target.dataset.sp==='team'){O.stat.team=e.target.value;scheduleDraw();}});
 $('#o-stat-wrap').addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(b){if(O.stat.rows.length>1){O.stat.rows.splice(+b.dataset.sdel,1);document.activeElement.blur();renderStudio();}else toast('Keep at least one stat.');}});
+$('#o-stat-y').oninput=e=>{O.statY=+e.target.value;scheduleDraw();};
 $('#o-stat-add').onclick=()=>{if(O.stat.rows.length>=4){toast('Up to 4 stats.');return;}O.stat.rows.push({n:'',en:'',ar:''});renderStudio();const ins=$$('#o-stat-rows input[data-f="n"]');ins[ins.length-1]?.focus();};
 function renderGS(){const on=O.tpl==='gs';$('#o-gs-wrap').style.display=on?'':'none';if(!on)return;$('#o-mw').closest('label').style.display='none';
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='';$('#o-title').placeholder=GS_STAT[O.gsStat][O.lang==='ar'?'ar':'en'];$('#o-gsstat').value=O.gsStat;
