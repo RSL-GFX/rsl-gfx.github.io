@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796042904">
+<meta name="rsl-build" content="1796043022">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -769,7 +769,7 @@ function drawGS(c,o){
  const W=3168,H=3960,ar=o.lang==='ar',X=v=>ar?W-v:v,N=Math.max(2,Math.min(5,+o.gsN||5));c.direction='ltr';
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  const TOP=420,AREA=3430,pitch=AREA/N,rowTop=i=>TOP+i*pitch,rowBot=i=>i===N-1?H:TOP+(i+1)*pitch;
- const PW=1971,PX=ar?W-PW:0; // photo area = the visible part beside the stats panel (only its soft edge overlaps), so centring and left/right work on what you see
+ const PW=2200,PX=ar?W-PW:0; // photo area = the visible part beside the stats panel (only its soft edge overlaps), so centring and left/right work on what you see
  if(!o.gsSplit)cover(c,img(photoSrc('gs')),PX,0,PW,H,o.photoY,o.photoZ,o.photoX);
  else for(let i=0;i<N;i++){const y0=i===0?0:rowTop(i)+3,y1=rowBot(i)-3;cover(c,img(photoSrc('gs'+(i+1))),PX,y0,PW,y1-y0,o.photoY,o.photoZ,o.photoX);}
  const pn=img(A.panelGS);if(pn){c.save();if(ar){c.translate(W,0);c.scale(-1,1);}c.drawImage(pn,1736,0,1432,H);c.restore();}
