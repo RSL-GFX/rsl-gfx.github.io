@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796140062">
+<meta name="rsl-build" content="1796140358">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1005,7 +1005,7 @@ function drawHat(c,o){
  const rl=img(A.rsl),lp=hatLogo();if(rl)contain(c,rl,56+(W-112)*lp.x/100,50+(H-100)*lp.y/100,111,99);
 }
 /* ---- Goal of the week (GOTW psd, 4:5 2160 x 2700). One set of names and photos drives all four sizes ---- */
-const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1,yb:2560,big:1.2,drop:230},'169':{s:0.87,wide:true,extH:130,hdr:100}};
+const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1,yb:2950,big:1.2,drop:330,k:1.25},'169':{s:0.87,wide:true,extH:130,hdr:100,drop:-70}};
 // Head width of a cut-out (in its own pixels): widest row above the shoulders. Used to size every player the same way,
 // whether the photo is a head-and-shoulders shot or a full-body one
 const HEADW=new WeakMap();
@@ -1027,7 +1027,7 @@ function drawGW(c,o,size){
  const top=cfg.yb?cfg.yb-140*s:H-(910+extH)*s,extC=Math.max(0,(H-top)/s-910-extH);
  // each column: the shared background, then the player cut-out on top. Players are sized from the column, so they fit every size;
  // the photo sliders move and scale the player only
- const Yb=top+140*s,kS=cfg.yb?1:Math.max(Yb/2700,Math.min(cw/720,Yb/1180)),bgi=img(A.bgGW);
+ const Yb=top+140*s,kS=cfg.yb?(cfg.k||1):Math.max(Yb/2700,Math.min(cw/720,Yb/1060)),bgi=img(A.bgGW);
  for(let i=0;i<3;i++){const x0=Math.round(i*cw),x1=Math.round((i+1)*cw),w=x1-x0;c.save();c.beginPath();c.rect(x0,0,w,Yb);c.clip();
   if(bgi){const kb=bgi.naturalWidth/2160,sx=[0,720,1452][i],sw=[720,732,708][i],bs=Math.max(w/sw,Yb/2700);c.drawImage(bgi,sx*kb,0,sw*kb,2700*kb,x0+(w-sw*bs)/2,0,sw*bs,2700*bs);} // the PSD's own background, column by column
   const k='gw'+(i+1),pi=img(photoSrc(k)),p=phOf(k);
