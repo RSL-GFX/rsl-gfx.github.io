@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796138511">
+<meta name="rsl-build" content="1796139104">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -468,8 +468,8 @@ async function resizeImage(file,max,type,q){const src=await readFile(file);const
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL(type||'image/png',q||0.9);}
 const A={tableBg:'assets/table_bg.jpg',rsl:'assets/rsl_logo.png',panel:'assets/panel_day.jpg',panelMW:'assets/panel_mw.jpg',
  ftBox:'assets/ft_box.png',ftBoxTall:'assets/ft_box_tall.png',
- panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',gwTitle:'assets/gotw_title.png',tabMW:'assets/tab_mw.webp',
- photo:{gw1:'assets/photo_gw1.jpg',gw2:'assets/photo_gw2.jpg',gw3:'assets/photo_gw3.jpg',stat:'assets/photo_stat.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
+ panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwTitle:'assets/gotw_title.png',tabMW:'assets/tab_mw.webp',
+ photo:{gw1:'assets/cut_gw1.webp',gw2:'assets/cut_gw2.webp',gw3:'assets/cut_gw3.webp',stat:'assets/photo_stat.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
 const ASSET_V='12'; // bump when crest or template art files change so browsers don't keep old copies
 // every template image gets the version too, so an updated file always replaces the browser's old copy
 (function vers(o){for(const k in o){if(typeof o[k]==='string'&&o[k].startsWith('assets/'))o[k]+='?v='+ASSET_V;else if(o[k]&&typeof o[k]==='object')vers(o[k]);}})(A);
@@ -535,16 +535,21 @@ function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect){c.roundRect(x,y,w,h,r);}e
  c.moveTo(x+tl,y);c.lineTo(x+w-tr,y);c.quadraticCurveTo(x+w,y,x+w,y+tr);c.lineTo(x+w,y+h-br);c.quadraticCurveTo(x+w,y+h,x+w-br,y+h);c.lineTo(x+bl,y+h);c.quadraticCurveTo(x,y+h,x,y+h-bl);c.lineTo(x,y+tl);c.quadraticCurveTo(x,y,x+tl,y);c.closePath();}}
 function contain(c,im,cx,cy,w,h){if(!im)return;const s=Math.min(w/im.naturalWidth,h/im.naturalHeight);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.drawImage(im,cx-dw/2,cy-dh/2,dw,dh);}
 // Per-photo size and position, for templates with several photos (Top players split, Player stats 2-3 players)
-const PH_DEF={y:30,z:100,x:50},PH_GW={y:0,z:100,x:50};
+const PH_DEF={y:30,z:100,x:50},PH_GW={y:50,z:100,x:50};
 function phOf(k){return (O.ph&&O.ph[k])||(k.startsWith('gw')?PH_GW:PH_DEF);}
 function phCover(c,k,x,y,w,h){const p=phOf(k);cover(c,img(photoSrc(k)),x,y,w,h,p.y/100,p.z/100,p.x/100);}
+function gwCtl(k,label){const p=phOf(k);return `<div class="phctl" style="margin-top:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
+ <div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
+ <label class="f"><span>Player up / down</span><input type="range" data-phk="${k}" data-f="y" min="0" max="100" value="${p.y}" style="width:100%"></label>
+ <label class="f"><span>Player size</span><input type="range" data-phk="${k}" data-f="z" min="50" max="200" value="${p.z}" style="width:100%"></label>
+ <label class="f"><span>Player left / right</span><input type="range" data-phk="${k}" data-f="x" min="0" max="100" value="${p.x}" style="width:100%"></label></div>`;}
 function phCtl(k,label){const p=phOf(k);return `<div class="phctl" style="margin-top:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
  <div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
  <label class="f"><span>Up / down</span><input type="range" data-phk="${k}" data-f="y" min="0" max="100" value="${p.y}" style="width:100%"></label>
  <label class="f"><span>Size</span><input type="range" data-phk="${k}" data-f="z" min="100" max="250" value="${p.z}" style="width:100%"></label>
  <label class="f" data-phx="${k}" style="display:${p.z>100?'':'none'}"><span>Left / right</span><input type="range" data-phk="${k}" data-f="x" min="0" max="100" value="${p.x}" style="width:100%"></label></div>`;}
 document.addEventListener('input',e=>{const d=e.target.dataset;if(!d||!d.phk)return;O.ph=O.ph||{};const p=O.ph[d.phk]=O.ph[d.phk]||{...phOf(d.phk)};p[d.f]=+e.target.value;
- if(d.f==='z'){const w=document.querySelector(`[data-phx="${d.phk}"]`);if(w)w.style.display=p.z>100?'':'none';if(p.z<=100){p.x=50;const xr=w&&w.querySelector('input');if(xr)xr.value=50;}}scheduleDraw();});
+ if(d.f==='z'&&!d.phk.startsWith('gw')){const w=document.querySelector(`[data-phx="${d.phk}"]`);if(w)w.style.display=p.z>100?'':'none';if(p.z<=100){p.x=50;const xr=w&&w.querySelector('input');if(xr)xr.value=50;}}scheduleDraw();});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phreset]');if(!b)return;O.ph=O.ph||{};delete O.ph[b.dataset.phreset];document.activeElement.blur();renderStudio();});
 function cover(c,im,x,y,w,h,fy,z=1,fx=0.5){if(!im)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*Math.max(1,z);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-dw)*fx,y+(h-dh)*(fy??0.5),dw,dh);c.restore();}
 function fitSize(c,f,str,size,maxW){setF(c,f,size);let s=size;while(s>8&&c.measureText(str).width>maxW){s-=1;setF(c,f,s);}return s;}
@@ -1006,8 +1011,15 @@ function drawGW(c,o,size){
  // background for cut-out photos, then one photo per column
  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#13203a');bg.addColorStop(1,'#05080e');c.fillStyle=bg;c.fillRect(0,0,W,H);
  const PH=910*s,PW=W/s,top=H-PH,cw=W/3; // panel height (from its top edge) and width in PSD units
- for(let i=0;i<3;i++){const x0=Math.round(i*cw),x1=Math.round((i+1)*cw);phCover(c,'gw'+(i+1),x0,0,x1-x0,top+140*s);}
- c.fillStyle='rgba(5,8,14,0.85)';for(let i=1;i<3;i++)c.fillRect(Math.round(i*cw)-2,0,4,top);
+ // each column: the shared background, then the player cut-out on top. Players are sized from the column, so they fit every size;
+ // the photo sliders move and scale the player only
+ const Yb=top+140*s,kS=Math.max(Yb/2700,Math.min(cw/720,Yb/1340)),bgi=img(A.bgGW);
+ for(let i=0;i<3;i++){const x0=Math.round(i*cw),x1=Math.round((i+1)*cw),w=x1-x0;c.save();c.beginPath();c.rect(x0,0,w,Yb);c.clip();
+  if(bgi)cover(c,bgi,x0,0,w,Yb,0.3,1,[0,0.5,1][i]);if(i===1){c.fillStyle='rgba(0,0,0,0.18)';c.fillRect(x0,0,w,Yb);}
+  const k='gw'+(i+1),pi=img(photoSrc(k)),p=phOf(k);
+  if(pi){const sc=720/pi.naturalWidth*kS*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kS,Yb-dh+40*kS)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
+   c.drawImage(pi,cx-dw/2,ty,dw,dh);}
+  c.restore();}
  // panel: the PSD art cut into fixed parts (corners, gaps) and stretchable card insides, so it fits any width
  c.save();c.translate(0,top);c.scale(s,s);
  const pn=img(A.panelGW),Rr=70,cwP=(PW-180)/3,cards=[0,1,2].map(i=>50+i*(cwP+40));
@@ -1162,11 +1174,20 @@ function renderGW(){const on=!!TEMPLATES[O.tpl].gw;$('#o-gw-wrap').style.display
  $('#o-gw-players').innerHTML=O.gotw.p.map((P,i)=>`<label class="f" style="margin-top:10px"><span>Goal ${i+1}</span></label>
   <div class="row"><select data-gwp="${i}" data-f="team" style="flex:0 0 38%" title="Scorer's club">${opts(P.team)}</select><input type="text" data-gwp="${i}" data-f="en" value="${esc(P.en||'')}" placeholder="Player name"></div>
   <div class="row" style="margin-top:6px"><span class="note" style="flex:0 0 auto;align-self:center;padding:0 6px">VS</span><select data-gwp="${i}" data-f="opp" title="Opponent">${opts(P.opp)}</select></div>
-  ${phCtl('gw'+(i+1),'Photo '+(i+1))}`).join('');}
+  ${gwCtl('gw'+(i+1),'Player photo '+(i+1))}`).join('');}
 $('#o-gw-mw').oninput=e=>{O.gotw.mw=e.target.value;scheduleDraw();};
 $('#o-gw-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.gwp==null||d.f!=='en')return;O.gotw.p[+d.gwp].en=e.target.value;scheduleDraw();});
 $('#o-gw-wrap').addEventListener('change',async e=>{const d=e.target.dataset;if(d.gwp!=null&&(d.f==='team'||d.f==='opp')){O.gotw.p[+d.gwp][d.f]=e.target.value;scheduleDraw();return;}
- const f=e.target.files&&e.target.files[0],k=d.slot;if(!f||!k)return;PHOTO_MEM[k]=await resizeImage(f,3000,f.type==='image/png'?'image/png':'image/jpeg',0.9);e.target.value='';renderStudio();});
+ const f=e.target.files&&e.target.files[0],k=d.slot;if(!f||!k)return;e.target.value='';
+ let src=await resizeImage(f,2400,'image/png');
+ if(!(await hasAlpha(src))){toast('Cutting out the player… (the first time takes a little longer)');try{src=await autoCutout(src);toast('Player cut out.');}catch(x){console.warn(x);toast(SITE?'The automatic cut-out failed for this photo, so it is used as it is. You can upload a cut-out PNG instead.':'The automatic cut-out only works on the website (rsl-gfx.github.io). The photo is used as it is; upload a cut-out PNG to get the player only.');}}
+ PHOTO_MEM[k]=await trimAlpha(src);if(O.ph)delete O.ph[k];renderStudio();});
+// true when the picture already has see-through parts (a cut-out PNG)
+async function hasAlpha(src){const im=await loadImg(src);const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.drawImage(im,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let t=0;for(let i=3;i<d.length;i+=4)if(d[i]<200)t++;return t>64;}
+// crop a cut-out to the player (drops empty see-through borders)
+async function trimAlpha(src){const im=await loadImg(src);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y+=2)for(let xx=0;xx<c.width;xx+=2){if(d[(y*c.width+xx)*4+3]>14){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y;}}
+ if(x1<0)return src;const o=document.createElement('canvas');o.width=x1-x0+2;o.height=y1-y0+2;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png');}
 function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
  $('#o-hatn').value=String(O.hat.n);{const lp=hatLogo();$('#o-hatlogo-x').value=lp.x;$('#o-hatlogo-y').value=lp.y;}
@@ -1241,7 +1262,7 @@ async function saveBlob(name,blob){
  if(SITE){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded '+name);return;}
  const url=URL.createObjectURL(blob);const isImg=blob.type.startsWith('image/');
  openDlg(`<h2>${esc(name)}</h2><p class="note" style="margin-top:0">${isImg?'Right-click the image (or long-press on a phone) and choose Save.':'Click the link to download.'}</p>${isImg?`<img src="${url}" alt="">`:`<p><a class="btn pri" href="${url}" download="${esc(name)}">Download ${esc(name)}</a></p>`}<div class="btns"><button class="btn" data-close>Close</button></div>`);}
-function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
+function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.bgGW,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
 function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
