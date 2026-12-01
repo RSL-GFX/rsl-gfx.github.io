@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796141134">
+<meta name="rsl-build" content="1796143783">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -537,10 +537,26 @@ function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect){c.roundRect(x,y,w,h,r);}e
 function contain(c,im,cx,cy,w,h){if(!im)return;const s=Math.min(w/im.naturalWidth,h/im.naturalHeight);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.drawImage(im,cx-dw/2,cy-dh/2,dw,dh);}
 // Per-photo size and position, for templates with several photos (Top players split, Player stats 2-3 players)
 const PH_DEF={y:30,z:100,x:50},PH_GW={y:50,z:100,x:50};
+const PLAYERS=[["nas",0,"Raghid Al Najjar","راغد النجار","nas_0_raghid-al-najjar"],["nas",0,"Sultan Al Mas","سلطان الماس","nas_0_sultan-al-mas"],["nas",1,"Nawaf Al Aqidi","نواف العقيدي","nas_1_nawaf-al-aqidi"],["nas",3,"Mohammed Simakan","محمد سيماكان","nas_3_mohammed-simakan"],["nas",4,"Nader Al Sharari","نادر الشراري","nas_4_nader-al-sharari"],["nas",5,"Abdulelah Al Amri","عبدالإله العمري","nas_5_abdulelah-al-amri"],["nas",7,"Cristiano Ronaldo","كريستيانو رونالدو","nas_7_cristiano-ronaldo"],["nas",8,"Hayder Abdulkareem","حيدر عبدالكريم","nas_8_hayder-abdulkareem"],["nas",9,"Abdullah Al Hamdan","عبدالله الحمدان","nas_9_abdullah-al-hamdan"],["nas",10,"Sadio Mane","ساديو ماني","nas_10_sadio-mane"],["nas",11,"Samu Costa","سامو كوستا","nas_11_samu-costa"],["nas",12,"Nawaf Boushal","نواف بوشل","nas_12_nawaf-boushal"],["nas",14,"Sami Al Najei","سامي النجعي","nas_14_sami-al-najei"],["nas",16,"Mohammed Marran","محمد مران","nas_16_mohammed-marran"],["nas",17,"Abdullah Al Khaibari","عبدالله الخيبري","nas_17_abdullah-al-khaibari"],["nas",18,"Abdulmalik Al Jaber","عبدالملك الجابر","nas_18_abdulmalik-al-jaber"],["nas",19,"Ali Al Hassan","علي الحسن","nas_19_ali-al-hassan"],["nas",20,"Angelo Gabriel","أنجيلو","nas_20_angelo-gabriel"],["nas",21,"Kingsley Coman","كينغسلي كومان","nas_21_kingsley-coman"],["nas",22,"Abdulhadi Al Alwan","عبدالهادي العلوان","nas_22_abdulhadi-al-alwan"],["nas",23,"Ayman Yahya","أيمن يحيى","nas_23_ayman-yahya"],["nas",24,"Bento Matheus","بينتو","nas_24_bento-matheus"],["nas",26,"Inigo Martinez","إينيغو مارتينيز","nas_26_inigo-martinez"],["nas",29,"Abdulrahman Ghareeb","عبدالرحمن غريب","nas_29_abdulrahman-ghareeb"],["nas",46,"Yassine Sallem","ياسين سالم","nas_46_yassine-sallem"],["nas",50,"Majed Qasheesh","ماجد قشيش","nas_50_majed-qasheesh"],["nas",53,"Abdulrahman Al Otaibi","عبدالرحمن العتيبي","nas_53_abdulrahman-al-otaibi"],["nas",56,"Rakan Al Ghamdi","راكان الغامدي","nas_56_rakan-al-ghamdi"],["nas",60,"Saad Haqawi","سعد حقوي","nas_60_saad-haqawi"],["nas",70,"Awad Aman","عوض أمان","nas_70_awad-aman"],["nas",79,"Joao Felix","جواو فيليكس","nas_79_joao-felix"],["nas",83,"Salem Al Najdi","سالم النجدي","nas_83_salem-al-najdi"],["nas",94,"Abdulrahman Sufyani","عبدالرحمن سفياني","nas_94_abdulrahman-sufyani"],["nas",96,"Saad Al Nasser","سعد الناصر","nas_96_saad-al-nasser"]];
+// player photo library: type a name, the cut-out drops into the slot
+const PL_SRC=p=>`assets/players/${p[4]}.webp?v=${ASSET_V}`;
+const PL_LABEL=p=>{const t=S.teams.find(x=>x.id===p[0]);return `${p[2]} · ${t?t.en:p[0].toUpperCase()} #${p[1]}`;};
+function shortName(n){const w=n.split(' ');if(w.length<2)return n;const l=w.length;return /^(al|el)$/i.test(w[l-2])?w.slice(-2).join(' '):w[l-1];}
+function shortAr(n){const w=n.split(' ');return w.length<2?n:w[w.length-1];}
+function plFind(q){q=(q||'').trim().toLowerCase();if(!q)return null;return PLAYERS.find(p=>PL_LABEL(p).toLowerCase()===q)||PLAYERS.find(p=>p[2].toLowerCase()===q||p[3]===q.trim());}
+function plSearch(k){return `<label class="f" style="margin:0 0 6px"><span>Find player (type a name)</span><input type="text" list="pl-list" data-plk="${k}" placeholder="e.g. Ronaldo, Felix, Mane…" autocomplete="off"></label>`;}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.plk;if(!k)return;const p=plFind(e.target.value);if(!p){toast('No photo for that player yet.');return;}
+ PHOTO_MEM[k]=PL_SRC(p);if(O.ph)delete O.ph[k];
+ const m=/^(gw|sv|as)(\d)$/.exec(k);if(m&&TEMPLATES[O.tpl].gw){const P=O.gotw.p[+m[2]-1];if(P){P.team=p[0];P.en=shortName(p[2]);P.ar=shortAr(p[3]);}}
+ if(k==='stat'&&O.stat){O.stat.team=p[0];O.stat.en=shortName(p[2]);O.stat.ar=shortAr(p[3]);}
+ const h=/^hat(\d)$/.exec(k);if(h&&O.hat&&O.hat.p[+h[1]-1]){const P=O.hat.p[+h[1]-1];P.team=p[0];P.en=shortName(p[2]);P.ar=shortAr(p[3]);}
+ e.target.value='';if(document.activeElement)document.activeElement.blur();renderStudio();toast(p[2]+' added.');});
+document.addEventListener('focusin',e=>{if(!e.target.dataset||!e.target.dataset.plk||document.getElementById('pl-list'))return;const d=document.createElement('datalist');d.id='pl-list';d.innerHTML=PLAYERS.map(p=>`<option value="${esc(PL_LABEL(p))}">`).join('');document.body.appendChild(d);});
+
 function phOf(k){return (O.ph&&O.ph[k])||(/^(gw|sv|as)\d/.test(k)?PH_GW:PH_DEF);}
 function phCover(c,k,x,y,w,h){const p=phOf(k);cover(c,img(photoSrc(k)),x,y,w,h,p.y/100,p.z/100,p.x/100);}
 function gwCtl(k,label){const p=phOf(k);return `<div class="phctl" style="margin-top:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
- <div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
+ ${plSearch(k)}<div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
  <label class="f"><span>Player up / down</span><input type="range" data-phk="${k}" data-f="y" min="0" max="100" value="${p.y}" style="width:100%"></label>
  <label class="f"><span>Player size</span><input type="range" data-phk="${k}" data-f="z" min="50" max="200" value="${p.z}" style="width:100%"></label>
  <label class="f"><span>Player left / right</span><input type="range" data-phk="${k}" data-f="x" min="0" max="100" value="${p.x}" style="width:100%"></label></div>`;}
