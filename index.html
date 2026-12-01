@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796139260">
+<meta name="rsl-build" content="1796139399">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1006,6 +1006,14 @@ function drawHat(c,o){
 }
 /* ---- Goal of the week (GOTW psd, 4:5 2160 x 2700). One set of names and photos drives all four sizes ---- */
 const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1},'169':{s:0.87,wide:true}};
+// Head width of a cut-out (in its own pixels): widest row above the shoulders. Used to size every player the same way,
+// whether the photo is a head-and-shoulders shot or a full-body one
+const HEADW=new WeakMap();
+function headWidth(im){if(HEADW.has(im))return HEADW.get(im);let r=im.naturalWidth*0.42;
+ try{const H=Math.min(600,im.naturalHeight),k=H/im.naturalHeight,W=Math.max(1,Math.round(im.naturalWidth*k)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data,wid=[];for(let y=0;y<H;y++){let a=-1,b=-1;for(let i=0;i<W;i++)if(d[(y*W+i)*4+3]>128){if(a<0)a=i;b=i;}wid.push(a<0?0:b-a+1);}
+  let t=wid.findIndex(v=>v>0),mx=0,found=false;if(t>=0){for(let y=t;y<H;y++){const v=wid[y];if(y-t>H*0.02&&mx>0&&v<0.8*mx){found=true;break;}if(v>mx)mx=v;}if(found)r=mx/k;}}catch(e){} // widest row before the neck narrows
+ HEADW.set(im,r);return r;}
 function drawGW(c,o,size){
  const T=TEMPLATES['gw'+size],W=T.W,H=T.H,G=O.gotw,s=GW_SIZE[size].s;c.direction='ltr';
  // background for cut-out photos, then one photo per column
@@ -1018,7 +1026,8 @@ function drawGW(c,o,size){
   if(bgi)cover(c,bgi,x0,0,w,Yb,0.3,1,[0,0.5,1][i]);if(i===1){c.fillStyle='rgba(0,0,0,0.18)';c.fillRect(x0,0,w,Yb);}
   const k='gw'+(i+1),pi=img(photoSrc(k)),p=phOf(k);
   if(size==='916'&&!PHOTO_MEM[k]){const fi=img(A.gwFull[i]);if(fi){c.translate(0,(p.y-50)/50*0.35*Yb);cover(c,fi,x0,0,w,Yb,0,p.z/100,p.x/100);}} // 9:16 default: the full PSD photo fills the tall column
-  else if(pi){const kk=size==='916'?Math.max(kS,(Yb-40)/(pi.naturalHeight*720/pi.naturalWidth+110)):kS,sc=720/pi.naturalWidth*kk*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kk,Yb-dh+40*kk)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
+  else if(pi){const u=PHOTO_MEM[k]?490/headWidth(pi):720/pi.naturalWidth, // uploads are sized by head width, so any framing matches the others
+   kk=size==='916'?Math.max(kS,(Yb-40)/(pi.naturalHeight*u+110)):kS,sc=u*kk*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kk,Yb-dh+40*kk)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
    c.drawImage(pi,cx-dw/2,ty,dw,dh);}
   c.restore();}
  // panel: the PSD art cut into fixed parts (corners, gaps) and stretchable card insides, so it fits any width
