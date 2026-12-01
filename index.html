@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796140358">
+<meta name="rsl-build" content="1796140558">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -468,7 +468,7 @@ async function resizeImage(file,max,type,q){const src=await readFile(file);const
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL(type||'image/png',q||0.9);}
 const A={tableBg:'assets/table_bg.jpg',rsl:'assets/rsl_logo.png',panel:'assets/panel_day.jpg',panelMW:'assets/panel_mw.jpg',
  ftBox:'assets/ft_box.png',ftBoxTall:'assets/ft_box_tall.png',
- panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',tabMW:'assets/tab_mw.webp',
+ panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',gwBSF:'assets/gotw_bsf.png',tabMW:'assets/tab_mw.webp',
  photo:{gw1:'assets/cut_felix.webp',gw2:'assets/cut_felix.webp',gw3:'assets/cut_felix.webp',stat:'assets/photo_stat.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
 const ASSET_V='13'; // bump when crest or template art files change so browsers don't keep old copies
 // every template image gets the version too, so an updated file always replaces the browser's old copy
@@ -1030,7 +1030,7 @@ function drawGW(c,o,size){
  const Yb=top+140*s,kS=cfg.yb?(cfg.k||1):Math.max(Yb/2700,Math.min(cw/720,Yb/1060)),bgi=img(A.bgGW);
  for(let i=0;i<3;i++){const x0=Math.round(i*cw),x1=Math.round((i+1)*cw),w=x1-x0;c.save();c.beginPath();c.rect(x0,0,w,Yb);c.clip();
   if(bgi){const kb=bgi.naturalWidth/2160,sx=[0,720,1452][i],sw=[720,732,708][i],bs=Math.max(w/sw,Yb/2700);c.drawImage(bgi,sx*kb,0,sw*kb,2700*kb,x0+(w-sw*bs)/2,0,sw*bs,2700*bs);} // the PSD's own background, column by column
-  const k='gw'+(i+1),pi=img(photoSrc(k)),p=phOf(k);
+  const ar=o.lang==='ar',k='gw'+((ar?2-i:i)+1),pi=img(photoSrc(k)),p=phOf(k); // Arabic: goal 1 is on the right
   if(pi){const u=490/headWidth(pi), // uploads are sized by head width, so any framing matches the others
    kk=kS,sc=u*kk*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kk+(cfg.drop||0),Yb-dh+40*kk)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
    c.drawImage(pi,cx-dw/2,ty,dw,dh);}
@@ -1038,35 +1038,48 @@ function drawGW(c,o,size){
  // panel: the PSD art cut into fixed parts (corners, gaps) and stretchable card insides, so it fits any width
  c.save();c.translate(0,top);c.scale(s,s);
  const pn=img(A.panelGW),Rr=70,cwP=(PW-180)/3,cards=[0,1,2].map(i=>50+i*(cwP+40));
+ c.save();if(o.lang==='ar'){c.translate(PW,0);c.scale(-1,1);}
  if(pn){const k=pn.naturalWidth/2161,src=[[0,50+Rr],[50+Rr,712-Rr],[712-Rr,752+Rr],[752+Rr,1412-Rr],[1412-Rr,1452+Rr],[1452+Rr,2112-Rr],[2112-Rr,2161]];
   const dst=[[0,50+Rr],[50+Rr,cards[0]+cwP-Rr],[cards[0]+cwP-Rr,cards[1]+Rr],[cards[1]+Rr,cards[1]+cwP-Rr],[cards[1]+cwP-Rr,cards[2]+Rr],[cards[2]+Rr,cards[2]+cwP-Rr],[cards[2]+cwP-Rr,PW]];
   const vs=[[0,60],[60,190],[190,450],[450,850],[850,910]],vd=[[0,60],[60,190+extH],[190+extH,450+extH],[450+extH,850+extH+extC],[850+extH+extC,910+extH+extC]];
   src.forEach(([a,b],j)=>{const [d0,d1]=dst[j];if(d1<=d0)return;vs.forEach(([ya,yb],m)=>{const [e0,e1]=vd[m];if(e1>e0)c.drawImage(pn,a*k,(76+ya)*k,(b-a)*k,(yb-ya)*k,d0,e0,d1-d0+(j<6?0.6:0),e1-e0+(m<4?0.6:0));});});}
  else{rr(c,0,0,PW,910+extH+extC,[120,120,0,0]);c.fillStyle='#0b0f17';c.fill();}
+ c.restore();
  const hy=cfg.hdr||0; // header items move down inside the taller header row
  // header: RSL logo, BSF Goal of the Week, matchweek
  const wide=!!GW_SIZE[size].wide;
- const rl=img(A.rsl);if(rl){if(wide)contain(c,rl,251,51+hy,276,254);else contain(c,rl,251,51,208,184);}
- const tl=img(A.gwTitle);if(tl){if(wide)c.drawImage(tl,425,-6+hy,1424,115);else c.drawImage(tl,392,27,991,80);}
- {const mw=(G.mw||'').toUpperCase();c.save();c.translate(PW-165,wide?110+hy:99);c.scale(1.066,1);txt(c,mw,0,0,FT.title,wide?124:78,'#ffffff','right','alphabetic',Math.max(200,PW-165-(wide?1950:1420))/1.066);c.restore();}
+ const AR=o.lang==='ar',XP=v=>AR?PW-v:v,hz=wide?1424/991:1; // hz: header scale (16:9 has a bigger header)
+ const rl=img(A.rsl);if(rl){if(wide)contain(c,rl,XP(251),51+hy,276,254);else contain(c,rl,XP(251),51,208,184);}
+ if(!AR){const tl=img(A.gwTitle);if(tl){if(wide)c.drawImage(tl,425,-6+hy,1424,115);else c.drawImage(tl,392,27,991,80);}}
+ else{ // Arabic: BSF logo first (on the right), then هدف الأسبوع
+  const bs=img(A.gwBSF),bx=wide?425:392,by=wide?-6+hy:27,bw=258*hz,bh=80*hz;if(bs)c.drawImage(bs,PW-bx-bw,by,bw,bh);
+  const base=by+bh*0.83,tx=PW-bx-bw-34*hz,fs=74*hz;c.direction='rtl';setF(c,FT.arTitle,fs);
+  txt(c,'هدف',tx,base,FT.arTitle,fs,'#ffffff','right','alphabetic');const w1=c.measureText('هدف ').width;
+  const wk='الأسبوع';setF(c,FT.arTitle,fs);const w2=c.measureText(wk).width,gx=tx-w1;const g=c.createLinearGradient(gx,0,gx-w2,0);g.addColorStop(0,'#c9d9ff');g.addColorStop(1,'#8fb0f0');
+  txt(c,wk,gx,base,FT.arTitle,fs,g,'right','alphabetic');c.direction='ltr';}
+ {const mw=AR?(G.mwAr||''):(G.mw||'').toUpperCase();
+  if(AR){c.direction='rtl';txt(c,mw,165,wide?110+hy:99,FT.arTitle,wide?110:70,'#ffffff','left','alphabetic',Math.max(200,PW-165-(wide?1950:1420)));c.direction='ltr';}
+  else{c.save();c.translate(PW-165,wide?110+hy:99);c.scale(1.066,1);txt(c,mw,0,0,FT.title,wide?124:78,'#ffffff','right','alphabetic',Math.max(200,PW-165-(wide?1950:1420))/1.066);c.restore();}}
  // cards
  const NF={fam:'"LamaSans-BlackCondensed","RSL-Bold",sans-serif',w:900,st:'normal'},MF={fam:'"LamaSans-MediumCondensed","LamaSans-Medium",sans-serif',w:500,st:'normal'};
- if(wide)G.p.forEach((P,i)=>{const L0=cards[i],t=team(P.team); // 16:9: club tile on the left, name, VS and opponent beside it
-  c.save();c.translate(0,extH);
-  rr(c,L0+122,284,248,198,30);c.fillStyle=(t&&t.color)||'#444';c.fill();
-  const cs=isTile(t,'logo')?138/TILE:138;contain(c,img(logoColor(t)),L0+246,383,cs,cs);
-  const nx=L0+432,mx=cwP-432-50,nm=(P.en||'').toUpperCase(),sz=fitSize(c,NF,nm,165,mx);setF(c,NF,sz);const w=c.measureText(nm).width;
-  const g=c.createLinearGradient(nx,0,nx+w,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');txt(c,nm,nx,443,NF,sz,g,'left','alphabetic');
-  txt(c,'VS',nx,565,MF,97,'#ffffff','left','alphabetic');
-  const ot=team(P.opp),on=(P.oppTxt||(ot?ot.en:'')||'').toUpperCase();txt(c,on,nx,665,MF,97,'#ffffff','left','alphabetic',mx);c.restore();});
- else G.p.forEach((P,i)=>{const cx=cards[i]+cwP/2,t=team(P.team),b=cfg.big&&extC>0?cfg.big:1;
+ const NM=P=>AR?(P.ar||P.en||''):(P.en||'').toUpperCase(),OPP=P=>{const ot=team(P.opp);return AR?(ot?(ot.ar||ot.en):''):(ot?ot.en:'').toUpperCase();},VS=AR?'ضد':'VS';
+ if(wide)G.p.forEach((P,i)=>{const L0=cards[AR?2-i:i],t=team(P.team); // 16:9: club tile on the left (right in Arabic), name, VS and opponent beside it
+  c.save();c.translate(0,extH);const XL=v=>AR?2*L0+cwP-v:v;
+  rr(c,AR?XL(L0+122)-248:L0+122,284,248,198,30);c.fillStyle=(t&&t.color)||'#444';c.fill();
+  const cs=isTile(t,'logo')?138/TILE:138;contain(c,img(logoColor(t)),XL(L0+246),383,cs,cs);
+  const nx=XL(L0+432),mx=cwP-432-50,al=AR?'right':'left',nm=NM(P),sz=fitSize(c,NF,nm,165,mx);setF(c,NF,sz);const w=c.measureText(nm).width;
+  const g=c.createLinearGradient(nx,0,AR?nx-w:nx+w,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');
+  if(AR)c.direction='rtl';txt(c,nm,nx,443,NF,sz,g,al,'alphabetic');
+  txt(c,VS,nx,565,MF,97,'#ffffff',al,'alphabetic');
+  txt(c,OPP(P),nx,665,MF,97,'#ffffff',al,'alphabetic',mx);c.direction='ltr';c.restore();});
+ else G.p.forEach((P,i)=>{const cx=cards[AR?2-i:i]+cwP/2,t=team(P.team),b=cfg.big&&extC>0?cfg.big:1;if(AR)c.direction='rtl';
   c.save();if(b!==1){c.translate(cx,237);c.scale(b,b);c.translate(-cx,-237);} // 9:16: slightly bigger content, from the top of the card
   rr(c,cx-108.5,237,217,175,26);c.fillStyle=(t&&t.color)||'#444';c.fill();
   const cs=isTile(t,'logo')?120/TILE:120;contain(c,img(logoColor(t)),cx,324.5,cs,cs);
-  const nm=(P.en||'').toUpperCase();setF(c,NF,101);const sz=fitSize(c,NF,nm,101,(cwP-60)/b);setF(c,NF,sz);const w=c.measureText(nm).width;
-  const g=c.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');txt(c,nm,cx,562,NF,sz,g,'center','alphabetic');
-  txt(c,'VS',cx,656,MF,70,'#ffffff','center','alphabetic');
-  const ot=team(P.opp),on=(P.oppTxt||(ot?ot.en:'')||'').toUpperCase();txt(c,on,cx,735,MF,67,'#ffffff','center','alphabetic',(cwP-60)/b);c.restore();});
+  const nm=NM(P);setF(c,NF,101);const sz=fitSize(c,NF,nm,101,(cwP-60)/b);setF(c,NF,sz);const w=c.measureText(nm).width;
+  const g=AR?c.createLinearGradient(cx+w/2,0,cx-w/2,0):c.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');txt(c,nm,cx,562,NF,sz,g,'center','alphabetic');
+  txt(c,VS,cx,656,MF,70,'#ffffff','center','alphabetic');
+  txt(c,OPP(P),cx,735,MF,67,'#ffffff','center','alphabetic',(cwP-60)/b);c.restore();c.direction='ltr';});
  c.restore();
 }
 /* ---- Highlights thumbnail (thumbnail psd, 3840 x 2160, English only) ---- */
@@ -1095,10 +1108,10 @@ const TEMPLATES={
  achA:{name:'Achievement',desc:'Standout moments',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,false)},
  achB:{hidden:true,name:'Achievement',desc:'Player in front',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,true)},
  cmp:{name:'Comparison',desc:'Two players',W:2112,H:2640,draw:drawCmp},
- gw45:{name:'Goal of the week',desc:'4 sizes at once',W:2160,H:2700,draw:(c,o)=>drawGW(c,o,'45'),enOnly:true,gw:true},
- gw11:{hidden:true,name:'Goal of the week',desc:'1:1',W:2160,H:2160,draw:(c,o)=>drawGW(c,o,'11'),enOnly:true,gw:true},
- gw916:{hidden:true,name:'Goal of the week',desc:'9:16',W:2160,H:3840,draw:(c,o)=>drawGW(c,o,'916'),enOnly:true,gw:true},
- gw169:{hidden:true,name:'Goal of the week',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawGW(c,o,'169'),enOnly:true,gw:true},
+ gw45:{name:'Goal of the week',desc:'4 sizes at once',W:2160,H:2700,draw:(c,o)=>drawGW(c,o,'45'),gw:true},
+ gw11:{hidden:true,name:'Goal of the week',desc:'1:1',W:2160,H:2160,draw:(c,o)=>drawGW(c,o,'11'),gw:true},
+ gw916:{hidden:true,name:'Goal of the week',desc:'9:16',W:2160,H:3840,draw:(c,o)=>drawGW(c,o,'916'),gw:true},
+ gw169:{hidden:true,name:'Goal of the week',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawGW(c,o,'169'),gw:true},
  stat:{name:'Player stats',desc:'One or more players',W:3240,H:4050,draw:drawStat},
  hat:{hidden:true,name:'Player stats',desc:'2 or 3 players',W:1442,H:1800,draw:drawHat},
  gs:{name:'Top players',desc:'Player leaderboards',W:3168,H:3960,draw:drawGS},
@@ -1121,7 +1134,7 @@ function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.
 
 /* ============ studio UI ============ */
 const O={achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
- rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gotw:{mw:'MW 22',p:[{team:'nas',en:'Felix',opp:'hil'},{team:'nas',en:'Felix',opp:'ahl'},{team:'nas',en:'Felix',opp:'itt'}]},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
+ rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gotw:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
 function resolvedDay(mw){const days=mwDays(mw);if(O.day!=='auto'&&days.includes(O.day))return O.day;const ms=mwMatches(mw);
  if(TEMPLATES[O.tpl].fix){const u=ms.find(m=>!isPlayed(m));return u?u.date:days[0];}
@@ -1196,14 +1209,14 @@ $('#o-stat-add').onclick=()=>{if(O.stat.rows.length>=4){toast('Up to 4 stats.');
 function renderGW(){const on=!!TEMPLATES[O.tpl].gw;$('#o-gw-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-gw-wrap').contains(ae))return;
- $('#o-gw-mw').value=O.gotw.mw||'';
+ const AR=O.lang==='ar';$('#o-gw-mw').value=(AR?O.gotw.mwAr:O.gotw.mw)||'';$('#o-gw-mw').dir=AR?'rtl':'ltr';$('#o-gw-mw').placeholder=AR?'الجولة 22':'MW 22';
  const opts=sel=>S.teams.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.en)}</option>`).join('');
  $('#o-gw-players').innerHTML=O.gotw.p.map((P,i)=>`<label class="f" style="margin-top:10px"><span>Goal ${i+1}</span></label>
-  <div class="row"><select data-gwp="${i}" data-f="team" style="flex:0 0 38%" title="Scorer's club">${opts(P.team)}</select><input type="text" data-gwp="${i}" data-f="en" value="${esc(P.en||'')}" placeholder="Player name"></div>
+  <div class="row"><select data-gwp="${i}" data-f="team" style="flex:0 0 38%" title="Scorer's club">${opts(P.team)}</select><input type="text" data-gwp="${i}" data-f="${AR?'ar':'en'}" ${AR?'dir="rtl"':''} value="${esc((AR?P.ar:P.en)||'')}" placeholder="${AR?'اسم اللاعب':'Player name'}"></div>
   <div class="row" style="margin-top:6px"><span class="note" style="flex:0 0 auto;align-self:center;padding:0 6px">VS</span><select data-gwp="${i}" data-f="opp" title="Opponent">${opts(P.opp)}</select></div>
   ${gwCtl('gw'+(i+1),'Player photo '+(i+1))}`).join('');}
-$('#o-gw-mw').oninput=e=>{O.gotw.mw=e.target.value;scheduleDraw();};
-$('#o-gw-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.gwp==null||d.f!=='en')return;O.gotw.p[+d.gwp].en=e.target.value;scheduleDraw();});
+$('#o-gw-mw').oninput=e=>{O.gotw[O.lang==='ar'?'mwAr':'mw']=e.target.value;scheduleDraw();};
+$('#o-gw-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.gwp==null||(d.f!=='en'&&d.f!=='ar'))return;O.gotw.p[+d.gwp][d.f]=e.target.value;scheduleDraw();});
 $('#o-gw-wrap').addEventListener('change',async e=>{const d=e.target.dataset;if(d.gwp!=null&&(d.f==='team'||d.f==='opp')){O.gotw.p[+d.gwp][d.f]=e.target.value;scheduleDraw();return;}
  const f=e.target.files&&e.target.files[0],k=d.slot;if(!f||!k)return;e.target.value='';
  let src=await resizeImage(f,2400,'image/png');
@@ -1289,7 +1302,7 @@ async function saveBlob(name,blob){
  if(SITE){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded '+name);return;}
  const url=URL.createObjectURL(blob);const isImg=blob.type.startsWith('image/');
  openDlg(`<h2>${esc(name)}</h2><p class="note" style="margin-top:0">${isImg?'Right-click the image (or long-press on a phone) and choose Save.':'Click the link to download.'}</p>${isImg?`<img src="${url}" alt="">`:`<p><a class="btn pri" href="${url}" download="${esc(name)}">Download ${esc(name)}</a></p>`}<div class="btns"><button class="btn" data-close>Close</button></div>`);}
-function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
+function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
 function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
@@ -1307,7 +1320,7 @@ $('#b-gwzip').onclick=async()=>{if(!window.JSZip){toast('The ZIP library didn\'t
  const b=$('#b-gwzip'),lbl=b.textContent;b.disabled=true;b.textContent='Preparing…';
  try{await fontsReady;const o0=opts();const zip=new JSZip();const cv=document.createElement('canvas');
   for(const k of ['gw45','gw11','gw916','gw169']){const o={...o0,tpl:k};await Promise.all(collectImgs(o).map(loadImg));drawTo(cv,o,exportScale(o));zip.file(fileName(o)+'.jpg',await jpg(cv,0.92));}
-  saveBlob(`RSL_GOTW_${(O.gotw.mw||'').replace(/\s+/g,'')}_all_sizes.zip`,await zip.generateAsync({type:'blob'}));}
+  saveBlob(`RSL_GOTW_${(O.gotw.mw||'').replace(/\s+/g,'')}_all_sizes${O.lang==='ar'?'_AR':''}.zip`,await zip.generateAsync({type:'blob'}));}
  finally{b.disabled=false;b.textContent=lbl;}};
 $('#b-zip').onclick=async()=>{if(!window.JSZip){toast('The ZIP library didn\'t load. Download each day one at a time instead.');return;}
  await fontsReady;const o0=opts();await Promise.all(collectImgs(o0).map(loadImg));const zip=new JSZip();const cv=document.createElement('canvas');
