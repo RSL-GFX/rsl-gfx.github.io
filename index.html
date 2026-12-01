@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796140973">
+<meta name="rsl-build" content="1796141134">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1014,11 +1014,13 @@ const GW_CAT={goal:{en:'GOAL',ar:['هدف','الأسبوع'],logo:'gwBSF',slot:'
 function drawGWTitle(c,AR,PW,bx,by,hz){const C=GW_CAT[O.gwCat],lg=C.logo?img(A[C.logo]):null,H=80*hz;
  if(!AR&&O.gwCat==='goal'){const tl=img(A.gwTitle);if(tl)c.drawImage(tl,bx,by,991*hz,H);return;}
  let x=AR?PW-bx:bx;
- if(C.logo&&lg){const lh=(C.logo==='gwBSF'?80:70)*hz,lw=lg.naturalWidth*lh/lg.naturalHeight,ly=by+(H-lh)/2;c.drawImage(lg,AR?x-lw:x,ly,lw,lh);x=AR?x-lw-34*hz:x+lw+30*hz;}
- if(AR){const fs=74*hz,base=by+H*0.83;c.direction='rtl';setF(c,FT.arTitle,fs);txt(c,C.ar[0],x,base,FT.arTitle,fs,'#ffffff','right','alphabetic');
-  const w1=c.measureText(C.ar[0]+' ').width,gx=x-w1;setF(c,FT.arTitle,fs);const w2=c.measureText(C.ar[1]).width,g=c.createLinearGradient(gx,0,gx-w2,0);g.addColorStop(0,'#c9d9ff');g.addColorStop(1,'#8fb0f0');
-  txt(c,C.ar[1],gx,base,FT.arTitle,fs,g,'right','alphabetic');c.direction='ltr';return;}
- const fs=96*hz;c.save();c.translate(x,by+75*hz);c.scale(1.066,1);setF(c,FT.title,fs);txt(c,C.en,0,0,FT.title,fs,'#ffffff','left','alphabetic');const ww=c.measureText(C.en).width*1.066;c.restore();
+ if(C.logo&&lg){const lh=(C.logo==='gwBSF'?80:88)*hz,lw=lg.naturalWidth*lh/lg.naturalHeight,ly=by+(H-lh)/2;c.drawImage(lg,AR?x-lw:x,ly,lw,lh);x=AR?x-lw-34*hz:x+lw+30*hz;}
+ if(AR){const fs=74*hz,base=by+H*0.83,ph=C.ar.join(' ');c.direction='rtl';setF(c,FT.arTitle,fs);const w=c.measureText(ph).width;
+  const g=c.createLinearGradient(x,0,x-w,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.35,'#ffffff');g.addColorStop(1,'#a3bdf2'); // one smooth white-to-blue sweep, like the English lockup
+  txt(c,ph,x,base,FT.arTitle,fs,g,'right','alphabetic');c.direction='ltr';return;}
+ // the category word at the lockup's letter height (64 px caps on its 72 px baseline)
+ setF(c,FT.title,100);const mm=c.measureText('E'),capR=(mm.actualBoundingBoxAscent||72)/100,fs=64/capR*hz;
+ c.save();c.translate(x,by+72*hz);setF(c,FT.title,fs);txt(c,C.en,0,0,FT.title,fs,'#ffffff','left','alphabetic');const ww=c.measureText(C.en).width;c.restore();
  const ow=img(A.gwOfWeek);if(ow)c.drawImage(ow,x+ww+10*hz,by,ow.naturalWidth/ow.naturalHeight*H,H);}
 const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1,yb:2950,big:1.2,drop:330,k:1.25},'169':{s:0.87,wide:true,extH:130,hdr:100,drop:-70}};
 // Head width of a cut-out (in its own pixels): widest row above the shoulders. Used to size every player the same way,
