@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796140558">
+<meta name="rsl-build" content="1796140638">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1070,16 +1070,16 @@ function drawGW(c,o,size){
   const nx=XL(L0+432),mx=cwP-432-50,al=AR?'right':'left',nm=NM(P),sz=fitSize(c,NF,nm,165,mx);setF(c,NF,sz);const w=c.measureText(nm).width;
   const g=c.createLinearGradient(nx,0,AR?nx-w:nx+w,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');
   if(AR)c.direction='rtl';txt(c,nm,nx,443,NF,sz,g,al,'alphabetic');
-  txt(c,VS,nx,565,MF,97,'#ffffff',al,'alphabetic');
-  txt(c,OPP(P),nx,665,MF,97,'#ffffff',al,'alphabetic',mx);c.direction='ltr';c.restore();});
+  txt(c,VS,nx,AR?600:565,MF,97,'#ffffff',al,'alphabetic'); // Arabic glyphs are taller: more room between lines
+  txt(c,OPP(P),nx,AR?722:665,MF,97,'#ffffff',al,'alphabetic',mx);c.direction='ltr';c.restore();});
  else G.p.forEach((P,i)=>{const cx=cards[AR?2-i:i]+cwP/2,t=team(P.team),b=cfg.big&&extC>0?cfg.big:1;if(AR)c.direction='rtl';
   c.save();if(b!==1){c.translate(cx,237);c.scale(b,b);c.translate(-cx,-237);} // 9:16: slightly bigger content, from the top of the card
   rr(c,cx-108.5,237,217,175,26);c.fillStyle=(t&&t.color)||'#444';c.fill();
   const cs=isTile(t,'logo')?120/TILE:120;contain(c,img(logoColor(t)),cx,324.5,cs,cs);
   const nm=NM(P);setF(c,NF,101);const sz=fitSize(c,NF,nm,101,(cwP-60)/b);setF(c,NF,sz);const w=c.measureText(nm).width;
   const g=AR?c.createLinearGradient(cx+w/2,0,cx-w/2,0):c.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');txt(c,nm,cx,562,NF,sz,g,'center','alphabetic');
-  txt(c,VS,cx,656,MF,70,'#ffffff','center','alphabetic');
-  txt(c,OPP(P),cx,735,MF,67,'#ffffff','center','alphabetic',(cwP-60)/b);c.restore();c.direction='ltr';});
+  txt(c,VS,cx,AR?676:656,MF,70,'#ffffff','center','alphabetic');
+  txt(c,OPP(P),cx,AR?768:735,MF,67,'#ffffff','center','alphabetic',(cwP-60)/b);c.restore();c.direction='ltr';});
  c.restore();
 }
 /* ---- Highlights thumbnail (thumbnail psd, 3840 x 2160, English only) ---- */
