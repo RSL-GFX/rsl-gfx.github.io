@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796139831">
+<meta name="rsl-build" content="1796140046">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1005,7 +1005,7 @@ function drawHat(c,o){
  const rl=img(A.rsl),lp=hatLogo();if(rl)contain(c,rl,56+(W-112)*lp.x/100,50+(H-100)*lp.y/100,111,99);
 }
 /* ---- Goal of the week (GOTW psd, 4:5 2160 x 2700). One set of names and photos drives all four sizes ---- */
-const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1,yb:2260,big:1.35},'169':{s:0.87,wide:true,extH:130,hdr:100}};
+const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1,yb:2560,big:1.2,drop:230},'169':{s:0.87,wide:true,extH:130,hdr:100}};
 // Head width of a cut-out (in its own pixels): widest row above the shoulders. Used to size every player the same way,
 // whether the photo is a head-and-shoulders shot or a full-body one
 const HEADW=new WeakMap();
@@ -1027,12 +1027,12 @@ function drawGW(c,o,size){
  const top=cfg.yb?cfg.yb-140*s:H-(910+extH)*s,extC=Math.max(0,(H-top)/s-910-extH);
  // each column: the shared background, then the player cut-out on top. Players are sized from the column, so they fit every size;
  // the photo sliders move and scale the player only
- const Yb=top+140*s,kS=cfg.yb?1:Math.max(Yb/2700,Math.min(cw/720,Yb/1340)),bgi=img(A.bgGW);
+ const Yb=top+140*s,kS=cfg.yb?1:Math.max(Yb/2700,Math.min(cw/720,Yb/1180)),bgi=img(A.bgGW);
  for(let i=0;i<3;i++){const x0=Math.round(i*cw),x1=Math.round((i+1)*cw),w=x1-x0;c.save();c.beginPath();c.rect(x0,0,w,Yb);c.clip();
-  if(bgi)cover(c,bgi,x0,0,w,Yb,0.3,1,[0,0.5,1][i]);if(i===1){c.fillStyle='rgba(0,0,0,0.18)';c.fillRect(x0,0,w,Yb);}
+  if(bgi){const kb=bgi.naturalWidth/2160,sx=[0,720,1452][i],sw=[720,732,708][i],bs=Math.max(w/sw,Yb/2700);c.drawImage(bgi,sx*kb,0,sw*kb,2700*kb,x0+(w-sw*bs)/2,0,sw*bs,2700*bs);} // the PSD's own background, column by column
   const k='gw'+(i+1),pi=img(photoSrc(k)),p=phOf(k);
   if(pi){const u=490/headWidth(pi), // uploads are sized by head width, so any framing matches the others
-   kk=kS,sc=u*kk*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kk,Yb-dh+40*kk)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
+   kk=kS,sc=u*kk*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kk+(cfg.drop||0),Yb-dh+40*kk)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
    c.drawImage(pi,cx-dw/2,ty,dw,dh);}
   c.restore();}
  // panel: the PSD art cut into fixed parts (corners, gaps) and stretchable card insides, so it fits any width
@@ -1060,7 +1060,7 @@ function drawGW(c,o,size){
   txt(c,'VS',nx,565,MF,97,'#ffffff','left','alphabetic');
   const ot=team(P.opp),on=(P.oppTxt||(ot?ot.en:'')||'').toUpperCase();txt(c,on,nx,665,MF,97,'#ffffff','left','alphabetic',mx);c.restore();});
  else G.p.forEach((P,i)=>{const cx=cards[i]+cwP/2,t=team(P.team),b=cfg.big&&extC>0?cfg.big:1;
-  c.save();if(b!==1){c.translate(cx,(190+910+extC)/2);c.scale(b,b);c.translate(-cx,-498.5);} // 9:16: bigger content, centred in the taller card
+  c.save();if(b!==1){c.translate(cx,237);c.scale(b,b);c.translate(-cx,-237);} // 9:16: slightly bigger content, from the top of the card
   rr(c,cx-108.5,237,217,175,26);c.fillStyle=(t&&t.color)||'#444';c.fill();
   const cs=isTile(t,'logo')?120/TILE:120;contain(c,img(logoColor(t)),cx,324.5,cs,cs);
   const nm=(P.en||'').toUpperCase();setF(c,NF,101);const sz=fitSize(c,NF,nm,101,(cwP-60)/b);setF(c,NF,sz);const w=c.measureText(nm).width;
