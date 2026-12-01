@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796139593">
+<meta name="rsl-build" content="1796139831">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1005,7 +1005,7 @@ function drawHat(c,o){
  const rl=img(A.rsl),lp=hatLogo();if(rl)contain(c,rl,56+(W-112)*lp.x/100,50+(H-100)*lp.y/100,111,99);
 }
 /* ---- Goal of the week (GOTW psd, 4:5 2160 x 2700). One set of names and photos drives all four sizes ---- */
-const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1},'169':{s:0.87,wide:true}};
+const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1,yb:2260,big:1.35},'169':{s:0.87,wide:true,extH:130,hdr:100}};
 // Head width of a cut-out (in its own pixels): widest row above the shoulders. Used to size every player the same way,
 // whether the photo is a head-and-shoulders shot or a full-body one
 const HEADW=new WeakMap();
@@ -1023,15 +1023,16 @@ function drawGW(c,o,size){
  const T=TEMPLATES['gw'+size],W=T.W,H=T.H,G=O.gotw,s=GW_SIZE[size].s;c.direction='ltr';
  // background for cut-out photos, then one photo per column
  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#13203a');bg.addColorStop(1,'#05080e');c.fillStyle=bg;c.fillRect(0,0,W,H);
- const PH=910*s,PW=W/s,top=H-PH,cw=W/3; // panel height (from its top edge) and width in PSD units
+ const cfg=GW_SIZE[size],extH=cfg.extH||0,PW=W/s,cw=W/3; // extH: taller header row (16:9); extC: taller cards (9:16, players shown to the waist)
+ const top=cfg.yb?cfg.yb-140*s:H-(910+extH)*s,extC=Math.max(0,(H-top)/s-910-extH);
  // each column: the shared background, then the player cut-out on top. Players are sized from the column, so they fit every size;
  // the photo sliders move and scale the player only
- const Yb=top+140*s,kS=Math.max(Yb/2700,Math.min(cw/720,Yb/1340)),bgi=img(A.bgGW);
+ const Yb=top+140*s,kS=cfg.yb?1:Math.max(Yb/2700,Math.min(cw/720,Yb/1340)),bgi=img(A.bgGW);
  for(let i=0;i<3;i++){const x0=Math.round(i*cw),x1=Math.round((i+1)*cw),w=x1-x0;c.save();c.beginPath();c.rect(x0,0,w,Yb);c.clip();
   if(bgi)cover(c,bgi,x0,0,w,Yb,0.3,1,[0,0.5,1][i]);if(i===1){c.fillStyle='rgba(0,0,0,0.18)';c.fillRect(x0,0,w,Yb);}
   const k='gw'+(i+1),pi=img(photoSrc(k)),p=phOf(k);
   if(pi){const u=490/headWidth(pi), // uploads are sized by head width, so any framing matches the others
-   kk=size==='916'?Math.max(kS,(Yb-40)/(pi.naturalHeight*u+110)):kS,sc=u*kk*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kk,Yb-dh+40*kk)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
+   kk=kS,sc=u*kk*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kk,Yb-dh+40*kk)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
    c.drawImage(pi,cx-dw/2,ty,dw,dh);}
   c.restore();}
  // panel: the PSD art cut into fixed parts (corners, gaps) and stretchable card insides, so it fits any width
@@ -1039,29 +1040,33 @@ function drawGW(c,o,size){
  const pn=img(A.panelGW),Rr=70,cwP=(PW-180)/3,cards=[0,1,2].map(i=>50+i*(cwP+40));
  if(pn){const k=pn.naturalWidth/2161,src=[[0,50+Rr],[50+Rr,712-Rr],[712-Rr,752+Rr],[752+Rr,1412-Rr],[1412-Rr,1452+Rr],[1452+Rr,2112-Rr],[2112-Rr,2161]];
   const dst=[[0,50+Rr],[50+Rr,cards[0]+cwP-Rr],[cards[0]+cwP-Rr,cards[1]+Rr],[cards[1]+Rr,cards[1]+cwP-Rr],[cards[1]+cwP-Rr,cards[2]+Rr],[cards[2]+Rr,cards[2]+cwP-Rr],[cards[2]+cwP-Rr,PW]];
-  src.forEach(([a,b],j)=>{const [d0,d1]=dst[j];if(d1>d0)c.drawImage(pn,a*k,76*k,(b-a)*k,910*k,d0,0,d1-d0+(j<6?0.6:0),910);});}
- else{rr(c,0,0,PW,910,[120,120,0,0]);c.fillStyle='#0b0f17';c.fill();}
+  const vs=[[0,60],[60,190],[190,450],[450,850],[850,910]],vd=[[0,60],[60,190+extH],[190+extH,450+extH],[450+extH,850+extH+extC],[850+extH+extC,910+extH+extC]];
+  src.forEach(([a,b],j)=>{const [d0,d1]=dst[j];if(d1<=d0)return;vs.forEach(([ya,yb],m)=>{const [e0,e1]=vd[m];if(e1>e0)c.drawImage(pn,a*k,(76+ya)*k,(b-a)*k,(yb-ya)*k,d0,e0,d1-d0+(j<6?0.6:0),e1-e0+(m<4?0.6:0));});});}
+ else{rr(c,0,0,PW,910+extH+extC,[120,120,0,0]);c.fillStyle='#0b0f17';c.fill();}
+ const hy=cfg.hdr||0; // header items move down inside the taller header row
  // header: RSL logo, BSF Goal of the Week, matchweek
  const wide=!!GW_SIZE[size].wide;
- const rl=img(A.rsl);if(rl){if(wide)contain(c,rl,251,51,276,254);else contain(c,rl,251,51,208,184);}
- const tl=img(A.gwTitle);if(tl){if(wide)c.drawImage(tl,425,-6,1424,115);else c.drawImage(tl,392,27,991,80);}
- {const mw=(G.mw||'').toUpperCase();c.save();c.translate(PW-165,wide?110:99);c.scale(1.066,1);txt(c,mw,0,0,FT.title,wide?124:78,'#ffffff','right','alphabetic',Math.max(200,PW-165-(wide?1950:1420))/1.066);c.restore();}
+ const rl=img(A.rsl);if(rl){if(wide)contain(c,rl,251,51+hy,276,254);else contain(c,rl,251,51,208,184);}
+ const tl=img(A.gwTitle);if(tl){if(wide)c.drawImage(tl,425,-6+hy,1424,115);else c.drawImage(tl,392,27,991,80);}
+ {const mw=(G.mw||'').toUpperCase();c.save();c.translate(PW-165,wide?110+hy:99);c.scale(1.066,1);txt(c,mw,0,0,FT.title,wide?124:78,'#ffffff','right','alphabetic',Math.max(200,PW-165-(wide?1950:1420))/1.066);c.restore();}
  // cards
  const NF={fam:'"LamaSans-BlackCondensed","RSL-Bold",sans-serif',w:900,st:'normal'},MF={fam:'"LamaSans-MediumCondensed","LamaSans-Medium",sans-serif',w:500,st:'normal'};
  if(wide)G.p.forEach((P,i)=>{const L0=cards[i],t=team(P.team); // 16:9: club tile on the left, name, VS and opponent beside it
+  c.save();c.translate(0,extH);
   rr(c,L0+122,284,248,198,30);c.fillStyle=(t&&t.color)||'#444';c.fill();
   const cs=isTile(t,'logo')?138/TILE:138;contain(c,img(logoColor(t)),L0+246,383,cs,cs);
   const nx=L0+432,mx=cwP-432-50,nm=(P.en||'').toUpperCase(),sz=fitSize(c,NF,nm,165,mx);setF(c,NF,sz);const w=c.measureText(nm).width;
   const g=c.createLinearGradient(nx,0,nx+w,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');txt(c,nm,nx,443,NF,sz,g,'left','alphabetic');
   txt(c,'VS',nx,565,MF,97,'#ffffff','left','alphabetic');
-  const ot=team(P.opp),on=(P.oppTxt||(ot?ot.en:'')||'').toUpperCase();txt(c,on,nx,665,MF,97,'#ffffff','left','alphabetic',mx);});
- else G.p.forEach((P,i)=>{const cx=cards[i]+cwP/2,t=team(P.team);
+  const ot=team(P.opp),on=(P.oppTxt||(ot?ot.en:'')||'').toUpperCase();txt(c,on,nx,665,MF,97,'#ffffff','left','alphabetic',mx);c.restore();});
+ else G.p.forEach((P,i)=>{const cx=cards[i]+cwP/2,t=team(P.team),b=cfg.big&&extC>0?cfg.big:1;
+  c.save();if(b!==1){c.translate(cx,(190+910+extC)/2);c.scale(b,b);c.translate(-cx,-498.5);} // 9:16: bigger content, centred in the taller card
   rr(c,cx-108.5,237,217,175,26);c.fillStyle=(t&&t.color)||'#444';c.fill();
   const cs=isTile(t,'logo')?120/TILE:120;contain(c,img(logoColor(t)),cx,324.5,cs,cs);
-  const nm=(P.en||'').toUpperCase();setF(c,NF,101);const sz=fitSize(c,NF,nm,101,cwP-60);setF(c,NF,sz);const w=c.measureText(nm).width;
+  const nm=(P.en||'').toUpperCase();setF(c,NF,101);const sz=fitSize(c,NF,nm,101,(cwP-60)/b);setF(c,NF,sz);const w=c.measureText(nm).width;
   const g=c.createLinearGradient(cx-w/2,0,cx+w/2,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');txt(c,nm,cx,562,NF,sz,g,'center','alphabetic');
   txt(c,'VS',cx,656,MF,70,'#ffffff','center','alphabetic');
-  const ot=team(P.opp),on=(P.oppTxt||(ot?ot.en:'')||'').toUpperCase();txt(c,on,cx,735,MF,67,'#ffffff','center','alphabetic',cwP-60);});
+  const ot=team(P.opp),on=(P.oppTxt||(ot?ot.en:'')||'').toUpperCase();txt(c,on,cx,735,MF,67,'#ffffff','center','alphabetic',(cwP-60)/b);c.restore();});
  c.restore();
 }
 /* ---- Highlights thumbnail (thumbnail psd, 3840 x 2160, English only) ---- */
@@ -1106,7 +1111,7 @@ const TABLE_GROUP=['table','top4','bot4'];
 const GROUPS=[{tile:'table',label:'Table size',items:[['table','Full table (18 clubs)'],['top4','Top 4'],['bot4','Bottom 4']]},
  {tile:'mwfix',label:'Layout',items:[['mwfix','Whole matchweek'],['dayfix','One match day']]},
  {tile:'mwres',label:'Layout',items:[['mwres','Whole matchweek'],['dayres','One match day']]},
- {tile:'gw45',label:'Size (all sizes share the same names and photos)',items:[['gw45','4:5 · 2160 x 2700'],['gw11','1:1 · 2160 x 2160'],['gw916','9:16 · 2160 x 3840'],['gw169','16:9 · 3840 x 2160']]},
+ {tile:'gw45',label:'Size (all sizes share the same names and photos)',items:[['gw45','4:5'],['gw11','1:1'],['gw916','9:16'],['gw169','16:9']]},
  {tile:'stat',label:'Layout',items:[['stat','One player'],['hat','2 or 3 players']]},
  {tile:'achA',label:'Layout',items:[['achA','Box at the bottom'],['achB','Box at the top · player in front']]},
  {tile:'ft',label:'Format',items:[['ft','Full time post'],['thumb','Highlights thumbnail']]}];
