@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796139104">
+<meta name="rsl-build" content="1796139260">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -468,7 +468,7 @@ async function resizeImage(file,max,type,q){const src=await readFile(file);const
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL(type||'image/png',q||0.9);}
 const A={tableBg:'assets/table_bg.jpg',rsl:'assets/rsl_logo.png',panel:'assets/panel_day.jpg',panelMW:'assets/panel_mw.jpg',
  ftBox:'assets/ft_box.png',ftBoxTall:'assets/ft_box_tall.png',
- panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwTitle:'assets/gotw_title.png',tabMW:'assets/tab_mw.webp',
+ panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',tabMW:'assets/tab_mw.webp',
  photo:{gw1:'assets/cut_gw1.webp',gw2:'assets/cut_gw2.webp',gw3:'assets/cut_gw3.webp',stat:'assets/photo_stat.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
 const ASSET_V='12'; // bump when crest or template art files change so browsers don't keep old copies
 // every template image gets the version too, so an updated file always replaces the browser's old copy
@@ -1005,7 +1005,7 @@ function drawHat(c,o){
  const rl=img(A.rsl),lp=hatLogo();if(rl)contain(c,rl,56+(W-112)*lp.x/100,50+(H-100)*lp.y/100,111,99);
 }
 /* ---- Goal of the week (GOTW psd, 4:5 2160 x 2700). One set of names and photos drives all four sizes ---- */
-const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1},'169':{s:0.8}};
+const GW_SIZE={'45':{s:1},'11':{s:0.86},'916':{s:1},'169':{s:0.87,wide:true}};
 function drawGW(c,o,size){
  const T=TEMPLATES['gw'+size],W=T.W,H=T.H,G=O.gotw,s=GW_SIZE[size].s;c.direction='ltr';
  // background for cut-out photos, then one photo per column
@@ -1017,7 +1017,8 @@ function drawGW(c,o,size){
  for(let i=0;i<3;i++){const x0=Math.round(i*cw),x1=Math.round((i+1)*cw),w=x1-x0;c.save();c.beginPath();c.rect(x0,0,w,Yb);c.clip();
   if(bgi)cover(c,bgi,x0,0,w,Yb,0.3,1,[0,0.5,1][i]);if(i===1){c.fillStyle='rgba(0,0,0,0.18)';c.fillRect(x0,0,w,Yb);}
   const k='gw'+(i+1),pi=img(photoSrc(k)),p=phOf(k);
-  if(pi){const sc=720/pi.naturalWidth*kS*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kS,Yb-dh+40*kS)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
+  if(size==='916'&&!PHOTO_MEM[k]){const fi=img(A.gwFull[i]);if(fi){c.translate(0,(p.y-50)/50*0.35*Yb);cover(c,fi,x0,0,w,Yb,0,p.z/100,p.x/100);}} // 9:16 default: the full PSD photo fills the tall column
+  else if(pi){const kk=size==='916'?Math.max(kS,(Yb-40)/(pi.naturalHeight*720/pi.naturalWidth+110)):kS,sc=720/pi.naturalWidth*kk*(p.z/100),dw=pi.naturalWidth*sc,dh=pi.naturalHeight*sc,cx=x0+w/2+(p.x-50)/50*w*0.5,ty=Math.max(110*kk,Yb-dh+40*kk)+(p.y-50)/50*0.35*Yb; // a short cut-out sits on the panel instead of floating
    c.drawImage(pi,cx-dw/2,ty,dw,dh);}
   c.restore();}
  // panel: the PSD art cut into fixed parts (corners, gaps) and stretchable card insides, so it fits any width
@@ -1028,12 +1029,20 @@ function drawGW(c,o,size){
   src.forEach(([a,b],j)=>{const [d0,d1]=dst[j];if(d1>d0)c.drawImage(pn,a*k,76*k,(b-a)*k,910*k,d0,0,d1-d0+(j<6?0.6:0),910);});}
  else{rr(c,0,0,PW,910,[120,120,0,0]);c.fillStyle='#0b0f17';c.fill();}
  // header: RSL logo, BSF Goal of the Week, matchweek
- const rl=img(A.rsl);if(rl)contain(c,rl,251,51,208,184);
- const tl=img(A.gwTitle);if(tl)c.drawImage(tl,392,27,991,80);
- {const mw=(G.mw||'').toUpperCase();c.save();c.translate(PW-165,99);c.scale(1.066,1);txt(c,mw,0,0,FT.title,78,'#ffffff','right','alphabetic',Math.max(200,PW-165-1420)/1.066);c.restore();}
+ const wide=!!GW_SIZE[size].wide;
+ const rl=img(A.rsl);if(rl){if(wide)contain(c,rl,251,51,276,254);else contain(c,rl,251,51,208,184);}
+ const tl=img(A.gwTitle);if(tl){if(wide)c.drawImage(tl,425,-6,1424,115);else c.drawImage(tl,392,27,991,80);}
+ {const mw=(G.mw||'').toUpperCase();c.save();c.translate(PW-165,wide?110:99);c.scale(1.066,1);txt(c,mw,0,0,FT.title,wide?124:78,'#ffffff','right','alphabetic',Math.max(200,PW-165-(wide?1950:1420))/1.066);c.restore();}
  // cards
  const NF={fam:'"LamaSans-BlackCondensed","RSL-Bold",sans-serif',w:900,st:'normal'},MF={fam:'"LamaSans-MediumCondensed","LamaSans-Medium",sans-serif',w:500,st:'normal'};
- G.p.forEach((P,i)=>{const cx=cards[i]+cwP/2,t=team(P.team);
+ if(wide)G.p.forEach((P,i)=>{const L0=cards[i],t=team(P.team); // 16:9: club tile on the left, name, VS and opponent beside it
+  rr(c,L0+122,284,248,198,30);c.fillStyle=(t&&t.color)||'#444';c.fill();
+  const cs=isTile(t,'logo')?138/TILE:138;contain(c,img(logoColor(t)),L0+246,383,cs,cs);
+  const nx=L0+432,mx=cwP-432-50,nm=(P.en||'').toUpperCase(),sz=fitSize(c,NF,nm,165,mx);setF(c,NF,sz);const w=c.measureText(nm).width;
+  const g=c.createLinearGradient(nx,0,nx+w,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.62,'#ffffff');g.addColorStop(1,'#a9c2f5');txt(c,nm,nx,443,NF,sz,g,'left','alphabetic');
+  txt(c,'VS',nx,565,MF,97,'#ffffff','left','alphabetic');
+  const ot=team(P.opp),on=(P.oppTxt||(ot?ot.en:'')||'').toUpperCase();txt(c,on,nx,665,MF,97,'#ffffff','left','alphabetic',mx);});
+ else G.p.forEach((P,i)=>{const cx=cards[i]+cwP/2,t=team(P.team);
   rr(c,cx-108.5,237,217,175,26);c.fillStyle=(t&&t.color)||'#444';c.fill();
   const cs=isTile(t,'logo')?120/TILE:120;contain(c,img(logoColor(t)),cx,324.5,cs,cs);
   const nm=(P.en||'').toUpperCase();setF(c,NF,101);const sz=fitSize(c,NF,nm,101,cwP-60);setF(c,NF,sz);const w=c.measureText(nm).width;
@@ -1262,7 +1271,7 @@ async function saveBlob(name,blob){
  if(SITE){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded '+name);return;}
  const url=URL.createObjectURL(blob);const isImg=blob.type.startsWith('image/');
  openDlg(`<h2>${esc(name)}</h2><p class="note" style="margin-top:0">${isImg?'Right-click the image (or long-press on a phone) and choose Save.':'Click the link to download.'}</p>${isImg?`<img src="${url}" alt="">`:`<p><a class="btn pri" href="${url}" download="${esc(name)}">Download ${esc(name)}</a></p>`}<div class="btns"><button class="btn" data-close>Close</button></div>`);}
-function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.bgGW,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
+function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
 function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
