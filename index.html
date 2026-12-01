@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796120936">
+<meta name="rsl-build" content="1796121198">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -220,6 +220,8 @@ body.team #nav{display:none}
       </div>
       <div id="o-hat-wrap">
         <label class="f"><span>Players</span><select id="o-hatn"><option value="3">3 players</option><option value="2">2 players</option></select></label>
+        <label class="f"><span>RSL logo left / right</span><input type="range" id="o-hatlogo-x" min="0" max="100" value="100" style="width:100%"></label>
+        <label class="f"><span>RSL logo up / down</span><input type="range" id="o-hatlogo-y" min="0" max="100" value="0" style="width:100%"></label>
         <div id="o-hat-players"></div>
       </div>
       <div id="o-gs-wrap">
@@ -988,7 +990,7 @@ function drawHat(c,o){
    else{c.save();c.translate(22,ty+71);c.scale(1.066,1);txt(c,lab,0,0,FT.title,50,g2,'left','alphabetic',(tw-50)/1.066);c.restore();}}
  }
  for(let i=1;i<N;i++){c.fillStyle='rgba(5,8,14,0.9)';c.fillRect(0,i*BH-1,W,2);}
- const rl=img(A.rsl);if(rl)contain(c,rl,X(1348.5),82.5,111,99);
+ const rl=img(A.rsl),lp=hatLogo();if(rl)contain(c,rl,56+(W-112)*lp.x/100,50+(H-100)*lp.y/100,111,99);
 }
 /* ---- Highlights thumbnail (thumbnail psd, 3840 x 2160, English only) ---- */
 function drawThumb(c,o){
@@ -1110,7 +1112,7 @@ $('#o-stat-y').oninput=e=>{O.statY=+e.target.value;scheduleDraw();};
 $('#o-stat-add').onclick=()=>{if(O.stat.rows.length>=4){toast('Up to 4 stats.');return;}O.stat.rows.push({n:'',en:'',ar:''});renderStudio();const ins=$$('#o-stat-rows input[data-f="n"]');ins[ins.length-1]?.focus();};
 function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
- $('#o-hatn').value=String(O.hat.n);
+ $('#o-hatn').value=String(O.hat.n);{const lp=hatLogo();$('#o-hatlogo-x').value=lp.x;$('#o-hatlogo-y').value=lp.y;}
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-hat-wrap').contains(ae))return; // don't rebuild while typing
  const L=O.lang,ar=L==='ar';
  $('#o-hat-players').innerHTML=O.hat.p.slice(0,O.hat.n).map((P,i)=>`<label class="f" style="margin-top:10px"><span>Player ${i+1}</span></label>
@@ -1120,7 +1122,10 @@ function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?''
   <label class="f"><span>Box left / right</span><input type="range" data-hpos="${i}" data-f="x" min="0" max="100" value="${hatPos(i).x}" style="width:100%"></label>
   <label class="f"><span>Box up / down</span><input type="range" data-hpos="${i}" data-f="y" min="0" max="100" value="${hatPos(i).y}" style="width:100%"></label>
   ${phCtl('hat'+(i+1),'Photo '+(i+1))}`).join('');}
+['x','y'].forEach(a=>$('#o-hatlogo-'+a).oninput=e=>{O.hatLogo=O.hatLogo||{};const p=O.hatLogo[O.lang]=O.hatLogo[O.lang]||{...hatLogo()};p[a]=+e.target.value;scheduleDraw();});
 $('#o-hatn').onchange=e=>{O.hat.n=+e.target.value;renderStudio();};
+// RSL logo (watermark) position as slider values; default is the PSD's top corner
+function hatLogo(){const p=(O.hatLogo||{})[O.lang];if(p)return p;const W=1442,H=1800,x=O.lang==='ar'?W-1348.5:1348.5;return {x:Math.round((x-56)/(W-112)*100),y:Math.round((82.5-50)/(H-100)*100)};}
 // current box position as slider values (0-100), the PSD layout when not moved yet
 function hatPos(i){const P=O.hat.p[i]||{},ar=O.lang==='ar',N=O.hat.n===2?2:3,sc=N===2?1.3:1,W=1442,BH=1800/N,bw=413*sc,bh=448*sc,lx=i%2===0?232:780,dx=ar?W-lx-bw:lx,dy=(BH-bh)/2-20*sc,p=(P.pos||{})[O.lang]||{};
  return {x:p.x!=null?p.x:Math.round(dx/(W-bw)*100),y:p.y!=null?p.y:Math.round(dy/(BH-bh)*100)};}
