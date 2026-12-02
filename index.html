@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796215245">
+<meta name="rsl-build" content="1796215470">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -729,9 +729,12 @@ function drawMW(c,o,mode){
    rr(c,198,-53*U,2844,day.h,80*U);c.fillStyle='rgba(70,100,160,0.075)';c.fill();c.lineWidth=5;c.strokeStyle='rgba(120,150,215,0.12)';c.stroke();
    const ly=day.h/2-53*U-238; // date label centred in the box
    const LS=U<1?Math.sqrt(U):1,lc=258,lyc=(v)=>lc+(v-lc)*LS+ly; // date label shrinks with the header
-   if(!ar){gradText(c,shortDay(day.date),259,lyc(214.8),FT.title,100.8*LS,{stops:GRAD});gradText(c,mmdd(day.date),259,lyc(301.2),FT.title,100.8*LS,{stops:GRAD});}
-   else{const wd=weekdayAr(day.date),dd=ddmm(day.date);c.direction='rtl';const fs=fitSize(c,FT.arTitle,wd,86*LS,330);gradText(c,wd,W-259,lyc(200),FT.arTitle,fs,{align:'right',stops:GRAD});c.direction='ltr';
-    const ds=fitSize(c,FT.arTitle,dd,92*LS,330);gradText(c,dd,W-259,lyc(305),FT.arTitle,ds,{align:'right',stops:GRAD});}
+   // the label must never reach the first card: max width = gap between the box edge and the widest row's first card, minus a margin
+   const cxL=U<1?1830:1794,maxTot=Math.max(...day.rows.map(r=>r.length*S_.w+(r.length-1)*90.5))*U,LW=Math.max(200,cxL-maxTot/2-259-70);
+   if(!ar){const wd=shortDay(day.date),dm=mmdd(day.date);setF(c,FT.title,100);const big=Math.max(c.measureText(wd).width,c.measureText(dm).width)/100;
+    const fs=Math.min(92*LS,LW/Math.max(big,0.01));gradText(c,wd,259,lyc(214.8),FT.title,fs,{stops:GRAD});gradText(c,dm,259,lyc(214.8)+86.4*fs/100.8,FT.title,fs,{stops:GRAD});}
+   else{const wd=weekdayAr(day.date),dd=ddmm(day.date);c.direction='rtl';const fs=fitSize(c,FT.arTitle,wd,84*LS,LW);gradText(c,wd,W-259,lyc(200),FT.arTitle,fs,{align:'right',stops:GRAD});c.direction='ltr';
+    const ds=fitSize(c,FT.arTitle,dd,88*LS,LW);gradText(c,dd,W-259,lyc(305),FT.arTitle,ds,{align:'right',stops:GRAD});}
    let ry=0;day.rows.forEach((row,ri)=>{const s2=day.sc[ri],n=row.length;
     const cx=U<1?(ar?W-1830:1830):(ar?W-1794:1794);c.save();c.translate(cx,ry);c.scale(s2,s2);
     const tot=n*S_.w+(n-1)*90.5;row.forEach((m,j)=>{c.save();c.translate(-tot/2+(ar?n-1-j:j)*789.5,0);drawCard(c,m,'fixtures',S_,ar);c.restore();});
