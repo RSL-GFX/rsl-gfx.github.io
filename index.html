@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796564476">
+<meta name="rsl-build" content="1796564509">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -428,28 +428,7 @@ async function loadFromDb(){
      official:of.exists?clone(of.data()):null,sync:sy.exists?clone(sy.data()):null,scorers:gs.exists?clone(gs.data()):null};
   lsSave();renderAll();
  }
- overlayWebsite();
 }
-// The website's data/league.json is refreshed every 2 hours by a GitHub Action from the official SPL data API.
-// Admin: layer it over the database copy (results, times, scorers, table, leaders), keeping anything typed here that the website lacks.
-const WEB_DATA='https://rsl-gfx.github.io/data/league.json';
-async function overlayWebsite(){
- if(SITE||!S||!Array.isArray(S.matches))return;
- let j;try{const r=await fetch(WEB_DATA+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;j=await r.json();}catch(e){return;}
- if(!j||!Array.isArray(j.matches)||j.matches.length<250)return;
- const byId=new Map(j.matches.map(m=>[m.id,m]));let ch=0;
- const SF=['homeScorers','awayScorers','homeScorersAr','awayScorersAr'];
- S.matches.forEach(m=>{const w=byId.get(m.id);if(!w)return;
-  ['date','time','hs','as'].forEach(k=>{if(w[k]!=null&&w[k]!==''&&m[k]!==w[k]){m[k]=w[k];ch++;}});
-  SF.forEach(k=>{if(typeof w[k]==='string'&&(w[k]||w.hs!=null)&&m[k]!==w[k]&&(w[k]||!m[k])){m[k]=w[k];ch++;}});});
- const newer=(a,b)=>!b||(a&&a.at&&(!b.at||a.at>b.at));
- if(j.official&&Array.isArray(j.official.rows)&&j.official.rows.length===18){S.official=j.official;ch++;}
- if(j.scorers&&newer(j.scorers,S.scorers)){const keep=S.scorers||{};S.scorers={...keep,...j.scorers};
-  if(!(j.scorers.cleanSheets&&j.scorers.cleanSheets.length)){if(keep.cleanSheets)S.scorers.cleanSheets=keep.cleanSheets;if(keep.csSource)S.scorers.csSource=keep.csSource;}ch++;}
- if(j.sync&&newer(j.sync,S.sync)){S.sync=j.sync;ch++;}
- if(ch){lsSave();renderAll();}
-}
-setInterval(()=>{if(!SITE&&typeof dirty!=='undefined'&&!dirty.size)overlayWebsite();},30*60*1000);
 let DL=null;
 (async()=>{try{DL=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){DL=null}})();
 
