@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796560581">
+<meta name="rsl-build" content="1796560748">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -475,7 +475,7 @@ async function resizeImage(file,max,type,q){const src=await readFile(file);const
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL(type||'image/png',q||0.9);}
 const A={tableBg:'assets/table_bg.jpg',rsl:'assets/rsl_logo.png',panel:'assets/panel_day.jpg',panelMW:'assets/panel_mw.jpg',
  ftBox:'assets/ft_box.png',ftBoxTall:'assets/ft_box_tall.png',
- panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',gwBSF:'assets/gotw_bsf.png',gwOfWeek:'assets/gotw_ofweek.png',bcare:'assets/bcare.png',tabMW:'assets/tab_mw.webp',
+ panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',gwBSF:'assets/gotw_bsf.png',gwOfWeek:'assets/gotw_ofweek.png',gwAr_goal:'assets/gw_ar_goal.png',gwAr_save:'assets/gw_ar_save.png',gwAr_assist:'assets/gw_ar_assist.png',bcare:'assets/bcare.png',tabMW:'assets/tab_mw.webp',
  photo:{gw1:'assets/cut_felix.webp',gw2:'assets/cut_felix.webp',gw3:'assets/cut_felix.webp',sv1:'assets/cut_felix.webp',sv2:'assets/cut_felix.webp',sv3:'assets/cut_felix.webp',as1:'assets/cut_felix.webp',as2:'assets/cut_felix.webp',as3:'assets/cut_felix.webp',stat:'assets/photo_stat.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
 const ASSET_V='29'; // bump when crest or template art files change so browsers don't keep old copies
 // every template image gets the version too, so an updated file always replaces the browser's old copy
@@ -1092,15 +1092,18 @@ const GW_CAT={goal:{en:'GOAL',ar:['هدف','الأسبوع'],logo:'gwBSF',slot:'
  save:{en:'SAVE',ar:['تصدي','الأسبوع'],logo:'bcare',slot:'sv',file:'SOTW',label:'Save of the week · تصدي الأسبوع'},
  assist:{en:'ASSIST',ar:['تمريرة','الجولة'],logo:null,slot:'as',file:'AOTW',label:'Assist of the week · تمريرة الجولة'}};
 // Title row: sponsor logo, then the category word and OF THE WEEK (English: the PSD lockup for Goal; built the same way for the others)
+const GW_AR_META={"goal": [4, 17, 272, 2397, 350], "save": [4, -11, 272, 2518, 407], "assist": [4, -11, 225, 2247, 303]}; // [scale, right pad, baseline-to-top, w, h] of the 4x title images
 function drawGWTitle(c,AR,PW,bx,by,hz){const C=GW_CAT[O.gwCat],lg=C.logo?img(A[C.logo]):null,H=80*hz;
  if(!AR&&O.gwCat==='goal'){const tl=img(A.gwTitle);if(tl)c.drawImage(tl,bx,by,991*hz,H);return;}
  let x=AR?PW-bx:bx;
  if(C.logo&&lg){const lh=(C.logo==='gwBSF'?80:88)*hz,lw=lg.naturalWidth*lh/lg.naturalHeight,ly=by+(H-lh)/2;c.drawImage(lg,AR?x-lw:x,ly,lw,lh);x=AR?x-lw-34*hz:x+lw+30*hz;}
- if(AR){const fs=74*hz,base=by+H*0.83,ph=C.ar.join(' ');c.direction='rtl';setF(c,FT.arTitle,fs);const w=c.measureText(ph).width;
-  const g=c.createLinearGradient(x,0,x-w,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.35,'#ffffff');g.addColorStop(1,'#a3bdf2'); // one smooth white-to-blue sweep, like the English lockup
-  // each word drawn on its own: Safari drops the dots of a word-final ي when it is followed by a space in the same run
-  const sp=c.measureText(' ').width;let xx=x;for(const wd of C.ar){txt(c,wd,xx,base,FT.arTitle,fs,g,'right','alphabetic');xx-=c.measureText(wd).width+sp;}
-  c.direction='ltr';return;}
+ if(AR){const fs=74*hz,base=by+H*0.83;
+  // Arabic title as a pre-drawn image (same font and gradient), so every browser shows it the same: Safari drew تصدي without its dots
+  const ti=img(A['gwAr_'+O.gwCat]),tm=GW_AR_META[O.gwCat];
+  if(ti&&tm){const k=hz/tm[0];c.drawImage(ti,x-(tm[1]+tm[3])*k,base-tm[2]*k,tm[3]*k,tm[4]*k);return;}
+  const ph=C.ar.join(' ');c.direction='rtl';setF(c,FT.arTitle,fs);const w=c.measureText(ph).width;
+  const g=c.createLinearGradient(x,0,x-w,0);g.addColorStop(0,'#ffffff');g.addColorStop(0.35,'#ffffff');g.addColorStop(1,'#a3bdf2');
+  txt(c,ph,x,base,FT.arTitle,fs,g,'right','alphabetic');c.direction='ltr';return;}
  // the category word at the lockup's letter height (64 px caps on its 72 px baseline)
  setF(c,FT.title,100);const mm=c.measureText('E'),capR=(mm.actualBoundingBoxAscent||72)/100,fs=64/capR*hz;
  c.save();c.translate(x,by+72*hz);setF(c,FT.title,fs);txt(c,C.en,0,0,FT.title,fs,'#ffffff','left','alphabetic');const ww=c.measureText(C.en).width;c.restore();
@@ -1421,7 +1424,7 @@ async function saveBlob(name,blob){
  if(SITE){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded '+name);return;}
  const url=URL.createObjectURL(blob);const isImg=blob.type.startsWith('image/');
  openDlg(`<h2>${esc(name)}</h2><p class="note" style="margin-top:0">${isImg?'Right-click the image (or long-press on a phone) and choose Save.':'Click the link to download.'}</p>${isImg?`<img src="${url}" alt="">`:`<p><a class="btn pri" href="${url}" download="${esc(name)}">Download ${esc(name)}</a></p>`}<div class="btns"><button class="btn" data-close>Close</button></div>`);}
-function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
+function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
 function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
