@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796560853">
+<meta name="rsl-build" content="1796562428">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -168,11 +168,17 @@ body.team #nav{display:none}
 .pl-it b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-it span{color:var(--mut);font-size:12px;white-space:nowrap}
 .pl-it.on,.pl-it:hover{background:var(--navy)}
+.gwcard{margin-top:12px;padding:10px 12px 12px;border-radius:12px;border:1px solid var(--line2)}
+.gwcard.gwlt{background:#1b2740;border-color:#34507e}
+.gwcard.gwdk{background:#070a11;border-color:#1c2433}
+.gwhd{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700}
+.gwhd b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--sky);color:#06080F;font-size:13px}
+.gwcard.gwdk .gwhd b{background:#fff}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 6 Dec 15:45</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 6 Dec 16:15</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="matches">Fixtures &amp; Results</button>
@@ -595,8 +601,8 @@ document.addEventListener('scroll',e=>{if(PL_BOX&&!(e.target.closest&&e.target.c
 
 function phOf(k){return (O.ph&&O.ph[k])||(/^(gw|sv|as)\d/.test(k)?PH_GW:PH_DEF);}
 function phCover(c,k,x,y,w,h){const p=phOf(k);cover(c,img(photoSrc(k)),x,y,w,h,p.y/100,p.z/100,p.x/100);}
-function gwCtl(k,label){const p=phOf(k);return `<div class="phctl" style="margin-top:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
- ${plSearch(k)}<div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
+function gwCtl(k,label,noSearch){const p=phOf(k);return `<div class="phctl" style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
+ ${noSearch?'':plSearch(k)}<div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
  <label class="f"><span>Player up / down</span><input type="range" data-phk="${k}" data-f="y" min="0" max="100" value="${p.y}" style="width:100%"></label>
  <label class="f"><span>Player size</span><input type="range" data-phk="${k}" data-f="z" min="50" max="200" value="${p.z}" style="width:100%"></label>
  <label class="f"><span>Player left / right</span><input type="range" data-phk="${k}" data-f="x" min="0" max="100" value="${p.x}" style="width:100%"></label></div>`;}
@@ -1332,12 +1338,18 @@ function renderGW(){const on=!!TEMPLATES[O.tpl].gw;$('#o-gw-wrap').style.display
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-gw-wrap').contains(ae))return;
  const AR=O.lang==='ar';$('#o-gw-mw').value=(AR?O.gotw.mwAr:O.gotw.mw)||'';$('#o-gw-mw').dir=AR?'rtl':'ltr';$('#o-gw-mw').placeholder=AR?'الجولة 22':'MW 22';
  const opts=sel=>S.teams.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.en)}</option>`).join('');
- $('#o-gw-players').innerHTML=O.gotw.p.map((P,i)=>`<label class="f" style="margin-top:10px"><span>${{goal:'Goal',save:'Save',assist:'Assist'}[O.gwCat]} ${i+1}</span></label>
-  <div class="row"><select data-gwp="${i}" data-f="team" style="flex:0 0 38%" title="Scorer's club">${opts(P.team)}</select><input type="text" data-gwp="${i}" data-f="${AR?'ar':'en'}" ${AR?'dir="rtl"':''} value="${esc((AR?P.ar:P.en)||'')}" placeholder="${AR?'اسم اللاعب':'Player name'}"></div>
-  <div class="row" style="margin-top:6px"><span class="note" style="flex:0 0 auto;align-self:center;padding:0 6px">VS</span><select data-gwp="${i}" data-f="opp" title="Opponent">${opts(P.opp)}</select></div>
-  ${gwCtl(GW_CAT[O.gwCat].slot+(i+1),'Player photo '+(i+1))}`).join('');}
+ $('#o-gw-players').innerHTML=O.gotw.p.map((P,i)=>{const k=GW_CAT[O.gwCat].slot+(i+1),cat={goal:'Goal',save:'Save',assist:'Assist'}[O.gwCat];
+   return `<div class="gwcard gw${i%2?'dk':'lt'}"><div class="gwhd"><b>${i+1}</b><span>${cat} ${i+1}</span></div>
+  ${plSearch(k)}
+  <label class="f" style="margin:6px 0 0"><span>${AR?'Name on the graphic (Arabic)':'Name on the graphic'}</span><input type="text" data-gwp="${i}" data-f="${AR?'ar':'en'}" ${AR?'dir="rtl"':''} value="${esc((AR?P.ar:P.en)||'')}" placeholder="${AR?'اسم اللاعب':'Player name'}"></label>
+  <div class="row" style="margin-top:6px;gap:6px"><label class="f" style="flex:1;margin:0"><span>Plays for</span><select data-gwp="${i}" data-f="team" title="Player's club">${opts(P.team)}</select></label>
+   <label class="f" style="flex:1;margin:0"><span>Against</span><select data-gwp="${i}" data-f="opp" title="Opponent">${opts(P.opp)}</select></label></div>
+  ${gwCtl(k,'Upload photo '+(i+1),true)}</div>`;}).join('');}
 $('#o-gwcat').onchange=e=>{O.gwCat=e.target.value;renderStudio();};
-$('#o-gw-mw').oninput=e=>{O.gotw[O.lang==='ar'?'mwAr':'mw']=e.target.value;scheduleDraw();};
+$('#o-gw-mw').oninput=e=>{const v=e.target.value,AR=O.lang==='ar',n=(v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+/)||[])[0];
+    // keep the matchweek when the language or category changes: the other language gets the same number
+    for(const G of Object.values(O.gwSets)){G[AR?'mwAr':'mw']=v;if(n)G[AR?'mw':'mwAr']=AR?'MW '+n:'الجولة '+n;else if(!v.trim())G[AR?'mw':'mwAr']='';}
+    scheduleDraw();};
 $('#o-gw-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.gwp==null||(d.f!=='en'&&d.f!=='ar'))return;O.gotw.p[+d.gwp][d.f]=e.target.value;scheduleDraw();});
 $('#o-gw-wrap').addEventListener('change',async e=>{const d=e.target.dataset;if(d.gwp!=null&&(d.f==='team'||d.f==='opp')){O.gotw.p[+d.gwp][d.f]=e.target.value;scheduleDraw();return;}
  const f=e.target.files&&e.target.files[0],k=d.slot;if(!f||!k)return;e.target.value='';
