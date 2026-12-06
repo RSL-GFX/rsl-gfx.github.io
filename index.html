@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796557491">
+<meta name="rsl-build" content="1796558869">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,7 +164,7 @@ body.team #nav{display:none}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:2px solid #000}::-webkit-scrollbar-track{background:#000}
 .pl-dd{position:fixed;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:4px}
 .pl-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:44px}
-.pl-it img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:var(--slate);flex:none}
+.pl-it img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--slate);flex:none}
 .pl-it b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-it span{color:var(--mut);font-size:12px;white-space:nowrap}
 .pl-it.on,.pl-it:hover{background:var(--navy)}
@@ -548,6 +548,7 @@ const PLAYERS=[["ahl",1,"Abdulrahman Al Sanbi","عبدالرحمن الصانب�
 // the team site holds every player photo; the admin studio (artifact) loads them from there, so its own file count stays small
 const PL_BASE=SITE?'':'https://rsl-gfx.github.io/';
 const PL_SRC=p=>`${PL_BASE}assets/players/${p[4]}.webp?v=${ASSET_V}`;
+const PL_THUMB=p=>`${PL_BASE}assets/thumbs/${p[4]}.webp?v=${ASSET_V}`; // 96 px face for the search list
 const PL_META={};PLAYERS.forEach(p=>{if(p[5])PL_META[PL_SRC(p)]={sy:p[5][0],shW:p[5][1],hh:p[5][2],hcx:p[5][3]};}); // head-and-torso crops: alignment measured from the full-body original
 const PL_LABEL=p=>{const t=S.teams.find(x=>x.id===p[0]);return `${p[2]} · ${t?t.en:p[0].toUpperCase()} #${p[1]}`;};
 function shortAr(n){const w=n.split(' ');return w.length<2?n:w[w.length-1];}
@@ -575,7 +576,7 @@ function plRender(){const inp=PL_INP;if(!inp)return;PL_RES=plMatches(inp.value);
  if(!PL_RES.length){if(PL_BOX)PL_BOX.innerHTML=inp.value.trim()?'<div style="padding:12px 14px;color:var(--mut)">No player found</div>':'';if(!inp.value.trim())plCloseBox();return;}
  if(!PL_BOX){PL_BOX=document.createElement('div');PL_BOX.className='pl-dd';document.body.appendChild(PL_BOX);}
  PL_SEL=Math.min(PL_SEL,PL_RES.length-1);
- PL_BOX.innerHTML=PL_RES.map((p,i)=>{const t=S.teams.find(x=>x.id===p[0]);return `<div class="pl-it${i===PL_SEL?' on':''}" data-i="${i}"><img src="${PL_SRC(p)}" alt="" loading="lazy"><b>${esc(p[2])}</b><span>${esc(t?t.en:p[0].toUpperCase())} #${p[1]}</span></div>`;}).join('');
+ PL_BOX.innerHTML=PL_RES.map((p,i)=>{const t=S.teams.find(x=>x.id===p[0]);return `<div class="pl-it${i===PL_SEL?' on':''}" data-i="${i}"><img src="${PL_THUMB(p)}" alt="" loading="lazy"><b>${esc(p[2])}</b><span>${esc(t?t.en:p[0].toUpperCase())} #${p[1]}</span></div>`;}).join('');
  plPlace();}
 function plCloseBox(){if(PL_BOX){PL_BOX.remove();PL_BOX=null;}}
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.plk)return;PL_INP=t;PL_SEL=0;plRender();});
