@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796499510">
+<meta name="rsl-build" content="1796557491">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -162,6 +162,12 @@ body.team #nav{display:none}
 #gate input{width:100%;text-align:center;font-size:18px;letter-spacing:.2em;padding:14px}#gate .btn{width:100%;padding:13px}#gate p{color:#ff8a87;min-height:1.2em;margin:4px 0 0;font-size:13px}
 @media (min-width:901px){#v-studio .stage{position:sticky;top:96px}} /* keep the preview in view while scrolling the options */
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:2px solid #000}::-webkit-scrollbar-track{background:#000}
+.pl-dd{position:fixed;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:4px}
+.pl-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+.pl-it img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:var(--slate);flex:none}
+.pl-it b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-it span{color:var(--mut);font-size:12px;white-space:nowrap}
+.pl-it.on,.pl-it:hover{background:var(--navy)}
 </style>
 </head>
 <body>
@@ -546,14 +552,45 @@ const PL_META={};PLAYERS.forEach(p=>{if(p[5])PL_META[PL_SRC(p)]={sy:p[5][0],shW:
 const PL_LABEL=p=>{const t=S.teams.find(x=>x.id===p[0]);return `${p[2]} · ${t?t.en:p[0].toUpperCase()} #${p[1]}`;};
 function shortAr(n){const w=n.split(' ');return w.length<2?n:w[w.length-1];}
 function plFind(q){q=(q||'').trim().toLowerCase();if(!q)return null;return PLAYERS.find(p=>PL_LABEL(p).toLowerCase()===q)||PLAYERS.find(p=>p[2].toLowerCase()===q||p[3]===q.trim());}
-function plSearch(k){return `<label class="f" style="margin:0 0 6px"><span>Find player (type a name)</span><input type="text" list="pl-list" data-plk="${k}" placeholder="e.g. Ronaldo, Felix, Mane…" autocomplete="off"></label>`;}
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.plk;if(!k)return;const p=plFind(e.target.value);if(!p){toast('No photo for that player yet.');return;}
+function plSearch(k){return `<label class="f" style="margin:0 0 6px"><span>Find player (type a name)</span><input type="text" data-plk="${k}" placeholder="e.g. Ronaldo, Felix, Mane…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>`;}
+function plApply(inp,p){const k=inp.dataset.plk;
  PHOTO_MEM[k]=PL_SRC(p);if(O.ph)delete O.ph[k];
  const m=/^(gw|sv|as)(\d)$/.exec(k);if(m&&TEMPLATES[O.tpl].gw){const P=O.gotw.p[+m[2]-1];if(P){P.team=p[0];P.en=shortName(p[2]);P.ar=shortAr(p[3]);}}
  if(k==='stat'&&O.stat){O.stat.team=p[0];O.stat.en=shortName(p[2]);O.stat.ar=shortAr(p[3]);}
  const h=/^hat(\d)$/.exec(k);if(h&&O.hat&&O.hat.p[+h[1]-1]){const P=O.hat.p[+h[1]-1];P.team=p[0];P.en=shortName(p[2]);P.ar=shortAr(p[3]);}
- e.target.value='';if(document.activeElement)document.activeElement.blur();renderStudio();toast(p[2]+' added.');});
-document.addEventListener('focusin',e=>{if(!e.target.dataset||!e.target.dataset.plk||document.getElementById('pl-list'))return;const d=document.createElement('datalist');d.id='pl-list';d.innerHTML=PLAYERS.map(p=>`<option value="${esc(PL_LABEL(p))}">`).join('');document.body.appendChild(d);});
+ inp.value='';plClose();if(document.activeElement)document.activeElement.blur();renderStudio();toast(p[2]+' added.');}
+// own suggestion list (same on phone and desktop): the browser's datalist shows only 3 names on iPhone
+const plNorm=t=>(t||'').toString().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let PL_IDX=null;const plIdx=()=>PL_IDX||(PL_IDX=PLAYERS.map(p=>({p,t:plNorm(PL_LABEL(p)+' '+p[3]+' '+((S.teams.find(x=>x.id===p[0])||{}).ar||''))})));
+function plMatches(q){q=plNorm(q).trim();if(!q)return [];const w=q.split(/\s+/);const out=[];
+ for(const r of plIdx()){if(w.every(x=>r.t.includes(x)))out.push(r.p);}
+ const st=p=>{const n=plNorm(p[2]);return n.startsWith(q)?0:n.split(' ').some(x=>x.startsWith(w[0]))?1:2;};
+ return out.sort((a,b)=>st(a)-st(b)||a[2].localeCompare(b[2])).slice(0,60);}
+let PL_BOX=null,PL_INP=null,PL_SEL=0,PL_RES=[];
+function plClose(){if(PL_BOX){PL_BOX.remove();PL_BOX=null;}PL_INP=null;PL_RES=[];}
+function plPlace(){if(!PL_BOX||!PL_INP)return;const r=PL_INP.getBoundingClientRect();const vh=(window.visualViewport?window.visualViewport.height:innerHeight);
+ const below=vh-r.bottom-8,above=r.top-8,up=below<180&&above>below;const mh=Math.max(140,Math.min(420,(up?above:below)));
+ Object.assign(PL_BOX.style,{left:r.left+'px',width:Math.max(r.width,260)+'px',maxHeight:mh+'px',top:up?'':(r.bottom+4)+'px',bottom:up?(innerHeight-r.top+4)+'px':''});}
+function plRender(){const inp=PL_INP;if(!inp)return;PL_RES=plMatches(inp.value);
+ if(!PL_RES.length){if(PL_BOX)PL_BOX.innerHTML=inp.value.trim()?'<div style="padding:12px 14px;color:var(--mut)">No player found</div>':'';if(!inp.value.trim())plCloseBox();return;}
+ if(!PL_BOX){PL_BOX=document.createElement('div');PL_BOX.className='pl-dd';document.body.appendChild(PL_BOX);}
+ PL_SEL=Math.min(PL_SEL,PL_RES.length-1);
+ PL_BOX.innerHTML=PL_RES.map((p,i)=>{const t=S.teams.find(x=>x.id===p[0]);return `<div class="pl-it${i===PL_SEL?' on':''}" data-i="${i}"><img src="${PL_SRC(p)}" alt="" loading="lazy"><b>${esc(p[2])}</b><span>${esc(t?t.en:p[0].toUpperCase())} #${p[1]}</span></div>`;}).join('');
+ plPlace();}
+function plCloseBox(){if(PL_BOX){PL_BOX.remove();PL_BOX=null;}}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.plk)return;PL_INP=t;PL_SEL=0;plRender();});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.plk){PL_INP=t;if(t.value.trim())plRender();}});
+document.addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||!t.dataset.plk||!PL_RES.length)return;
+ if(e.key==='ArrowDown'){PL_SEL=(PL_SEL+1)%PL_RES.length;plRender();e.preventDefault();}
+ else if(e.key==='ArrowUp'){PL_SEL=(PL_SEL-1+PL_RES.length)%PL_RES.length;plRender();e.preventDefault();}
+ else if(e.key==='Enter'){plApply(t,PL_RES[PL_SEL]);e.preventDefault();}
+ else if(e.key==='Escape'){plClose();}});
+// pick on pointerdown so the tap lands before the input loses focus and the keyboard closes
+document.addEventListener('pointerdown',e=>{const it=e.target.closest&&e.target.closest('.pl-it');
+ if(it&&PL_INP){e.preventDefault();plApply(PL_INP,PL_RES[+it.dataset.i]);return;}
+ if(PL_BOX&&!e.target.closest('.pl-dd')&&!(e.target.dataset&&e.target.dataset.plk))plClose();},true);
+window.addEventListener('resize',plPlace);if(window.visualViewport)visualViewport.addEventListener('resize',plPlace);
+document.addEventListener('scroll',e=>{if(PL_BOX&&!(e.target.closest&&e.target.closest('.pl-dd')))plPlace();},true);
 
 function phOf(k){return (O.ph&&O.ph[k])||(/^(gw|sv|as)\d/.test(k)?PH_GW:PH_DEF);}
 function phCover(c,k,x,y,w,h){const p=phOf(k);cover(c,img(photoSrc(k)),x,y,w,h,p.y/100,p.z/100,p.x/100);}
