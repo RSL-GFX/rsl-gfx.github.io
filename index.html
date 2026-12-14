@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797274999">
+<meta name="rsl-build" content="1797275477">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,7 +191,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 22:15</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 22:20</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1594,12 +1594,12 @@ const ovrSave=()=>lsSet('rsl-fix-ovr',JSON.stringify(O.fixOvr||{}));
 function ovrBase(m,ar){return {date:m.date||'',time:m.time||'',stad:stadiumOf(m,ar),city:ar?cityAr(m):cityOf(m)};}
 function renderOvr(){const T=TEMPLATES[O.tpl]||{},w=$('#o-ovr-wrap');w.style.display=(T.fix||T.mw||T.day)?'':'none';$('#o-ovr').checked=!!O.ovrOn;
  const L=$('#o-ovr-list');if(!O.ovrOn){L.innerHTML='';return;}if(L.contains(document.activeElement))return;
- const ar=O.lang==='ar',mw=resolvedMw(),ms=mwMatchesRaw(mw),nm=id=>{const t=team(id);return t?(ar?(t.ar||t.en):t.en):'?';};
- L.innerHTML=`<p class="note" style="margin:-4px 0 10px">Matchweek ${mw}. Changes apply to your graphics only and are kept in this browser; the official data isn't changed.</p>`+ms.map(m=>{const v=(O.fixOvr||{})[m.id]||{},b=ovrBase(m,ar),e=withOvr(m),cur=ovrBase(e,ar);
+ const ar=O.lang==='ar',mw=resolvedMw(),isDay=!!T.day,day=isDay?resolvedDay(mw):null,ms=mwMatchesRaw(mw).filter(m=>!isDay||m.date===day||withOvr(m).date===day),nm=id=>{const t=team(id);return t?(ar?(t.ar||t.en):t.en):'?';};
+ L.innerHTML=`<p class="note" style="margin:-4px 0 10px">${isDay?esc(weekday(day)+' '+day):'Matchweek '+mw}. Changes apply to your graphics only and are kept in this browser; the official data isn't changed.</p>`+ms.map(m=>{const v=(O.fixOvr||{})[m.id]||{},b=ovrBase(m,ar),e=withOvr(m),cur=ovrBase(e,ar);
   return `<div class="ovr-row${Object.keys(v).length?' ed':''}" data-id="${esc(m.id)}"><div class="ovr-h"><b>${esc(nm(m.home))} v ${esc(nm(m.away))}</b>${Object.keys(v).length?'<button class="btn" data-reset>Reset</button>':''}</div>
   <div class="row"><input type="date" data-k="date" value="${esc(cur.date)}"><input type="time" data-k="time" value="${esc(cur.time)}"></div>
   <input type="text" data-k="${ar?'stadAr':'stadEn'}" dir="${ar?'rtl':'ltr'}" placeholder="Stadium" value="${esc(cur.stad)}" style="margin-bottom:8px">
-  <input type="text" data-k="${ar?'cityAr':'city'}" dir="${ar?'rtl':'ltr'}" placeholder="City" value="${esc(cur.city)}"></div>`;}).join('')||'<p class="note">No matches in this matchweek.</p>';}
+  <input type="text" data-k="${ar?'cityAr':'city'}" dir="${ar?'rtl':'ltr'}" placeholder="City" value="${esc(cur.city)}"></div>`;}).join('')||'<p class="note">No matches '+(isDay?'on this day':'in this matchweek')+'.</p>';}
 function ovrSet(id,k,val){const m=S.matches.find(x=>x.id===id);if(!m)return;const ar=O.lang==='ar',b=ovrBase(m,ar);
  const base={date:b.date,time:b.time,stadEn:ar?null:b.stad,stadAr:ar?b.stad:null,city:ar?null:b.city,cityAr:ar?b.city:null}[k];
  O.fixOvr=O.fixOvr||{};const v=O.fixOvr[id]||{};val=(val||'').trim();
