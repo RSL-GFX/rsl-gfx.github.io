@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797274545">
+<meta name="rsl-build" content="1797274999">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,7 +191,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 22:10</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 22:15</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1607,7 +1607,7 @@ function ovrSet(id,k,val){const m=S.matches.find(x=>x.id===id);if(!m)return;cons
  if(Object.keys(v).length)O.fixOvr[id]=v;else delete O.fixOvr[id];ovrSave();}
 $('#o-ovr').onchange=e=>{O.ovrOn=e.target.checked;renderOvr();};
 $('#o-ovr-list').addEventListener('input',e=>{const i=e.target.closest('[data-k]');if(!i)return;ovrSet(i.closest('.ovr-row').dataset.id,i.dataset.k,i.value);scheduleDraw();});
-$('#o-ovr-list').addEventListener('change',e=>{const i=e.target.closest('[data-k]');if(!i)return;
+$('#o-ovr-list').addEventListener('change',e=>{const i=e.target.closest('[data-k]');if(!i)return;ovrSet(i.closest('.ovr-row').dataset.id,i.dataset.k,i.value);scheduleDraw();
  const row=i.closest('.ovr-row');row.classList.toggle('ed',!!(O.fixOvr||{})[row.dataset.id]);setTimeout(()=>{if(!$('#o-ovr-list').contains(document.activeElement))renderOvr();},0);if(i.dataset.k==='date'){const a=document.activeElement;if(a&&a.blur)a.blur();renderStudio();}});
 $('#o-ovr-list').addEventListener('click',e=>{const r=e.target.closest('[data-reset]');if(!r)return;const id=r.closest('.ovr-row').dataset.id;if(O.fixOvr)delete O.fixOvr[id];ovrSave();
  const a=document.activeElement;if(a&&a.blur)a.blur();renderStudio();});
