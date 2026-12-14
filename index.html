@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1796564509">
+<meta name="rsl-build" content="1797253481">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,7 +178,7 @@ body.team #nav{display:none}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 6 Dec 16:45</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 16:20</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="matches">Fixtures &amp; Results</button>
@@ -620,6 +620,9 @@ function gradText(c,str,x,base,f,size,{align='left',skew=0,stops=[[0,'#ffffff'],
  setF(c,f,size);const w=c.measureText(str).width;const x0=align==='right'?x-w:align==='center'?x-w/2:x;
  c.save();c.translate(x0,base);if(skew)c.transform(1,0,-skew,1,0,0);
  const g=c.createLinearGradient(0,0,w,0);stops.forEach(([o,col])=>g.addColorStop(o,col));c.fillStyle=g;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(str,0,0);c.restore();return w;}
+// Ink box of a string drawn with textAlign left at x=0, baseline 0: cx/cy = centre of the visible glyphs (fits to maxW first).
+function inkBox(c,str,f,size,maxW){const s=maxW?fitSize(c,f,str,size,maxW):(setF(c,f,size),size);c.textAlign='left';c.textBaseline='alphabetic';const m=c.measureText(str);
+ return {s,cx:(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,cy:(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2};}
 function txt(c,str,x,y,f,size,color,align,base,maxW){let s=size;if(maxW)s=fitSize(c,f,str,size,maxW);else setF(c,f,size);c.fillStyle=color;c.textAlign=align||'left';c.textBaseline=base||'alphabetic';c.fillText(str,x,y);return s;}
 
 /* ---- League table (tabel.psd, 3222 × 4295) ---- */
@@ -1071,13 +1074,15 @@ function drawHat(c,o){
   const hc=(t&&t.color)||'#444',lt=lightColor(hc);c.save();rr(c,0,0,413,77,[56,56,0,0]);c.fillStyle=hc;c.fill();c.restore();
   const XL=v=>ar?413-v:v,cs=isTile(t,'logo')?46/TILE:46;contain(c,img(logoColor(t)),XL(69.5),38.5,cs,cs);
   const nm=ar?(P.ar||P.en||''):(P.en||'').toUpperCase(),nc=lt?dk:'#ffffff';
-  if(ar){c.direction='rtl';txt(c,nm,XL(111),55,FT.arTitle,34,nc,'right','alphabetic',280);c.direction='ltr';}
-  else{c.save();c.translate(111,55);c.scale(1.066,1);txt(c,nm,0,0,FT.title,35,nc,'left','alphabetic',280/1.066);c.restore();}
-  const NS=232,cx=ar?413-199:199;c.save();c.translate(cx,291);c.scale(1.066,1);const gr=c.createLinearGradient(-80,0,80,-158);gr.addColorStop(0,'#ffffff');gr.addColorStop(0.45,'#f6f8fd');gr.addColorStop(1,'#d6e4ff');
-  txt(c,String(P.num??''),0,0,STF,NS,gr,'center','alphabetic',340/1.066);c.restore();
+  // name: ink centred vertically on the logo (header centre 38.5)
+  if(ar){c.direction='rtl';const k=inkBox(c,nm,FT.arTitle,34,280);txt(c,nm,XL(111),38.5-k.cy,FT.arTitle,k.s,nc,'right','alphabetic');c.direction='ltr';}
+  else{c.save();c.translate(111,0);c.scale(1.066,1);const k=inkBox(c,nm,FT.title,35,280/1.066);txt(c,nm,0,38.5-k.cy,FT.title,k.s,nc,'left','alphabetic');c.restore();}
+  // number and label: ink centred on the box centre (206.5), in both languages
+  const NS=232,BC=206.5;c.save();c.translate(BC,291);c.scale(1.066,1);const gr=c.createLinearGradient(-80,0,80,-158);gr.addColorStop(0,'#ffffff');gr.addColorStop(0.45,'#f6f8fd');gr.addColorStop(1,'#d6e4ff');
+  {const ns=String(P.num??''),k=inkBox(c,ns,STF,NS,340/1.066);txt(c,ns,-k.cx,0,STF,k.s,gr,'left','alphabetic');}c.restore();
   const lb=ar?(P.lar||P.len||''):(P.len||'').toUpperCase(),lg=vgrad(c,340,375,'#ffffff','#dfe7f7');
-  if(ar){c.direction='rtl';txt(c,lb,cx,377,FT.arTitle,38,lg,'center','alphabetic',340);c.direction='ltr';}
-  else{c.save();c.translate(cx,375);c.scale(1.066,1);txt(c,lb,0,0,FT.title,42,lg,'center','alphabetic',340/1.066);c.restore();}
+  if(ar){c.direction='rtl';const k=inkBox(c,lb,FT.arTitle,38,340);txt(c,lb,BC-k.cx,377,FT.arTitle,k.s,lg,'left','alphabetic');c.direction='ltr';}
+  else{c.save();c.translate(BC,375);c.scale(1.066,1);const k=inkBox(c,lb,FT.title,42,340/1.066);txt(c,lb,-k.cx,0,FT.title,k.s,lg,'left','alphabetic');c.restore();}
   c.restore();
   // matchweek tab at the bottom of the row
   const lab=String(((P.tab||{})[o.lang])??'').trim();if(lab){const ty=y0+BH-87;
