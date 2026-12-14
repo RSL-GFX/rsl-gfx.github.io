@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797261774">
+<meta name="rsl-build" content="1797274545">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,6 +127,10 @@ td.sc input{width:58px;text-align:center;font:700 16px/1 "UI Num",var(--sans)}
 /* dialogs, toast */
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .dlg.on{display:flex}
+.ovr-t{display:flex;align-items:center;gap:10px;margin:4px 0 12px;cursor:pointer;font-size:14px}.ovr-t input{width:20px;height:20px;accent-color:var(--gold);margin:0}
+.ovr-row{border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin:0 0 10px}.ovr-row.ed{border-color:var(--gold)}
+.ovr-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}.ovr-h b{flex:1}.ovr-h .btn{padding:6px 10px}
+.ovr-row .row{display:flex;gap:8px;margin-bottom:8px}.ovr-row input{width:100%;font-size:14px;padding:8px 10px}.ovr-row .row input{flex:1;min-width:0}
 .dlg .box.wide{max-width:1040px}
 .dr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
 .dr{background:var(--deep);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
@@ -187,7 +191,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 18:40</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 22:10</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -218,6 +222,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
         <p class="note" style="margin-top:4px">One goal per line: name, then minute, e.g. <code>Ronaldo 64</code>, <code>Toney 90+3 (P)</code>. <span id="sc-save-note">Saved with the match for everyone.</span></p>
       </div>
       <label class="f" id="o-day-wrap"><span>Match day</span><select id="o-day"></select></label>
+      <div id="o-ovr-wrap"><label class="ovr-t"><input type="checkbox" id="o-ovr"><span>Edit match times &amp; stadiums</span></label><div id="o-ovr-list"></div></div>
       <label class="f" id="o-src-wrap"><span>Table source</span><select id="o-src"><option value="official">Official SAFF table (synced)</option><option value="calc">Calculated from results here</option></select></label>
       <label class="f"><span id="o-title-lbl">Title (leave empty for automatic)</span><input type="text" id="o-title" placeholder="Automatic"></label>
       <label class="f" id="o-daylbl-wrap"><span>Day label (leave empty for automatic)</span><input type="text" id="o-daylbl" placeholder="Automatic"></label>
@@ -454,7 +459,10 @@ let DL=null;
 const team=id=>S.teams.find(t=>t.id===id);
 const isPlayed=m=>Number.isFinite(m.hs)&&Number.isFinite(m.as);
 function mwList(){const s=new Set(S.matches.map(m=>m.mw));return [...s].sort((a,b)=>a-b);}
-function mwMatches(mw){return S.matches.filter(m=>m.mw===mw).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));}
+// Manual kick-off / stadium changes for the graphics (Studio): kept in this browser and in drafts, never written to the league data.
+function withOvr(m){const v=O.fixOvr&&O.fixOvr[m.id];return v?{...m,...v}:m;}
+function mwMatchesRaw(mw){return S.matches.filter(m=>m.mw===mw).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));}
+function mwMatches(mw){return S.matches.filter(m=>m.mw===mw).map(withOvr).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));}
 function lastPlayedMw(){let r=0;S.matches.forEach(m=>{if(isPlayed(m)&&m.mw>r)r=m.mw});return r||(mwList()[0]||1);}
 function nextMw(){const lp=lastPlayedMw();const l=mwList().filter(m=>m>lp&&S.matches.some(x=>x.mw===m&&!isPlayed(x)));if(l.length)return l[0];
  let r=Infinity;S.matches.forEach(m=>{if(!isPlayed(m)&&m.mw<r)r=m.mw});return r===Infinity?lp:r;}
@@ -482,7 +490,7 @@ const _stadSz={};
 function stadSize(c,ar,maxW){const k=(ar?'ar':'en')+maxW;if(_stadSz[k])return _stadSz[k];c.save();c.direction=ar?'rtl':'ltr';setF(c,FT.arMed,100);
  const names=ar?Object.keys(STADIUM_EN).map(v=>stadiumOf({venue:v},true)):Object.values(STADIUM_EN).map(v=>v.toUpperCase());
  const w=Math.max(...names.map(n=>c.measureText(n).width));c.restore();return (_stadSz[k]=Math.floor(100*maxW/w*10)/10);}
-function stadiumOf(m,ar){const v=(m.venue||'').replace(/\([^)]*\)\s*$/,'').trim();if(!v)return '';if(ar){if(!hasAr(v))return '';const k=v.replace(/\s+/g,' ');return STADIUM_AR[k]||k.replace(/^(استاد|ملعب)\s+(?=مدينة)/,'');} // Arabic: drop استاد / ملعب before a مدينة name
+function stadiumOf(m,ar){if(ar&&m.stadAr)return m.stadAr;if(!ar&&m.stadEn)return m.stadEn.toUpperCase();const v=(m.venue||'').replace(/\([^)]*\)\s*$/,'').trim();if(!v)return '';if(ar){if(!hasAr(v))return '';const k=v.replace(/\s+/g,' ');return STADIUM_AR[k]||k.replace(/^(استاد|ملعب)\s+(?=مدينة)/,'');} // Arabic: drop استاد / ملعب before a مدينة name
  if(!hasAr(v))return v.toUpperCase();const k=v.replace(/\s+/g,' ');return (STADIUM_EN[k]||'').toUpperCase();}
 function weekdayAr(ds){const d=new Date(ds+'T00:00:00');return isNaN(d)?'':d.toLocaleDateString('ar-u-nu-latn',{weekday:'long'});}
 function ddmm(ds){const d=new Date(ds+'T00:00:00');return isNaN(d)?'':`${d.getDate()}/${d.getMonth()+1}`;}
@@ -1292,7 +1300,7 @@ let drawQueued=false;function scheduleDraw(){if(drawQueued)return;drawQueued=tru
 function drawPreview(){const cv=$('#cv'),T=TEMPLATES[O.tpl],w=(cv.clientWidth||540)*(window.devicePixelRatio||1);drawTo(cv,opts(),Math.min(1,Math.max(1080,w)/T.W));} // preview drawn at screen resolution so it stays sharp
 function renderStudio(){
  $('#tpls').innerHTML=Object.entries(TEMPLATES).filter(([k,v])=>!v.hidden).map(([k,v])=>`<button class="tpl ${k===O.tpl||(groupOf(O.tpl)&&groupOf(O.tpl).tile===k)?'on':''}" data-tpl="${k}"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('');
- const isT=O.tpl==='table',isTG=TABLE_GROUP.includes(O.tpl),isThumb=O.tpl==='thumb';if(TEMPLATES[O.tpl].enOnly)O.lang='en';const mw=resolvedMw();
+ const isT=O.tpl==='table',isTG=TABLE_GROUP.includes(O.tpl),isThumb=O.tpl==='thumb';if(TEMPLATES[O.tpl].enOnly)O.lang='en';const mw=resolvedMw();renderOvr();
  $('#o-mw').innerHTML=`<option value="auto">Automatic (MW ${mw})</option>`+mwList().map(m=>`<option value="${m}" ${String(m)===String(O.mw)?'selected':''}>Matchweek ${m}</option>`).join('');
  const days=mwDays(mw);const rd=resolvedDay(mw);
  $('#o-day').innerHTML=`<option value="auto">Automatic (${esc(weekday(rd))} ${esc(rd||'')})</option>`+days.map(d=>{const n=mwMatches(mw).filter(m=>m.date===d).length;return `<option value="${d}" ${d===O.day?'selected':''}>${weekday(d)} ${d} · ${n} match${n>1?'es':''}</option>`}).join('');
@@ -1498,7 +1506,7 @@ function renderMatches(){const list=mwList();if(curMw==null||!list.includes(curM
  $('#sched-banner').style.display=S.placeholder?'':'none';
  $('#sync-stamp').textContent=S.sync&&S.sync.at?`Last synced from SAFF: ${new Date(S.sync.at).toLocaleString()}${S.sync.note?' · '+S.sync.note:''}`:'';
  $('#mw-pick').innerHTML=(list.includes(curMw)?list:[...list,curMw].sort((a,b)=>a-b)).map(m=>`<option value="${m}" ${m===curMw?'selected':''}>Matchweek ${m}</option>`).join('');
- const ms=mwMatches(curMw);
+ const ms=mwMatchesRaw(curMw);
  $('#mt').innerHTML=ms.map(m=>`<tr data-id="${m.id}">
   <td><input type="date" data-f="date" value="${esc(m.date)}"></td><td><input type="time" data-f="time" value="${esc(m.time)}"></td>
   <td><select data-f="home">${teamOptions(m.home)}</select></td>
@@ -1517,8 +1525,8 @@ $('#mt').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;
 $('#mw-pick').onchange=e=>{curMw=+e.target.value;renderMatches();};
 $('#mw-prev').onclick=()=>{const l=mwList();const i=l.indexOf(curMw);if(i>0){curMw=l[i-1];renderMatches();}};
 $('#mw-next').onclick=()=>{const l=mwList();const i=l.indexOf(curMw);if(i<l.length-1){curMw=l[i+1];renderMatches();}else{curMw=(l[l.length-1]||0)+1;renderMatches();}};
-$('#b-add').onclick=()=>{const prev=mwMatches(curMw).slice(-1)[0];S.matches.push({id:uid(),mw:curMw,date:prev?prev.date:'',time:prev?prev.time:'21:00',home:S.teams[0]?.id,away:S.teams[1]?.id,venue:'',hs:null,as:null});markDirty(mwPath(curMw));renderMatches();renderStudio();};
-$('#b-clear').onclick=()=>{mwMatches(curMw).forEach(m=>{m.hs=null;m.as=null});markDirty(mwPath(curMw));renderMatches();renderStudio();};
+$('#b-add').onclick=()=>{const prev=mwMatchesRaw(curMw).slice(-1)[0];S.matches.push({id:uid(),mw:curMw,date:prev?prev.date:'',time:prev?prev.time:'21:00',home:S.teams[0]?.id,away:S.teams[1]?.id,venue:'',hs:null,as:null});markDirty(mwPath(curMw));renderMatches();renderStudio();};
+$('#b-clear').onclick=()=>{mwMatchesRaw(curMw).forEach(m=>{m.hs=null;m.as=null});markDirty(mwPath(curMw));renderMatches();renderStudio();};
 $('#b-gen').onclick=()=>openDlg(`<h2>Generate season schedule</h2><p class="note" style="margin-top:0">Creates a double round-robin (each club plays every other club home and away) for all ${S.teams.length} clubs. <b>This replaces every match and score you have now, including the synced SAFF fixtures.</b></p>
  <div class="row"><label class="f"><span>First matchweek date</span><input type="date" id="g-start" value="2026-08-13"></label><label class="f"><span>Days between matchweeks</span><input type="number" id="g-gap" value="7" min="1"></label><label class="f"><span>Kick-off time</span><input type="time" id="g-time" value="21:00"></label></div>
  <div class="btns"><button class="btn pri" id="g-go">Replace schedule</button><button class="btn" data-close>Cancel</button></div>`,box=>{box.querySelector('#g-go').onclick=()=>{
@@ -1580,6 +1588,30 @@ $('#v-settings').addEventListener('click',e=>{
   const oldT=S.teams.map(t=>'teams/'+t.id),oldM=mwList().map(mwPath);S=defaultState();markDirty('league/settings',...new Set([...oldT,...S.teams.map(t=>'teams/'+t.id),...oldM,...mwList().map(mwPath)]));closeDlg();renderAll();};});}});
 
 /* ============ dialog, nav, boot ============ */
+/* ---- Manual match times & stadiums (graphics only) ---- */
+try{O.fixOvr=JSON.parse(lsGet('rsl-fix-ovr')||'{}')||{};}catch(e){O.fixOvr={};}
+const ovrSave=()=>lsSet('rsl-fix-ovr',JSON.stringify(O.fixOvr||{}));
+function ovrBase(m,ar){return {date:m.date||'',time:m.time||'',stad:stadiumOf(m,ar),city:ar?cityAr(m):cityOf(m)};}
+function renderOvr(){const T=TEMPLATES[O.tpl]||{},w=$('#o-ovr-wrap');w.style.display=(T.fix||T.mw||T.day)?'':'none';$('#o-ovr').checked=!!O.ovrOn;
+ const L=$('#o-ovr-list');if(!O.ovrOn){L.innerHTML='';return;}if(L.contains(document.activeElement))return;
+ const ar=O.lang==='ar',mw=resolvedMw(),ms=mwMatchesRaw(mw),nm=id=>{const t=team(id);return t?(ar?(t.ar||t.en):t.en):'?';};
+ L.innerHTML=`<p class="note" style="margin:-4px 0 10px">Matchweek ${mw}. Changes apply to your graphics only and are kept in this browser; the official data isn't changed.</p>`+ms.map(m=>{const v=(O.fixOvr||{})[m.id]||{},b=ovrBase(m,ar),e=withOvr(m),cur=ovrBase(e,ar);
+  return `<div class="ovr-row${Object.keys(v).length?' ed':''}" data-id="${esc(m.id)}"><div class="ovr-h"><b>${esc(nm(m.home))} v ${esc(nm(m.away))}</b>${Object.keys(v).length?'<button class="btn" data-reset>Reset</button>':''}</div>
+  <div class="row"><input type="date" data-k="date" value="${esc(cur.date)}"><input type="time" data-k="time" value="${esc(cur.time)}"></div>
+  <input type="text" data-k="${ar?'stadAr':'stadEn'}" dir="${ar?'rtl':'ltr'}" placeholder="Stadium" value="${esc(cur.stad)}" style="margin-bottom:8px">
+  <input type="text" data-k="${ar?'cityAr':'city'}" dir="${ar?'rtl':'ltr'}" placeholder="City" value="${esc(cur.city)}"></div>`;}).join('')||'<p class="note">No matches in this matchweek.</p>';}
+function ovrSet(id,k,val){const m=S.matches.find(x=>x.id===id);if(!m)return;const ar=O.lang==='ar',b=ovrBase(m,ar);
+ const base={date:b.date,time:b.time,stadEn:ar?null:b.stad,stadAr:ar?b.stad:null,city:ar?null:b.city,cityAr:ar?b.city:null}[k];
+ O.fixOvr=O.fixOvr||{};const v=O.fixOvr[id]||{};val=(val||'').trim();
+ if(!val||val===base||(k==='stadEn'&&val.toUpperCase()===String(base||'').toUpperCase()))delete v[k];else v[k]=val;
+ if(Object.keys(v).length)O.fixOvr[id]=v;else delete O.fixOvr[id];ovrSave();}
+$('#o-ovr').onchange=e=>{O.ovrOn=e.target.checked;renderOvr();};
+$('#o-ovr-list').addEventListener('input',e=>{const i=e.target.closest('[data-k]');if(!i)return;ovrSet(i.closest('.ovr-row').dataset.id,i.dataset.k,i.value);scheduleDraw();});
+$('#o-ovr-list').addEventListener('change',e=>{const i=e.target.closest('[data-k]');if(!i)return;
+ const row=i.closest('.ovr-row');row.classList.toggle('ed',!!(O.fixOvr||{})[row.dataset.id]);setTimeout(()=>{if(!$('#o-ovr-list').contains(document.activeElement))renderOvr();},0);if(i.dataset.k==='date'){const a=document.activeElement;if(a&&a.blur)a.blur();renderStudio();}});
+$('#o-ovr-list').addEventListener('click',e=>{const r=e.target.closest('[data-reset]');if(!r)return;const id=r.closest('.ovr-row').dataset.id;if(O.fixOvr)delete O.fixOvr[id];ovrSave();
+ const a=document.activeElement;if(a&&a.blur)a.blur();renderStudio();});
+
 /* ---- Drafts: saved in this browser (IndexedDB), photos included ---- */
 const DR={db:null};
 function drDb(){if(DR.db)return DR.db;DR.db=new Promise((res,rej)=>{let r;try{r=indexedDB.open('rsl-drafts',1)}catch(e){rej(e);return;}
@@ -1608,7 +1640,7 @@ function drSaveDlg(){const cur=DR.cur;
 async function drOpen(id){const d=await drGet(id);if(!d){toast('Draft not found');return;}
  if(!TEMPLATES[d.tpl]){toast('This draft uses a template that no longer exists');return;}
  for(const k in d.O){const ds=Object.getOwnPropertyDescriptor(O,k);if(ds&&ds.get&&!ds.set)continue;try{O[k]=d.O[k];}catch(e){}}for(const k in PHOTO_MEM)delete PHOTO_MEM[k];Object.assign(PHOTO_MEM,d.photos||{});
- DR.cur={id:d.id,name:d.name};closeDlg();show('studio');renderStudio();toast('Opened “'+d.name+'”');}
+ if(d.O&&d.O.fixOvr)ovrSave();DR.cur={id:d.id,name:d.name};closeDlg();show('studio');renderStudio();toast('Opened “'+d.name+'”');}
 async function drList(){const g=$('#dr-page'),note=$('#dr-note');let list=[];
  try{list=await drAll();}catch(e){note.textContent='This browser doesn\'t allow saving drafts (private browsing can block it).';g.innerHTML='';return;}
  const when=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
