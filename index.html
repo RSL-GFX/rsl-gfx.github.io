@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797254672">
+<meta name="rsl-build" content="1797261570">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,6 +127,15 @@ td.sc input{width:58px;text-align:center;font:700 16px/1 "UI Num",var(--sans)}
 /* dialogs, toast */
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .dlg.on{display:flex}
+.dlg .box.wide{max-width:1040px}
+.dr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.dr{background:var(--deep);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.dr img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#05080f;cursor:pointer;display:block}
+.dr .i{padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.dr b{font-size:14px;overflow-wrap:anywhere}.dr small{color:var(--mut);font-size:12px}
+.dr .a{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+.dr .a .btn{padding:7px 11px}
+.dr-in{width:100%;font-size:16px;padding:12px 14px;margin:6px 0 14px}
 .dlg .box{background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:24px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
 .dlg h2{margin:0 0 10px;font:900 20px/1.1 var(--head);text-transform:uppercase}
 .dlg img{max-width:100%;border-radius:10px}
@@ -178,7 +187,7 @@ body.team #nav{display:none}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 16:35</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 18:30</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="matches">Fixtures &amp; Results</button>
@@ -259,6 +268,8 @@ body.team #nav{display:none}
       </div>
       <div class="btns">
         <button class="btn pri" id="b-png">Download JPG</button>
+        <button class="btn" id="b-draft">Save draft</button>
+        <button class="btn" id="b-drafts">Drafts</button>
         <button class="btn" id="b-zip">Every day this matchweek (.zip)</button>
         <button class="btn" id="b-gwzip">All 4 sizes (.zip)</button>
       </div>
@@ -1462,6 +1473,7 @@ function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_
  if(o.tpl==='ft'){const m=ftMatch(o);return `RSL_FullTime_MW${pad2(o.mw)}_${m?(team(m.home)?.short+'-'+team(m.away)?.short):''}`;}
  if(o.tpl==='table')return `RSL_Table_MW${pad2(tableRows(o).mw)}`;const T=TEMPLATES[o.tpl];return `RSL_${T.fix?'Fixtures':'Results'}_MW${pad2(o.mw)}${T.day?'_'+weekday(o.day):''}`;}
 $('#b-png').onclick=async()=>{await fontsReady;const o=opts();await Promise.all(collectImgs(o).map(loadImg));const cv=document.createElement('canvas');drawTo(cv,o,exportScale(o));saveBlob(fileName(o)+'.jpg',await jpg(cv,o.tpl==='thumb'?0.95:0.9));};
+$('#b-draft').onclick=drSaveDlg;$('#b-drafts').onclick=drList;
 $('#b-gwzip').onclick=async()=>{if(!window.JSZip){toast('The ZIP library didn\'t load. Download each size one at a time instead.');return;}
  const b=$('#b-gwzip'),lbl=b.textContent;b.disabled=true;b.textContent='Preparing…';
  try{await fontsReady;const o0=opts();const zip=new JSZip();const cv=document.createElement('canvas');
@@ -1562,8 +1574,50 @@ $('#v-settings').addEventListener('click',e=>{
   const oldT=S.teams.map(t=>'teams/'+t.id),oldM=mwList().map(mwPath);S=defaultState();markDirty('league/settings',...new Set([...oldT,...S.teams.map(t=>'teams/'+t.id),...oldM,...mwList().map(mwPath)]));closeDlg();renderAll();};});}});
 
 /* ============ dialog, nav, boot ============ */
-function openDlg(html,bind){$('#dlg-box').innerHTML=html;$('#dlg').classList.add('on');if(bind)bind($('#dlg-box'));}
-function closeDlg(){$('#dlg').classList.remove('on');}
+/* ---- Drafts: saved in this browser (IndexedDB), photos included ---- */
+const DR={db:null};
+function drDb(){if(DR.db)return DR.db;DR.db=new Promise((res,rej)=>{let r;try{r=indexedDB.open('rsl-drafts',1)}catch(e){rej(e);return;}
+ r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});return DR.db;}
+async function drTx(mode,fn){const db=await drDb();return new Promise((res,rej)=>{const t=db.transaction('d',mode),st=t.objectStore('d');let out;const q=fn(st);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});}
+const drAll=()=>drTx('readonly',st=>st.getAll()).then(a=>(a||[]).sort((x,y)=>y.at-x.at));
+const drGet=id=>drTx('readonly',st=>st.get(id));
+const drPut=d=>drTx('readwrite',st=>st.put(d));
+const drDel=id=>drTx('readwrite',st=>st.delete(id));
+async function drThumb(){const o=opts(),T=TEMPLATES[o.tpl];try{await Promise.all(collectImgs(o).map(loadImg));}catch(e){}
+ const cv=document.createElement('canvas');drawTo(cv,o,Math.min(1,420/Math.max(T.W,T.H)));return cv.toDataURL('image/jpeg',0.8);}
+function drDefaultName(){const T=TEMPLATES[O.tpl]||{};const d=new Date();return `${T.name||O.tpl} · ${O.lang==='ar'?'AR':'EN'} · ${d.getDate()} ${d.toLocaleString('en',{month:'short'})} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+DR.cur=null; // id of the draft that is open now, so Save can update it
+function drSaveDlg(){const cur=DR.cur;
+ openDlg(`<h2>Save draft</h2><p class="note" style="margin-top:0">Saves this design with its photos in this browser, so you can open it later from Drafts.</p>
+ <input class="dr-in" id="dr-name" maxlength="80" value="${esc(cur&&cur.name||drDefaultName())}">
+ <div class="btns">${cur?'<button class="btn pri" id="dr-upd">Update “'+esc(cur.name)+'”</button><button class="btn" id="dr-new">Save as new</button>':'<button class="btn pri" id="dr-new">Save</button>'}<button class="btn" id="dr-x">Cancel</button></div>`,box=>{
+  const nm=()=>($('#dr-name').value||'').trim()||drDefaultName();
+  const go=async id=>{const btns=box.querySelectorAll('button');btns.forEach(b=>b.disabled=true);
+   try{const d={id:id||('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:nm(),tpl:O.tpl,lang:O.lang,at:Date.now(),
+     O:JSON.parse(JSON.stringify(O)),photos:{...PHOTO_MEM},thumb:await drThumb()};
+     await drPut(d);DR.cur={id:d.id,name:d.name};closeDlg();toast('Draft saved');}
+   catch(e){btns.forEach(b=>b.disabled=false);toast(/quota/i.test(String(e&&e.name||e))?'Not enough space in this browser. Delete some drafts and try again.':'Could not save the draft in this browser.');}};
+  $('#dr-name').select();$('#dr-name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go(cur?cur.id:null);}};
+  box.querySelector('#dr-new').onclick=()=>go(null);const u=box.querySelector('#dr-upd');if(u)u.onclick=()=>go(cur.id);$('#dr-x').onclick=closeDlg;});}
+async function drOpen(id){const d=await drGet(id);if(!d){toast('Draft not found');return;}
+ if(!TEMPLATES[d.tpl]){toast('This draft uses a template that no longer exists');return;}
+ for(const k in d.O){const ds=Object.getOwnPropertyDescriptor(O,k);if(ds&&ds.get&&!ds.set)continue;try{O[k]=d.O[k];}catch(e){}}for(const k in PHOTO_MEM)delete PHOTO_MEM[k];Object.assign(PHOTO_MEM,d.photos||{});
+ DR.cur={id:d.id,name:d.name};closeDlg();show('studio');renderStudio();toast('Opened “'+d.name+'”');}
+async function drList(){let list=[];try{list=await drAll();}catch(e){openDlg('<h2>Drafts</h2><p class="note">This browser doesn\'t allow saving drafts (private browsing can block it).</p><div class="btns"><button class="btn" onclick="closeDlg()">Close</button></div>');return;}
+ const when=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
+ const cards=list.map(d=>`<div class="dr" data-id="${esc(d.id)}"><img src="${d.thumb||''}" alt="" data-a="open"><div class="i"><b>${esc(d.name)}</b><small>${esc((TEMPLATES[d.tpl]||{}).name||d.tpl)} · ${d.lang==='ar'?'Arabic':'English'}</small><small>Saved ${when(d.at)}</small></div>
+  <div class="a"><button class="btn pri" data-a="open">Open</button><button class="btn" data-a="ren">Rename</button><button class="btn" data-a="del">Delete</button></div></div>`).join('');
+ openDlg(`<h2>Drafts</h2><p class="note" style="margin-top:0">${list.length?list.length+' saved in this browser. Drafts stay on this computer or phone only.':'No drafts yet. Use “Save draft” under the preview to keep a design and come back to it later.'}</p>
+  <div class="dr-grid">${cards}</div><div class="btns" style="margin-top:16px"><button class="btn" id="dr-close">Close</button></div>`,box=>{
+  box.classList.add('wide');$('#dr-close').onclick=closeDlg;
+  box.querySelector('.dr-grid').onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const card=a.closest('.dr'),id=card.dataset.id,act=a.dataset.a;
+   if(act==='open')drOpen(id);
+   else if(act==='del'){if(a.dataset.sure){await drDel(id);if(DR.cur&&DR.cur.id===id)DR.cur=null;card.remove();toast('Draft deleted');}else{a.dataset.sure='1';a.textContent='Sure?';setTimeout(()=>{if(a.isConnected){delete a.dataset.sure;a.textContent='Delete';}},3000);}}
+   else if(act==='ren'){const b=card.querySelector('b');const inp=document.createElement('input');inp.className='dr-in';inp.style.margin='0';inp.value=b.textContent;b.replaceWith(inp);inp.focus();inp.select();
+    const done=async()=>{const v=inp.value.trim();const d=await drGet(id);if(d&&v){d.name=v;await drPut(d);if(DR.cur&&DR.cur.id===id)DR.cur.name=v;}const nb=document.createElement('b');nb.textContent=(d&&d.name)||v;inp.replaceWith(nb);};
+    inp.onkeydown=ev=>{if(ev.key==='Enter')inp.blur();};inp.onblur=done;}};});}
+function openDlg(html,bind){$('#dlg-box').classList.remove('wide');$('#dlg-box').innerHTML=html;$('#dlg').classList.add('on');if(bind)bind($('#dlg-box'));}
+function closeDlg(){$('#dlg').classList.remove('on');$('#dlg-box').classList.remove('wide');}
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.closest('[data-close]'))closeDlg();});
 // Only editors (admins) see the other tabs; everyone else gets the Studio only.
 let ADMIN=false;
