@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797253481">
+<meta name="rsl-build" content="1797254548">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,7 +178,7 @@ body.team #nav{display:none}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 16:20</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 16:30</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="matches">Fixtures &amp; Results</button>
@@ -237,6 +237,7 @@ body.team #nav{display:none}
       </div>
       <div id="o-hat-wrap">
         <label class="f"><span>Players</span><select id="o-hatn"><option value="3">3 players</option><option value="2">2 players</option></select></label>
+        <label class="f"><span>Box size</span><select id="o-hatsize"><option value="l">Large</option><option value="m">Medium (30% smaller)</option><option value="s">Small (50% smaller)</option></select></label>
         <label class="f"><span>RSL logo left / right</span><input type="range" id="o-hatlogo-x" min="0" max="100" value="100" style="width:100%"></label>
         <label class="f"><span>RSL logo up / down</span><input type="range" id="o-hatlogo-y" min="0" max="100" value="0" style="width:100%"></label>
         <div id="o-hat-players"></div>
@@ -1067,9 +1068,9 @@ function drawHat(c,o){
  const bx=img(A.boxHat),tab=img(A.tabMW),dk='#0b0b0b';
  for(let i=0;i<N;i++){const P=Hd.p[i]||{},t=team(P.team),y0=i*BH;
   // box: 413 x 448 (PSD), left on rows 1 and 3, right on row 2
-  const bw=413*sc,bh=448*sc,lx=i%2===0?232:780,dx=ar?W-lx-bw:lx,dy=y0+(BH-bh)/2-20*sc,pos=(P.pos||{})[o.lang]||{},xr=W-bw,yr=BH-bh;
-  const bxl=pos.x!=null?xr*pos.x/100:dx,by=pos.y!=null?y0+yr*pos.y/100:dy;
-  c.save();c.translate(bxl,by);c.scale(sc,sc);
+  const G=hatGeom(i,o.lang),bw=G.bw,bh=G.bh,pos=(P.pos||{})[o.lang]||{},xr=W-bw,yr=BH-bh;
+  const bxl=pos.x!=null?xr*pos.x/100:G.dx,by=y0+(pos.y!=null?yr*pos.y/100:G.dy);
+  c.save();c.translate(bxl,by);c.scale(G.sc,G.sc);
   if(bx){c.save();if(ar){c.translate(413,0);c.scale(-1,1);}c.drawImage(bx,-38,-38,489,524);c.restore();}else{rr(c,0,0,413,448,56);c.fillStyle='#0b0f17';c.fill();}
   const hc=(t&&t.color)||'#444',lt=lightColor(hc);c.save();rr(c,0,0,413,77,[56,56,0,0]);c.fillStyle=hc;c.fill();c.restore();
   const XL=v=>ar?413-v:v,cs=isTile(t,'logo')?46/TILE:46;contain(c,img(logoColor(t)),XL(69.5),38.5,cs,cs);
@@ -1369,7 +1370,7 @@ async function trimAlpha(src){const im=await loadImg(src);const c=document.creat
  if(x1<0)return src;const o=document.createElement('canvas');o.width=x1-x0+2;o.height=y1-y0+2;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png');}
 function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
- $('#o-hatn').value=String(O.hat.n);{const lp=hatLogo();$('#o-hatlogo-x').value=lp.x;$('#o-hatlogo-y').value=lp.y;}
+ $('#o-hatn').value=String(O.hat.n);$('#o-hatsize').value=O.hatSize||'l';{const lp=hatLogo();$('#o-hatlogo-x').value=lp.x;$('#o-hatlogo-y').value=lp.y;}
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-hat-wrap').contains(ae))return; // don't rebuild while typing
  const L=O.lang,ar=L==='ar';
  $('#o-hat-players').innerHTML=O.hat.p.slice(0,O.hat.n).map((P,i)=>`<label class="f" style="margin-top:10px"><span>Player ${i+1}</span></label>
@@ -1381,11 +1382,17 @@ function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?''
   ${phCtl('hat'+(i+1),'Photo '+(i+1))}`).join('');}
 ['x','y'].forEach(a=>$('#o-hatlogo-'+a).oninput=e=>{O.hatLogo=O.hatLogo||{};const p=O.hatLogo[O.lang]=O.hatLogo[O.lang]||{...hatLogo()};p[a]=+e.target.value;scheduleDraw();});
 $('#o-hatn').onchange=e=>{O.hat.n=+e.target.value;renderStudio();};
+$('#o-hatsize').onchange=e=>{O.hatSize=e.target.value;renderStudio();};
 // RSL logo (watermark) position as slider values; default is the PSD's top corner
 function hatLogo(){const p=(O.hatLogo||{})[O.lang];if(p)return p;const W=1442,H=1800,x=O.lang==='ar'?W-1348.5:1348.5;return {x:Math.round((x-56)/(W-112)*100),y:Math.round((82.5-50)/(H-100)*100)};}
 // current box position as slider values (0-100), the PSD layout when not moved yet
-function hatPos(i){const P=O.hat.p[i]||{},ar=O.lang==='ar',N=O.hat.n===2?2:3,sc=N===2?1.3:1,W=1442,BH=1800/N,bw=413*sc,bh=448*sc,lx=i%2===0?232:780,dx=ar?W-lx-bw:lx,dy=(BH-bh)/2-20*sc,p=(P.pos||{})[O.lang]||{};
- return {x:p.x!=null?p.x:Math.round(dx/(W-bw)*100),y:p.y!=null?p.y:Math.round(dy/(BH-bh)*100)};}
+const HAT_SIZE={l:1,m:0.7,s:0.5};
+// Box geometry for player i: size from O.hatSize; default spot keeps the box centred where the large box sits.
+function hatGeom(i,lang){const ar=lang==='ar',N=O.hat.n===2?2:3,sc0=N===2?1.3:1,k=HAT_SIZE[O.hatSize]||1,sc=sc0*k,W=1442,BH=1800/N,
+ bw0=413*sc0,bh0=448*sc0,lx=i%2===0?232:780,dx0=ar?W-lx-bw0:lx,dy0=(BH-bh0)/2-20*sc0,bw=413*sc,bh=448*sc;
+ return {sc,bw,bh,BH,W,dx:dx0+(bw0-bw)/2,dy:dy0+(bh0-bh)/2};}
+function hatPos(i){const P=O.hat.p[i]||{},G=hatGeom(i,O.lang),p=(P.pos||{})[O.lang]||{};
+ return {x:p.x!=null?p.x:Math.round(G.dx/(G.W-G.bw)*100),y:p.y!=null?p.y:Math.round(G.dy/(G.BH-G.bh)*100)};}
 $('#o-hat-wrap').addEventListener('input',e=>{const d=e.target.dataset;
  if(d.hpos!=null){const P=O.hat.p[+d.hpos];P.pos=P.pos||{};const q=P.pos[O.lang]=P.pos[O.lang]||hatPos(+d.hpos);q[d.f]=+e.target.value;scheduleDraw();return;}
  if(d.hp==null||d.f==='team')return;const P=O.hat.p[+d.hp];if(d.f==='tab'){P.tab=P.tab||{};P.tab[O.lang]=e.target.value;}else P[d.f]=e.target.value;scheduleDraw();});
