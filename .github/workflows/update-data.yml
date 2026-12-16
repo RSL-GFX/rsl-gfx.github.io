@@ -1,7 +1,7 @@
 name: Update league data
 on:
   schedule:
-    - cron: "17 */2 * * *"   # every 2 hours
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may skip some; results land soon after full time)
   workflow_dispatch:
   push:
     branches: [main]
