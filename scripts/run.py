@@ -3,7 +3,7 @@
 
 Every run does one full update (update_data.py) and publishes it. If a match kicked off
 in the last 3 hours (or kicks off within 5 minutes) and has no result yet, the run stays
-on and checks SPL once a minute. As soon as SPL marks the match finished, it pulls the
+on and checks SPL every 30 seconds. As soon as SPL marks the match finished, it pulls the
 score and goalscorers and publishes them straight away, then keeps watching any other
 live match. Runs start every 10 minutes, so even when GitHub skips some, one is watching.
 """
@@ -107,13 +107,13 @@ def main():
         hit = [m for m in targets if (m["home"], m["away"]) in done]
         if hit:
             print("Full time:", ", ".join(f"{m['home']}-{m['away']}" for m in hit))
-            time.sleep(30)  # let SPL finish writing the goal list
+            time.sleep(20)  # let SPL finish writing the goal list
             update()
             if any(m["id"] in {x["id"] for x in live_targets()} for m in hit):
                 time.sleep(90)  # result not in the feed yet; try again shortly
         else:
             print(now().strftime("%H:%M"), "watching:", names)
-            time.sleep(60)
+            time.sleep(30)
     print("Time limit reached")
 
 
