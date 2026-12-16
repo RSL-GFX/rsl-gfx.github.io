@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797456806">
+<meta name="rsl-build" content="1797457012">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,6 +191,8 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 #pin-cover{display:none}
 @media (max-width:900px){ /* phone: preview pinned at the top, size picked with the buttons */
  .top{position:relative}
+ .top .brand{flex:1 1 auto;order:1}.top .langsw{order:2;margin-left:auto}.top #nav{order:3}.top #sync{order:4} /* language switch on the logo row */
+ .top{gap:12px 10px}.langsw{padding:4px}.langsw button{padding:7px 11px;min-height:30px}.brand{gap:10px}.brand img{width:42px;height:42px}
  #pin-cover{position:fixed;left:0;right:0;top:-160px;height:calc(160px + 6px + 18px);background:#000;z-index:3;pointer-events:none}
  body.pinned #pin-cover{display:block} /* hides the settings scrolling above the pinned preview */
  #v-studio .stage{order:-1;position:sticky;top:6px;z-index:4;padding:8px 8px 8px;min-height:0;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.7)}
@@ -217,7 +219,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 01:15</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 01:25</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
