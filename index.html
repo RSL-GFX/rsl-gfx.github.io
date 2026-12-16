@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797456054">
+<meta name="rsl-build" content="1797456142">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -212,7 +212,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 00:40</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 00:50</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -288,9 +288,9 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
       <div id="o-photo-wrap">
         <label class="f"><span>Photo. Uploads reset to the default photo when you refresh.</span></label>
         <div class="btns" style="margin-top:4px"><label class="btn sm">Upload photo<input type="file" id="o-photo" accept="image/*" hidden></label></div>
-        <label class="f"><span>Photo position (up / down)</span><input type="range" id="o-photo-y" min="0" max="100" value="30" style="width:100%"></label>
-        <label class="f"><span>Photo size</span><input type="range" id="o-photo-z" min="100" max="250" value="100" style="width:100%"></label>
-        <label class="f" id="o-photo-x-wrap"><span>Photo position (left / right)</span><input type="range" id="o-photo-x" min="0" max="100" value="50" style="width:100%"></label>
+        <div class="pc"><span class="pc-l">Size</span><div class="pc-sz"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg><input type="range" id="o-photo-z" min="100" max="250" value="100" aria-label="Photo size"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></div>
+        <span class="pc-l">Position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr up" id="o-photo-y" min="0" max="100" value="30" aria-label="Move the photo up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+        <div class="pc-h" id="o-photo-x-wrap"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr rev" id="o-photo-x" min="0" max="100" value="50" aria-label="Move the photo left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><small>Make the photo bigger to move it left or right</small></div></div></div>
         <div class="btns"><button class="btn sm" id="o-photo-reset" type="button">Reset photo size and position</button></div>
       </div>
       <div class="btns">
@@ -1486,7 +1486,7 @@ $('#o-title').oninput=e=>{O.title=e.target.value;scheduleDraw();};
 $('#o-daylbl').oninput=e=>{O.dayLabel=e.target.value;scheduleDraw();};
 $('#o-photo-y').oninput=e=>{O.photoY=+e.target.value;scheduleDraw();};
 const PANX=['gs','thumb']; // photo box narrower than the photo: left/right works without zooming
-function syncPhotoX(){$('#o-photo-x-wrap').style.display=(O.photoZ>100||PANX.includes(O.tpl))?'':'none';}
+function syncPhotoX(){const on=O.photoZ>100||PANX.includes(O.tpl);$('#o-photo-x-wrap').classList.toggle('off',!on);$('#o-photo-x').disabled=!on;}
 $('#o-photo-z').oninput=e=>{O.photoZ=+e.target.value;if(O.photoZ<=100&&!PANX.includes(O.tpl))O.photoX=50,$('#o-photo-x').value=50;syncPhotoX();scheduleDraw();};
 $('#o-photo-x').oninput=e=>{O.photoX=+e.target.value;scheduleDraw();};
 $('#o-photo-reset').onclick=()=>{O.photoZ=100;O.photoX=50;O.photoY=30;renderStudio();scheduleDraw();};
