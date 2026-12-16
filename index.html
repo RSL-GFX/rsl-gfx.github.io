@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797456142">
+<meta name="rsl-build" content="1797456276">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,6 +90,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .pc-v{display:flex;flex-direction:column;align-items:center;gap:8px}
 .pc-vr{writing-mode:vertical-lr;direction:ltr;width:4px!important;height:120px!important;margin:4px 0!important}.pc-vr.up{direction:rtl}
 .pc-h{display:flex;flex-direction:column;gap:6px}.pc-hrow{display:flex;align-items:center;gap:10px}.pc-hrow input{flex:1;margin:0}.pc-hr.rev{direction:rtl}
+ .pc-vonly{grid-template-columns:44px 1fr}.pc-hint{font-size:12px;color:var(--mut)}
 .pc-h small{font-size:11px;color:var(--mut);display:none}.pc-h.off small{display:block}.pc-h.off .pc-hrow{opacity:.3}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:4px solid #000;box-shadow:0 0 0 1px #fff;cursor:pointer}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
@@ -212,7 +213,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 00:50</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 01:00</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -250,8 +251,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
       <div id="o-ach-wrap">
         <label class="f"><span>Title (Enter for a new line)</span><textarea id="o-ach-t" rows="2"></textarea></label>
         <label class="f"><span>Second line (Enter for a new line)</span><textarea id="o-ach-s" rows="2"></textarea></label>
-        <div id="o-ach-box"><label class="f"><span>Box size</span><input type="range" id="o-ach-bs" min="60" max="130" value="100" style="width:100%"></label>
-        <label class="f"><span>Box position (up / down)</span><input type="range" id="o-ach-by" min="-60" max="700" value="0" style="width:100%"></label></div>
+        <div id="o-ach-box"><div class="pc"><span class="pc-l">Box size</span><div class="pc-sz"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg><input type="range" id="o-ach-bs" min="60" max="130" value="100" aria-label="Box size"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></div><span class="pc-l">Box position</span><div class="pc-pos pc-vonly"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-ach-by" min="-60" max="700" value="0" aria-label="Move the box up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><small class="pc-hint">Drag up or down to move the box</small></div></div></div>
         <div class="btns" id="o-ach-cut"><button class="btn sm pri" id="o-ach-auto" type="button">Cut out player automatically</button><label class="btn sm">Upload my own cut-out<input type="file" accept="image/png,image/webp" data-slot="achP" hidden></label></div>
         <p class="note" id="o-ach-note">Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the box. <span id="o-ach-status"></span></p>
       </div>
@@ -265,7 +265,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
         <div id="o-stat-player"></div>
         <label class="f"><span>Stats</span></label><div id="o-stat-rows"></div>
         <div class="btns" style="margin-top:8px"><button class="btn sm" id="o-stat-add" type="button">+ Add stat</button></div>
-        <label class="f"><span>Box position (up / down)</span><input type="range" id="o-stat-y" min="0" max="100" value="50" style="width:100%"></label>
+        <div class="pc"><span class="pc-l">Box position</span><div class="pc-pos pc-vonly"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-stat-y" min="0" max="100" value="50" aria-label="Move the box up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><small class="pc-hint">Drag up or down to move the box</small></div></div>
       </div>
       <div id="o-gw-wrap">
         <label class="f"><span>Matchweek text</span><input type="text" id="o-gw-mw" placeholder="MW 22"></label>
@@ -274,8 +274,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
       <div id="o-hat-wrap">
         <label class="f"><span>Players</span><select id="o-hatn"><option value="3">3 players</option><option value="2">2 players</option></select></label>
         <label class="f"><span>Box size</span><select id="o-hatsize"><option value="l">Large</option><option value="m">Medium (10% smaller)</option><option value="s">Small (20% smaller)</option></select></label>
-        <label class="f"><span>RSL logo left / right</span><input type="range" id="o-hatlogo-x" min="0" max="100" value="100" style="width:100%"></label>
-        <label class="f"><span>RSL logo up / down</span><input type="range" id="o-hatlogo-y" min="0" max="100" value="0" style="width:100%"></label>
+        <div class="pc"><span class="pc-l">RSL logo position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-hatlogo-y" min="0" max="100" value="0" aria-label="Move the logo up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" id="o-hatlogo-x" min="0" max="100" value="100" aria-label="Move the logo left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
         <div id="o-hat-players"></div>
       </div>
       <div id="o-gs-wrap">
@@ -288,8 +287,8 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
       <div id="o-photo-wrap">
         <label class="f"><span>Photo. Uploads reset to the default photo when you refresh.</span></label>
         <div class="btns" style="margin-top:4px"><label class="btn sm">Upload photo<input type="file" id="o-photo" accept="image/*" hidden></label></div>
-        <div class="pc"><span class="pc-l">Size</span><div class="pc-sz"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg><input type="range" id="o-photo-z" min="100" max="250" value="100" aria-label="Photo size"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></div>
-        <span class="pc-l">Position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr up" id="o-photo-y" min="0" max="100" value="30" aria-label="Move the photo up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+        <div class="pc"><span class="pc-l">Photo size</span><div class="pc-sz"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg><input type="range" id="o-photo-z" min="100" max="250" value="100" aria-label="Photo size"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></div>
+        <span class="pc-l">Photo position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr up" id="o-photo-y" min="0" max="100" value="30" aria-label="Move the photo up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
         <div class="pc-h" id="o-photo-x-wrap"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr rev" id="o-photo-x" min="0" max="100" value="50" aria-label="Move the photo left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><small>Make the photo bigger to move it left or right</small></div></div></div>
         <div class="btns"><button class="btn sm" id="o-photo-reset" type="button">Reset photo size and position</button></div>
       </div>
@@ -655,8 +654,8 @@ const pIco=n=>`<svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill
 // up: true when a higher value moves the photo up; right: true when a higher value moves it right (the two drawing paths differ).
 function photoBox(k,p,o){const vr=`<input type="range" class="pc-vr${o.up?' up':''}" data-phk="${k}" data-f="y" min="0" max="100" value="${p.y}" aria-label="Move up or down">`,
  hr=`<input type="range" class="pc-hr${o.right?'':' rev'}" data-phk="${k}" data-f="x" min="0" max="100" value="${p.x}" aria-label="Move left or right"${o.lrIfZoom&&!(p.z>100)?' disabled':''}>`;
- return `<div class="pc"><span class="pc-l">Size</span><div class="pc-sz">${pIco('zout')}<input type="range" data-phk="${k}" data-f="z" min="${o.zmin}" max="${o.zmax}" value="${p.z}" aria-label="Size">${pIco('zin')}</div>
- <span class="pc-l">Position</span><div class="pc-pos"><div class="pc-v">${pIco('up')}${vr}${pIco('down')}</div>
+ return `<div class="pc"><span class="pc-l">Photo size</span><div class="pc-sz">${pIco('zout')}<input type="range" data-phk="${k}" data-f="z" min="${o.zmin}" max="${o.zmax}" value="${p.z}" aria-label="Size">${pIco('zin')}</div>
+ <span class="pc-l">Photo position</span><div class="pc-pos"><div class="pc-v">${pIco('up')}${vr}${pIco('down')}</div>
  <div class="pc-h${o.lrIfZoom&&!(p.z>100)?' off':''}" data-phx="${o.lrIfZoom?k:''}"><div class="pc-hrow">${pIco('left')}${hr}${pIco('right')}</div><small>${o.lrIfZoom?'Make the photo bigger to move it left or right':''}</small></div></div></div>`;}
 function gwCtl(k,label,noSearch){const p=phOf(k);return `<div class="phctl" style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
  ${noSearch?'':plSearch(k)}<div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
@@ -1429,8 +1428,7 @@ function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?''
   <div class="row"><select data-hp="${i}" data-f="team" style="flex:0 0 38%">${S.teams.map(t=>`<option value="${t.id}" ${t.id===P.team?'selected':''}>${esc(t.en)}</option>`).join('')}</select><input type="text" data-hp="${i}" data-f="${L}" ${ar?'dir="rtl"':''} value="${esc(P[L]||'')}" placeholder="${ar?'اسم اللاعب':'Name'}"></div>
   <div class="row" style="margin-top:6px"><input type="text" data-hp="${i}" data-f="num" value="${esc(P.num||'')}" placeholder="0" style="flex:0 0 20%;text-align:center"><input type="text" data-hp="${i}" data-f="${ar?'lar':'len'}" ${ar?'dir="rtl"':''} value="${esc(P[ar?'lar':'len']||'')}" placeholder="${ar?'الإحصائية':'Stat'}"></div>
   <label class="f"><span>Text under the box (empty hides it)</span><input type="text" data-hp="${i}" data-f="tab" ${ar?'dir="rtl"':''} value="${esc((P.tab||{})[L]||'')}" placeholder="${ar?'الجولة 1':'MW 1'}"></label>
-  <label class="f"><span>Box left / right</span><input type="range" data-hpos="${i}" data-f="x" min="0" max="100" value="${hatPos(i).x}" style="width:100%"></label>
-  <label class="f"><span>Box up / down</span><input type="range" data-hpos="${i}" data-f="y" min="0" max="100" value="${hatPos(i).y}" style="width:100%"></label>
+  <div class="pc"><span class="pc-l">Box position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" data-hpos="${i}" data-f="y" min="0" max="100" value="${hatPos(i).y}" aria-label="Move the box up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" data-hpos="${i}" data-f="x" min="0" max="100" value="${hatPos(i).x}" aria-label="Move the box left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
   ${phCtl('hat'+(i+1),'Photo '+(i+1))}`).join('');}
 ['x','y'].forEach(a=>$('#o-hatlogo-'+a).oninput=e=>{O.hatLogo=O.hatLogo||{};const p=O.hatLogo[O.lang]=O.hatLogo[O.lang]||{...hatLogo()};p[a]=+e.target.value;scheduleDraw();});
 $('#o-hatn').onchange=e=>{O.hat.n=+e.target.value;renderStudio();};
