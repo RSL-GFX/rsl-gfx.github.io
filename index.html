@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797454503">
+<meta name="rsl-build" content="1797456054">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,6 +83,14 @@ textarea{resize:vertical}
 input[type=color]{width:42px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--deep);padding:3px;cursor:pointer}
 input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:var(--line2);outline:none;margin:10px 0 4px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #000;box-shadow:0 0 0 1px #fff;cursor:pointer}
+.pc{margin-top:12px}.pc-l{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.pc-i{flex:none;color:var(--mut)}
+.pc-sz{display:flex;align-items:center;gap:10px;margin-bottom:14px}.pc-sz input{flex:1;margin:0}
+.pc-pos{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.pc-v{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pc-vr{writing-mode:vertical-lr;direction:ltr;width:4px!important;height:120px!important;margin:4px 0!important}.pc-vr.up{direction:rtl}
+.pc-h{display:flex;flex-direction:column;gap:6px}.pc-hrow{display:flex;align-items:center;gap:10px}.pc-hrow input{flex:1;margin:0}.pc-hr.rev{direction:rtl}
+.pc-h small{font-size:11px;color:var(--mut);display:none}.pc-h.off small{display:block}.pc-h.off .pc-hrow{opacity:.3}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:4px solid #000;box-shadow:0 0 0 1px #fff;cursor:pointer}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 
@@ -204,7 +212,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 00:20</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 00:40</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -640,18 +648,24 @@ document.addEventListener('scroll',e=>{if(PL_BOX&&!(e.target.closest&&e.target.c
 
 function phOf(k){return (O.ph&&O.ph[k])||(/^(gw|sv|as)\d/.test(k)?PH_GW:PH_DEF);}
 function phCover(c,k,x,y,w,h){const p=phOf(k);cover(c,img(photoSrc(k)),x,y,w,h,p.y/100,p.z/100,p.x/100);}
+const PI={up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ zout:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/>',zin:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/>'};
+const pIco=n=>`<svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[n]}</svg>`;
+// Photo controls: size first, then a vertical up/down slider beside a left/right slider.
+// up: true when a higher value moves the photo up; right: true when a higher value moves it right (the two drawing paths differ).
+function photoBox(k,p,o){const vr=`<input type="range" class="pc-vr${o.up?' up':''}" data-phk="${k}" data-f="y" min="0" max="100" value="${p.y}" aria-label="Move up or down">`,
+ hr=`<input type="range" class="pc-hr${o.right?'':' rev'}" data-phk="${k}" data-f="x" min="0" max="100" value="${p.x}" aria-label="Move left or right"${o.lrIfZoom&&!(p.z>100)?' disabled':''}>`;
+ return `<div class="pc"><span class="pc-l">Size</span><div class="pc-sz">${pIco('zout')}<input type="range" data-phk="${k}" data-f="z" min="${o.zmin}" max="${o.zmax}" value="${p.z}" aria-label="Size">${pIco('zin')}</div>
+ <span class="pc-l">Position</span><div class="pc-pos"><div class="pc-v">${pIco('up')}${vr}${pIco('down')}</div>
+ <div class="pc-h${o.lrIfZoom&&!(p.z>100)?' off':''}" data-phx="${o.lrIfZoom?k:''}"><div class="pc-hrow">${pIco('left')}${hr}${pIco('right')}</div><small>${o.lrIfZoom?'Make the photo bigger to move it left or right':''}</small></div></div></div>`;}
 function gwCtl(k,label,noSearch){const p=phOf(k);return `<div class="phctl" style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
  ${noSearch?'':plSearch(k)}<div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
- <label class="f"><span>Player up / down</span><input type="range" data-phk="${k}" data-f="y" min="0" max="100" value="${p.y}" style="width:100%"></label>
- <label class="f"><span>Player size</span><input type="range" data-phk="${k}" data-f="z" min="50" max="200" value="${p.z}" style="width:100%"></label>
- <label class="f"><span>Player left / right</span><input type="range" data-phk="${k}" data-f="x" min="0" max="100" value="${p.x}" style="width:100%"></label></div>`;}
+ ${photoBox(k,p,{zmin:50,zmax:200,up:false,right:true})}</div>`;}
 function phCtl(k,label){const p=phOf(k);return `<div class="phctl" style="margin-top:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
  <div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
- <label class="f"><span>Up / down</span><input type="range" data-phk="${k}" data-f="y" min="0" max="100" value="${p.y}" style="width:100%"></label>
- <label class="f"><span>Size</span><input type="range" data-phk="${k}" data-f="z" min="100" max="250" value="${p.z}" style="width:100%"></label>
- <label class="f" data-phx="${k}" style="display:${p.z>100?'':'none'}"><span>Left / right</span><input type="range" data-phk="${k}" data-f="x" min="0" max="100" value="${p.x}" style="width:100%"></label></div>`;}
+ ${photoBox(k,p,{zmin:100,zmax:250,up:true,right:false,lrIfZoom:true})}</div>`;}
 document.addEventListener('input',e=>{const d=e.target.dataset;if(!d||!d.phk)return;O.ph=O.ph||{};const p=O.ph[d.phk]=O.ph[d.phk]||{...phOf(d.phk)};p[d.f]=+e.target.value;
- if(d.f==='z'&&!/^(gw|sv|as)\d/.test(d.phk)){const w=document.querySelector(`[data-phx="${d.phk}"]`);if(w)w.style.display=p.z>100?'':'none';if(p.z<=100){p.x=50;const xr=w&&w.querySelector('input');if(xr)xr.value=50;}}scheduleDraw();});
+ if(d.f==='z'&&!/^(gw|sv|as)\d/.test(d.phk)){const w=document.querySelector(`[data-phx="${d.phk}"]`),xr=w&&w.querySelector('input');if(w){w.classList.toggle('off',!(p.z>100));if(xr)xr.disabled=!(p.z>100);}if(p.z<=100){p.x=50;if(xr)xr.value=50;}}scheduleDraw();});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phreset]');if(!b)return;O.ph=O.ph||{};delete O.ph[b.dataset.phreset];document.activeElement.blur();renderStudio();});
 function cover(c,im,x,y,w,h,fy,z=1,fx=0.5){if(!im)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*Math.max(1,z);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-dw)*fx,y+(h-dh)*(fy??0.5),dw,dh);c.restore();}
 function fitSize(c,f,str,size,maxW){setF(c,f,size);let s=size;while(s>8&&c.measureText(str).width>maxW){s-=1;setF(c,f,s);}return s;}
