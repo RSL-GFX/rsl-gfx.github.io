@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797453740">
+<meta name="rsl-build" content="1797453811">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,7 +178,8 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 @media (max-width:900px){ /* phone: preview pinned at the top, size picked with the buttons */
  .top{position:relative}
  #v-studio .stage{order:-1;position:sticky;top:6px;z-index:4;padding:8px 8px 8px;min-height:0;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.7)}
- #v-studio #cv{max-height:calc(var(--pvk,1)*44vh);max-height:calc(var(--pvk,1)*44svh);border-radius:6px}
+ #v-studio #cv{width:100%;height:auto;max-height:70vh;max-height:70svh;object-fit:contain;border-radius:6px} /* full size: fills the width */
+ #v-studio .stage.sm #cv{width:auto;max-height:22vh;max-height:22svh}
  .pv-size{display:grid;place-items:center;position:absolute;right:6px;bottom:6px;z-index:3;width:38px;height:38px;padding:0;color:#fff;background:rgba(10,14,23,.85);border:1px solid var(--line2);border-radius:10px}
  .pv-size .i-max{display:none}.pv-size.sm .i-min{display:none}.pv-size.sm .i-max{display:block}
 }
@@ -199,7 +200,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 16 Dec 23:59</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 00:05</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1601,8 +1602,9 @@ $('#v-settings').addEventListener('click',e=>{
  const setTop=()=>root.style.setProperty('--topH',(top?top.offsetHeight:0)+'px');setTop();
  try{new ResizeObserver(setTop).observe(top);}catch(e){addEventListener('resize',setTop);}
  const tg=document.getElementById('pv-tg');
- const setPv=small=>{root.style.setProperty('--pvk',small?0.5:1);tg.classList.toggle('sm',small);const t=small?'Make preview bigger':'Make preview smaller';tg.title=t;tg.setAttribute('aria-label',t);};
- setPv(false); // always opens at full sizetg.addEventListener('click',()=>setPv(!tg.classList.contains('sm')));}
+ const setPv=small=>{tg.classList.toggle('sm',small);tg.closest('.stage').classList.toggle('sm',small);const t=small?'Make preview bigger':'Make preview smaller';tg.title=t;tg.setAttribute('aria-label',t);};
+ setPv(false); // always opens at full size
+ tg.addEventListener('click',()=>setPv(!tg.classList.contains('sm')));}
 
 /* ---- Manual match times & stadiums (graphics only) ---- */
 try{O.fixOvr=JSON.parse(lsGet('rsl-fix-ovr')||'{}')||{};}catch(e){O.fixOvr={};}
