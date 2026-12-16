@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797275477">
+<meta name="rsl-build" content="1797453566">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -174,6 +174,15 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 #gate b{font:900 26px/1 var(--head);text-transform:uppercase;margin-bottom:14px}#gate small{color:var(--mut);font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px}
 #gate input{width:100%;text-align:center;font-size:18px;letter-spacing:.2em;padding:14px}#gate .btn{width:100%;padding:13px}#gate p{color:#ff8a87;min-height:1.2em;margin:4px 0 0;font-size:13px}
 @media (min-width:901px){#v-studio .stage{position:sticky;top:96px}} /* keep the preview in view while scrolling the options */
+.pv-size{display:none}
+@media (max-width:900px){ /* phone: preview pinned at the top, size picked with the buttons */
+ .top{position:relative}
+ #v-studio .stage{order:-1;position:sticky;top:6px;z-index:4;padding:8px 8px 8px;min-height:0;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.7)}
+ #v-studio #cv{max-height:calc(var(--pvk,1)*44vh);max-height:calc(var(--pvk,1)*44svh);border-radius:6px}
+ .pv-size{display:flex;flex-direction:column;gap:4px;position:absolute;right:6px;bottom:6px;z-index:3}
+ .pv-size button{font:800 11px/1 var(--body,inherit);color:#fff;background:rgba(10,14,23,.82);border:1px solid var(--line2);border-radius:8px;padding:7px 6px;min-width:40px;min-height:30px}
+ .pv-size button.on{background:var(--gold,#f2c94c);color:#000;border-color:transparent}
+}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:2px solid #000}::-webkit-scrollbar-track{background:#000}
 .pl-dd{position:fixed;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:4px}
 .pl-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:44px}
@@ -191,7 +200,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 14 Dec 22:20</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 16 Dec 23:50</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -281,7 +290,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
       <p class="note" id="o-hint"></p>
     </div>
   </div>
-  <div class="stage"><canvas id="cv" width="1080" height="1440"></canvas></div>
+  <div class="stage"><canvas id="cv" width="1080" height="1440"></canvas><div class="pv-size" aria-label="Preview size"><button data-pv="1">100%</button><button data-pv="0.75">75%</button><button data-pv="0.5">50%</button></div></div>
 </section>
 
 <!-- MATCHES -->
@@ -1588,6 +1597,14 @@ $('#v-settings').addEventListener('click',e=>{
   const oldT=S.teams.map(t=>'teams/'+t.id),oldM=mwList().map(mwPath);S=defaultState();markDirty('league/settings',...new Set([...oldT,...S.teams.map(t=>'teams/'+t.id),...oldM,...mwList().map(mwPath)]));closeDlg();renderAll();};});}});
 
 /* ============ dialog, nav, boot ============ */
+/* ---- Phone: pinned preview under the top bar, with a size picker ---- */
+{const top=document.querySelector('header.top'),root=document.documentElement;
+ const setTop=()=>root.style.setProperty('--topH',(top?top.offsetHeight:0)+'px');setTop();
+ try{new ResizeObserver(setTop).observe(top);}catch(e){addEventListener('resize',setTop);}
+ const setPv=k=>{root.style.setProperty('--pvk',k);document.querySelectorAll('.pv-size button').forEach(b=>b.classList.toggle('on',b.dataset.pv===String(k)));lsSet('rsl-pv',String(k));};
+ setPv(['1','0.75','0.5'].includes(lsGet('rsl-pv'))?lsGet('rsl-pv'):'1');
+ document.querySelector('.pv-size').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b)setPv(b.dataset.pv);});}
+
 /* ---- Manual match times & stadiums (graphics only) ---- */
 try{O.fixOvr=JSON.parse(lsGet('rsl-fix-ovr')||'{}')||{};}catch(e){O.fixOvr={};}
 const ovrSave=()=>lsSet('rsl-fix-ovr',JSON.stringify(O.fixOvr||{}));
