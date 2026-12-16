@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797456276">
+<meta name="rsl-build" content="1797456319">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,7 +90,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .pc-v{display:flex;flex-direction:column;align-items:center;gap:8px}
 .pc-vr{writing-mode:vertical-lr;direction:ltr;width:4px!important;height:120px!important;margin:4px 0!important}.pc-vr.up{direction:rtl}
 .pc-h{display:flex;flex-direction:column;gap:6px}.pc-hrow{display:flex;align-items:center;gap:10px}.pc-hrow input{flex:1;margin:0}.pc-hr.rev{direction:rtl}
- .pc-vonly{grid-template-columns:44px 1fr}.pc-hint{font-size:12px;color:var(--mut)}
+ .pc-vonly{grid-template-columns:44px 1fr}
+@media (max-width:900px){.pc-pos,.pc-vonly{grid-template-columns:1fr 44px}.pc-v{order:2}.pc-vonly .pc-hint{text-align:right}} /* phone: up/down on the right, under the thumb */.pc-hint{font-size:12px;color:var(--mut)}
 .pc-h small{font-size:11px;color:var(--mut);display:none}.pc-h.off small{display:block}.pc-h.off .pc-hrow{opacity:.3}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:4px solid #000;box-shadow:0 0 0 1px #fff;cursor:pointer}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
@@ -213,7 +214,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 01:00</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 01:05</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
