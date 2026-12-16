@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797453689">
+<meta name="rsl-build" content="1797453740">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -199,7 +199,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 16 Dec 23:55</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 16 Dec 23:59</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1601,8 +1601,8 @@ $('#v-settings').addEventListener('click',e=>{
  const setTop=()=>root.style.setProperty('--topH',(top?top.offsetHeight:0)+'px');setTop();
  try{new ResizeObserver(setTop).observe(top);}catch(e){addEventListener('resize',setTop);}
  const tg=document.getElementById('pv-tg');
- const setPv=small=>{root.style.setProperty('--pvk',small?0.5:1);tg.classList.toggle('sm',small);const t=small?'Make preview bigger':'Make preview smaller';tg.title=t;tg.setAttribute('aria-label',t);lsSet('rsl-pv',small?'0.5':'1');};
- setPv(lsGet('rsl-pv')==='0.5');tg.addEventListener('click',()=>setPv(!tg.classList.contains('sm')));}
+ const setPv=small=>{root.style.setProperty('--pvk',small?0.5:1);tg.classList.toggle('sm',small);const t=small?'Make preview bigger':'Make preview smaller';tg.title=t;tg.setAttribute('aria-label',t);};
+ setPv(false); // always opens at full sizetg.addEventListener('click',()=>setPv(!tg.classList.contains('sm')));}
 
 /* ---- Manual match times & stadiums (graphics only) ---- */
 try{O.fixOvr=JSON.parse(lsGet('rsl-fix-ovr')||'{}')||{};}catch(e){O.fixOvr={};}
