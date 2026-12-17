@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797514400">
+<meta name="rsl-build" content="1797514657">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,7 +224,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:45</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 18:00</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1407,7 +1407,7 @@ let drawQueued=false;function scheduleDraw(){if(drawQueued)return;drawQueued=tru
 function drawPreview(){const cv=$('#cv'),T=TEMPLATES[O.tpl],w=(cv.clientWidth||540)*(window.devicePixelRatio||1);drawTo(cv,opts(),Math.min(1,Math.max(1080,w)/T.W));} // preview drawn at screen resolution so it stays sharp
 function renderStudio(){
  $('#tpls').innerHTML=Object.entries(TEMPLATES).filter(([k,v])=>!v.hidden).map(([k,v])=>`<button class="tpl ${k===O.tpl||(groupOf(O.tpl)&&groupOf(O.tpl).tile===k)?'on':''}" data-tpl="${k}"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('');
- const isT=O.tpl==='table',isTG=TABLE_GROUP.includes(O.tpl),isThumb=O.tpl==='thumb';O.lang=TEMPLATES[O.tpl].enOnly?'en':LANG.pref;const mw=resolvedMw();renderOvr();
+ const isT=O.tpl==='table',isTG=TABLE_GROUP.includes(O.tpl),isThumb=O.tpl==='thumb';O.lang=TEMPLATES[O.tpl].enOnly?'en':LANG.pref;syncPhotoKey();const mw=resolvedMw();renderOvr();
  $('#o-mw').innerHTML=`<option value="auto">Automatic (MW ${mw})</option>`+mwList().map(m=>`<option value="${m}" ${String(m)===String(O.mw)?'selected':''}>Matchweek ${m}</option>`).join('');
  const days=mwDays(mw);const rd=resolvedDay(mw);
  $('#o-day').innerHTML=`<option value="auto">Automatic (${esc(weekday(rd))} ${esc(rd||'')})</option>`+days.map(d=>{const n=mwMatches(mw).filter(m=>m.date===d).length;return `<option value="${d}" ${d===O.day?'selected':''}>${weekday(d)} ${d} · ${n} match${n>1?'es':''}</option>`}).join('');
@@ -1587,14 +1587,17 @@ $('#o-mw').onchange=e=>{O.mw=e.target.value;O.day='auto';O.ftMatch='';renderStud
 $('#o-day').onchange=e=>{O.day=e.target.value;renderStudio();};
 $('#o-lang').onchange=e=>setLang(e.target.value,true); // quick switch for this design; the top switch sets the default
 // Graphics language for the whole studio, chosen in the top bar and remembered in this browser (one per content team).
-// Photo size/position are kept per language. The first time a language is used, the photos start mirrored (Arabic layouts are mirrored);
-// on Player stats the box moves to the left in Arabic, so the photo starts zoomed with the player shifted right, clear of the box.
-function swapLangPhotos(from,to){if(!from||from===to)return;O.byLang=O.byLang||{};
- O.byLang[from]={y:O.photoY,z:O.photoZ,x:O.photoX,ph:JSON.parse(JSON.stringify(O.ph||{}))};const t=O.byLang[to];
- if(t){O.photoY=t.y;O.photoZ=t.z;O.photoX=t.x;O.ph=JSON.parse(JSON.stringify(t.ph||{}));return;}
- O.photoX=100-O.photoX;const ph={};for(const k in (O.ph||{})){const q=O.ph[k];ph[k]={...q,x:100-(q.x??50)};}O.ph=ph;
- if(O.tpl==='stat'&&O.photoZ<=100){O.photoZ=135;O.photoX=to==='ar'?0:100;O.photoY=Math.min(O.photoY,8);}}
-function setLang(l,keep){{const T=TEMPLATES[O.tpl]||{};swapLangPhotos(O.lang,T.enOnly?'en':(l==='ar'?'ar':'en'));}LANG.pref=l==='ar'?'ar':'en';if(!keep){lsSet('rsl-lang',LANG.pref);if(typeof setUILang==='function')setUILang(LANG.pref);}$$('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG.pref));
+// Photo size/position are kept per template and per language. A language that hasn't been adjusted yet starts from its default:
+// Arabic layouts are mirrored, so Arabic starts from the English setting mirrored; on Player stats the box moves left in Arabic,
+// so the photo starts zoomed with the player shifted right, clear of the box. Per-player photos are kept per language the same way.
+function photoDefault(tpl,lang){const st=(O.pstore||{});const en=st[tpl+'|en'];
+ if(lang!=='ar')return {y:30,z:100,x:50};
+ let v=en?{...en,x:100-en.x}:{y:30,z:100,x:50};if(tpl==='stat'&&v.z<=100)v={z:135,x:0,y:Math.min(v.y,8)};return v;}
+function syncPhotoKey(){const lang=O.lang==='ar'?'ar':'en',key=O.tpl+'|'+lang;O.pstore=O.pstore||{};
+ if(O._pk!==key){if(O._pk)O.pstore[O._pk]={y:O.photoY,z:O.photoZ,x:O.photoX};const v=O.pstore[key]||photoDefault(O.tpl,lang);O.photoY=v.y;O.photoZ=v.z;O.photoX=v.x;O._pk=key;}
+ if(O._phl!==lang){O.phStore=O.phStore||{};if(O._phl)O.phStore[O._phl]=O.ph||{};
+  let ph=O.phStore[lang];if(!ph){ph={};const src=O._phl?O.phStore[O._phl]:{};for(const k in (src||{})){const q=src[k];ph[k]={...q,x:100-(q.x??50)};}}O.ph=JSON.parse(JSON.stringify(ph));O._phl=lang;}}
+function setLang(l,keep){LANG.pref=l==='ar'?'ar':'en';if(!keep){lsSet('rsl-lang',LANG.pref);if(typeof setUILang==='function')setUILang(LANG.pref);}$$('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG.pref));
  if(TEMPLATES[O.tpl]&&TEMPLATES[O.tpl].enOnly&&LANG.pref==='ar')toast('This template is English only');renderStudio();}
 $$('.langsw button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $$('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG.pref));
@@ -1607,7 +1610,7 @@ const PANX=['gs','thumb']; // photo box narrower than the photo: left/right work
 function syncPhotoX(){const on=O.photoZ>100||PANX.includes(O.tpl);$('#o-photo-x-wrap').classList.toggle('off',!on);$('#o-photo-x').disabled=!on;}
 $('#o-photo-z').oninput=e=>{O.photoZ=+e.target.value;if(O.photoZ<=100&&!PANX.includes(O.tpl))O.photoX=50,$('#o-photo-x').value=50;syncPhotoX();scheduleDraw();};
 $('#o-photo-x').oninput=e=>{O.photoX=+e.target.value;scheduleDraw();};
-$('#o-photo-reset').onclick=()=>{O.photoZ=100;O.photoX=50;O.photoY=30;renderStudio();scheduleDraw();};
+$('#o-photo-reset').onclick=()=>{const v=photoDefault(O.tpl,O.lang==='ar'?'ar':'en');O.photoZ=v.z;O.photoX=v.x;O.photoY=v.y;renderStudio();scheduleDraw();};
 $('#o-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await resizeImage(f,O.tpl==='thumb'?4096:3400,'image/jpeg',O.tpl==='thumb'?0.94:0.86);PHOTO_MEM[O.tpl]=d;e.target.value='';
  if(O.tpl==='achB'){PHOTO_MEM.achP=false;renderStudio();runCutout();return;}if(O.tpl==='big'){PHOTO_MEM.bigP=false;renderStudio();runBigCutout();return;}renderStudio();};
 function canvasBlob(cv,type,q){return new Promise(r=>cv.toBlob(r,type||'image/png',q));}
