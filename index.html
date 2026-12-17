@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797516210">
+<meta name="rsl-build" content="1797516844">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,7 +224,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:25</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:40</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -897,6 +897,8 @@ function shortName(n){const w=String(n||'').replace(/\b[A-Z\u00C0-\u024F]\.\s*/g
 function parseScorers(txt,ar){return String(txt||'').split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
  const m=l.match(/^(.*?)[\s,]+(\d+(?:\s*\+\s*\d+)?)\s*['’]?\s*(\(.*\))?\s*$/);
  if(!m)return{name:shortName(l).toUpperCase(),min:''};let x=m[3]?m[3].toUpperCase():'';if(ar&&/^\((P|PEN)\)$/.test(x))x='(ج)';return{name:shortName(m[1].replace(/[,\s]+$/,'')).toUpperCase(),min:(ar&&x?'\u200E'+x+'\u200E ':'')+m[2].replace(/\s+/g,'')+'’'+(!ar&&x?'\u200E '+x+'\u200E':'')};});}
+// A player who scores more than once is listed once, with his minutes side by side
+function groupScorers(L,ar){const out=[],by={};L.forEach(g=>{const k=g.name;if(k&&by[k]&&g.min){by[k].min=ar?g.min+', '+by[k].min:by[k].min+', '+g.min;return;}const q={...g};out.push(q);if(k)by[k]=q;});return out;}
 function ftMatch(o){const ms=mwMatches(o.mw);return ms.find(m=>m.id===o.ftMatch)||[...ms].reverse().find(isPlayed)||ms[0];}
 // Score box. dy = how far the box grows upwards for long scorer lists.
 // <=0: the PSD's box (lower when there are few goals). Up to 223: the designer's extended box (6-goal version), positioned by dy.
@@ -916,31 +918,36 @@ function drawFT(c,o){
  c.direction='ltr';c.fillStyle='#05080e';c.fillRect(0,0,2160,2700);
  cover(c,img(photoSrc('ft')),0,0,2160,2700,o.photoY,o.photoZ,o.photoX);
  const m=ftMatch(o);
- const sc=f=>m?parseScorers(ar?(m[f+'Ar']||m[f]):m[f],ar):[];
+ const sc=f=>m?groupScorers(parseScorers(ar?(m[f+'Ar']||m[f]):m[f],ar),ar):[];
  const H=sc('homeScorers'),Aw=sc('awayScorers');
  const Ls=ar?Aw:H,Rs=ar?H:Aw;const n=Math.max(H.length,Aw.length); // Arabic: home team on the right
  // Scorer lines: 5% smaller than the PSD; when they don't fit, the whole box grows upwards instead of shrinking the text.
  const sz=43.4,pitch=67.5,first=2439,GAP=140; // the same gap below the last scorer whatever the number of goals
  const dy=Math.round(first+(Math.max(n,1)-1)*pitch-(2700-GAP)); // >0: box grows upwards, <0: box sits lower (few goals)
- c.save();if(ar){c.translate(2160,0);c.scale(-1,1);}drawFTBox(c,dy);c.restore(); // Arabic: the box art is mirrored too
+ // Box width: when names don't fit next to long minute lists, both sides of the box move out (the middle stays the same)
+ const gap=34*sz/45.7,HX=965,AX=1195,EDGE=60;setF(c,FT.bold,sz);
+ const mw=g=>c.measureText('\u2066'+g.min+'\u2069').width,lw=Math.max(0,...Ls.map(mw)),rw=Math.max(0,...Rs.map(mw));
+ const nwid=g=>{setF(c,hasAr(g.name)?FT.boldAr:FT.bold,hasAr(g.name)?sz*0.92:sz);const w=c.measureText(g.name).width;setF(c,FT.bold,sz);return w;};
+ const needL=lw+gap+Math.max(0,...Ls.map(nwid))+EDGE-(HX-327),needR=rw+gap+Math.max(0,...Rs.map(nwid))+EDGE-(1833-AX);
+ const E=Math.round(Math.min(dy>0?70:115,Math.max(0,needL,needR)));
+ {const bc=document.createElement('canvas');bc.width=2160;bc.height=2700;const b=bc.getContext('2d');if(ar){b.translate(2160,0);b.scale(-1,1);}drawFTBox(b,dy); // Arabic: the box art is mirrored too
+  if(!E)c.drawImage(bc,0,0);else{c.drawImage(bc,0,0,1080,2700,-E,0,1080,2700);c.drawImage(bc,1080,0,1080,2700,1080+E,0,1080,2700);c.drawImage(bc,1078,0,4,2700,1080-E,0,2*E,2700);}}
  c.save();c.translate(0,-dy);
  if(m){const ht=team(m.home),at=team(m.away);const L=ar?at:ht,Rt=ar?ht:at;
-  rr(c,327,2091,231,202,[63,0,45,0]);c.fillStyle=(L&&L.color)||'#444';c.fill();
-  rr(c,1602,2091,231,202,[0,63,0,45]);c.fillStyle=(Rt&&Rt.color)||'#444';c.fill();
+  rr(c,327-E,2091,231,202,[63,0,45,0]);c.fillStyle=(L&&L.color)||'#444';c.fill();
+  rr(c,1602+E,2091,231,202,[0,63,0,45]);c.fillStyle=(Rt&&Rt.color)||'#444';c.fill();
   const cs=t=>isTile(t,'logo')?139/TILE:139;
-  contain(c,img(logoColor(L)),443,2191.5,cs(L),cs(L));contain(c,img(logoColor(Rt)),1717,2191.5,cs(Rt),cs(Rt));}
+  contain(c,img(logoColor(L)),443-E,2191.5,cs(L),cs(L));contain(c,img(logoColor(Rt)),1717+E,2191.5,cs(Rt),cs(Rt));}
  const rl=img(A.rsl);if(rl)contain(c,rl,1080.5,2192,357,316);
  if(m&&isPlayed(m)){txt(c,String(ar?m.as:m.hs),726,2281,FT.num,290,'#ffffff','center');txt(c,String(ar?m.hs:m.as),1434,2281,FT.num,290,'#ffffff','center');}
- const gap=34*sz/45.7;setF(c,FT.bold,sz);
+ setF(c,FT.bold,sz);
  const nf=g=>hasAr(g.name)?FT.boldAr:FT.bold,nz=g=>hasAr(g.name)?sz*0.92:sz;
- // minutes form a centred column next to the middle; names sit outside them
- const lw=Math.max(0,...Ls.map(g=>c.measureText('\u2066'+g.min+'\u2069').width)),rw=Math.max(0,...Rs.map(g=>c.measureText('\u2066'+g.min+'\u2069').width));
- const HX=965,AX=1195,EDGE=60; // inner edges of the two scorer blocks, and the margin kept from the box sides
+ // minutes sit right next to the names (several minutes of one player run towards the middle)
  const name=(g,x,y,al,maxW)=>{c.direction=hasAr(g.name)?'rtl':'ltr';txt(c,g.name,x,y,nf(g),nz(g),'#ffffff',al,'alphabetic',maxW);c.direction='ltr';};
  Ls.forEach((g,i)=>{const y=first+i*pitch;const nx=HX-lw-gap;
-  txt(c,'\u2066'+g.min+'\u2069',HX-lw/2,y,FT.bold,sz,'#ffffff','center');name(g,nx,y,'right',nx-(327+EDGE));});
+  txt(c,'\u2066'+g.min+'\u2069',HX-lw,y,FT.bold,sz,'#ffffff','left');name(g,nx,y,'right',nx-(327-E+EDGE));});
  Rs.forEach((g,i)=>{const y=first+i*pitch;const nx=AX+rw+gap;
-  txt(c,'\u2066'+g.min+'\u2069',AX+rw/2,y,FT.bold,sz,'#ffffff','center');name(g,nx,y,'left',(1833-EDGE)-nx);});
+  txt(c,'\u2066'+g.min+'\u2069',AX+rw,y,FT.bold,sz,'#ffffff','right');name(g,nx,y,'left',(1833+E-EDGE)-nx);});
  c.restore();
 }
 /* ---- Short table: top 4 / bottom 4 (TOP4 psd, 2160 x 2700). Arabic is the PSD layout; English is its mirror. ---- */
