@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797511591">
+<meta name="rsl-build" content="1797512236">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,7 +219,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 15:55</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 16:20</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -286,6 +286,13 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
       <div id="o-gw-wrap">
         <label class="f"><span>Matchweek text</span><input type="text" id="o-gw-mw" placeholder="MW 22"></label>
         <div id="o-gw-players"></div>
+      </div>
+      <div id="o-lu-wrap">
+        <label class="f"><span>Players</span><select id="o-lun"><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option><option value="5">5 players</option></select></label>
+        <label class="f"><span>Arrangement</span><select id="o-lul"><option value="rows">Stacked (one under the other)</option><option value="cols">Side by side</option></select></label>
+        <div class="pc"><span class="pc-l">RSL logo position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-lulogo-y" min="0" max="100" value="0" aria-label="Move the logo up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+        <div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" id="o-lulogo-x" min="0" max="100" value="100" aria-label="Move the logo left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
+        <div id="o-lu-players"></div>
       </div>
       <div id="o-hat-wrap">
         <label class="f"><span>Players</span><select id="o-hatn"><option value="3">3 players</option><option value="2">2 players</option></select></label>
@@ -545,7 +552,7 @@ const A={tableBg:'assets/table_bg.jpg',rsl:'assets/rsl_logo.png',panel:'assets/p
  ftBox:'assets/ft_box.png',ftBoxTall:'assets/ft_box_tall.png',
  panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',gwBSF:'assets/gotw_bsf.png',gwOfWeek:'assets/gotw_ofweek.png',gwAr_goal:'assets/gw_ar_goal.png',gwAr_save:'assets/gw_ar_save.png',gwAr_assist:'assets/gw_ar_assist.png',bcare:'assets/bcare.png',tabMW:'assets/tab_mw.webp',
  bigPatL:'assets/big_pat_l.png',bigPatR:'assets/big_pat_r.png',bigGrain:'assets/big_grain.png',
- photo:{big:'assets/big_photo.jpg',bigP:'assets/big_cut.webp',gw1:'assets/cut_felix.webp',gw2:'assets/cut_felix.webp',gw3:'assets/cut_felix.webp',sv1:'assets/cut_felix.webp',sv2:'assets/cut_felix.webp',sv3:'assets/cut_felix.webp',as1:'assets/cut_felix.webp',as2:'assets/cut_felix.webp',as3:'assets/cut_felix.webp',stat:'assets/photo_stat.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
+ photo:{big:'assets/big_photo.jpg',bigP:'assets/big_cut.webp',gw1:'assets/cut_felix.webp',gw2:'assets/cut_felix.webp',gw3:'assets/cut_felix.webp',sv1:'assets/cut_felix.webp',sv2:'assets/cut_felix.webp',sv3:'assets/cut_felix.webp',as1:'assets/cut_felix.webp',as2:'assets/cut_felix.webp',as3:'assets/cut_felix.webp',stat:'assets/photo_stat.jpg',lu1:'assets/photo_hat1.jpg',lu2:'assets/photo_hat2.jpg',lu3:'assets/photo_hat3.jpg',lu4:'assets/photo_cmp1.jpg',lu5:'assets/photo_cmp2.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
 const ASSET_V='31'; // bump when crest or template art files change so browsers don't keep old copies
 // every template image gets the version too, so an updated file always replaces the browser's old copy
 (function vers(o){for(const k in o){if(typeof o[k]==='string'&&o[k].startsWith('assets/'))o[k]+='?v='+ASSET_V;else if(o[k]&&typeof o[k]==='object')vers(o[k]);}})(A);
@@ -677,11 +684,11 @@ function photoBox(k,p,o){const vr=`<input type="range" class="pc-vr${o.up?' up':
 function gwCtl(k,label,noSearch){const p=phOf(k);return `<div class="phctl" style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
  ${noSearch?'':plSearch(k)}<div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
  ${photoBox(k,p,{zmin:50,zmax:200,up:false,right:true})}</div>`;}
-function phCtl(k,label){const p=phOf(k);return `<div class="phctl" style="margin-top:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
+function phCtl(k,label,freeLR){const p=phOf(k);return `<div class="phctl" style="margin-top:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
  <div class="btns" style="margin:0"><label class="btn sm">${esc(label)}<input type="file" accept="image/*" data-slot="${k}" hidden></label><button class="btn sm" type="button" data-phreset="${k}">Reset</button></div>
- ${photoBox(k,p,{zmin:100,zmax:250,up:true,right:false,lrIfZoom:true})}</div>`;}
+ ${photoBox(k,p,{zmin:100,zmax:250,up:true,right:false,lrIfZoom:!freeLR})}</div>`;}
 document.addEventListener('input',e=>{const d=e.target.dataset;if(!d||!d.phk)return;O.ph=O.ph||{};const p=O.ph[d.phk]=O.ph[d.phk]||{...phOf(d.phk)};p[d.f]=+e.target.value;
- if(d.f==='z'&&!/^(gw|sv|as)\d/.test(d.phk)){const w=document.querySelector(`[data-phx="${d.phk}"]`),xr=w&&w.querySelector('input');if(w){w.classList.toggle('off',!(p.z>100));if(xr)xr.disabled=!(p.z>100);}if(p.z<=100){p.x=50;if(xr)xr.value=50;}}scheduleDraw();});
+ if(d.f==='z'&&!/^(gw|sv|as)\d/.test(d.phk)&&!(/^lu\d/.test(d.phk)&&O.lu.layout==='cols')){const w=document.querySelector(`[data-phx="${d.phk}"]`),xr=w&&w.querySelector('input');if(w){w.classList.toggle('off',!(p.z>100));if(xr)xr.disabled=!(p.z>100);}if(p.z<=100){p.x=50;if(xr)xr.value=50;}}scheduleDraw();});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phreset]');if(!b)return;O.ph=O.ph||{};delete O.ph[b.dataset.phreset];document.activeElement.blur();renderStudio();});
 function cover(c,im,x,y,w,h,fy,z=1,fx=0.5){if(!im)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*Math.max(1,z);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-dw)*fx,y+(h-dh)*(fy??0.5),dw,dh);c.restore();}
 function fitSize(c,f,str,size,maxW){setF(c,f,size);let s=size;while(s>8&&c.measureText(str).width>maxW){s-=1;setF(c,f,s);}return s;}
@@ -1195,6 +1202,25 @@ function drawHat(c,o){
  for(let i=1;i<N;i++){c.fillStyle='rgba(5,8,14,0.9)';c.fillRect(0,i*BH-1,W,2);}
  const rl=img(A.rsl),lp=hatLogo();if(rl)contain(c,rl,56+(W-112)*lp.x/100,50+(H-100)*lp.y/100,111,99);
 }
+/* ---- Players (2 to 5): one photo frame per player, the MW tab in the corner of each frame, the RSL logo. Arabic is the mirror. ---- */
+function luTab(c,lab,fx,fw,yb,ar,k){const tab=img(A.tabMW);setF(c,ar?FT.arTitle:FT.title,50);let tw=Math.max(231,c.measureText(lab).width*(ar?1:1.066)+80);
+ const s=Math.min(k,(fw-12)/tw);c.save();c.translate(ar?fx+fw:fx,yb);c.scale(ar?-s:s,s); // local: tab bottom-left at (0,0), mirrored for Arabic
+ if(tab){c.drawImage(tab,0,0,170,87,1,-87,tw-60,87);c.drawImage(tab,170,0,61,87,tw-59,-87,61,87);}else{rr(c,1,-87,tw,87,[0,20,0,0]);c.fillStyle='#0d121c';c.fill();}
+ c.restore();c.save();c.translate(ar?fx+fw:fx,yb);c.scale(s,s);const g2=vgrad(c,-53,-17,'#ffffff','#dfe7f7');
+ if(ar){c.direction='rtl';txt(c,lab,-22,-17,FT.arTitle,46,g2,'right','alphabetic',tw-50);c.direction='ltr';}
+ else{c.translate(22,-16);c.scale(1.066,1);txt(c,lab,0,0,FT.title,50,g2,'left','alphabetic',(tw-50)/1.066);}c.restore();}
+function luLogo(){const p=mirPos(O.lu.logo,O.lang);if(p)return p;return {x:O.lang==='ar'?0:100,y:0};}
+function luFrames(N,cols,ar){const W=1442,H=1800,f=[];for(let i=0;i<N;i++){if(cols){const a=Math.round(i*W/N),b=Math.round((i+1)*W/N);f.push(ar?{x:W-b,y:0,w:b-a,h:H}:{x:a,y:0,w:b-a,h:H});}else{const a=Math.round(i*H/N),b=Math.round((i+1)*H/N);f.push({x:0,y:a,w:W,h:b-a});}}return f;}
+function drawLU(c,o){
+ const W=1442,H=1800,ar=o.lang==='ar',L=O.lu,N=Math.max(2,Math.min(5,L.n||3)),cols=L.layout==='cols',F=luFrames(N,cols,ar);c.direction='ltr';
+ c.fillStyle='#05080e';c.fillRect(0,0,W,H);
+ F.forEach((f,i)=>phCover(c,'lu'+(i+1),f.x,f.y,f.w,f.h));
+ // thin dark lines between the frames
+ c.fillStyle='rgba(5,8,14,0.9)';for(let i=1;i<N;i++){if(cols){const x=Math.round(i*W/N);c.fillRect(x-1,0,2,H);}else{const y=Math.round(i*H/N);c.fillRect(0,y-1,W,2);}}
+ const k=cols?(N<=3?1:N===4?0.85:0.72):(N<=3?1:N===4?0.85:0.75);
+ F.forEach((f,i)=>{const lab=hatTab(L.p[i]||{},o.lang).trim();if(lab)luTab(c,lab,f.x,f.w,f.y+f.h,ar,k);});
+ const rl=img(A.rsl),lp=luLogo(),ls=cols&&N>=4?0.85:1;if(rl)contain(c,rl,56+(W-112)*lp.x/100,50+(H-100)*lp.y/100,111*ls,99*ls);
+}
 /* ---- Goal of the week (GOTW psd, 4:5 2160 x 2700). One set of names and photos drives all four sizes ---- */
 // "Of the week" categories: sponsor logo, English word (+ OF THE WEEK), Arabic words, photo-slot prefix, file tag
 const GW_CAT={goal:{en:'GOAL',ar:['هدف','الأسبوع'],logo:'gwBSF',slot:'gw',file:'GOTW',label:'Goal of the week · هدف الأسبوع'},
@@ -1340,6 +1366,7 @@ const TEMPLATES={
  gw11:{hidden:true,name:'Goal of the week',desc:'1:1',W:2160,H:2160,draw:(c,o)=>drawGW(c,o,'11'),gw:true},
  gw916:{hidden:true,name:'Goal of the week',desc:'9:16',W:2160,H:3840,draw:(c,o)=>drawGW(c,o,'916'),gw:true},
  gw169:{hidden:true,name:'Goal of the week',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawGW(c,o,'169'),gw:true},
+ lu:{name:'Players',desc:'2 to 5 players',W:1442,H:1800,draw:drawLU},
  stat:{name:'Player stats',desc:'One or more players',W:3240,H:4050,draw:drawStat},
  hat:{hidden:true,name:'Player stats',desc:'2 or 3 players',W:1442,H:1800,draw:drawHat},
  gs:{name:'Top players',desc:'Player leaderboards',W:3168,H:3960,draw:drawGS},
@@ -1362,7 +1389,7 @@ function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.
 
 /* ============ studio UI ============ */
 const LANG={pref:lsGet('rsl-lang')==='ar'?'ar':'en'}; // graphics language chosen in the top bar
-const O={big:{en:{t:'GOAT',ts:100,ty:21},ar:{t:'الأسطورة',ts:100,ty:11},lx:50,ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
+const O={lu:{n:3,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:21},ar:{t:'الأسطورة',ts:100,ty:11},lx:50,ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
  rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 Object.defineProperty(O,'gotw',{get(){return O.gwSets[O.gwCat];},enumerable:true}); // the names, clubs and matchweek of the chosen category
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
@@ -1379,7 +1406,7 @@ function renderStudio(){
  const days=mwDays(mw);const rd=resolvedDay(mw);
  $('#o-day').innerHTML=`<option value="auto">Automatic (${esc(weekday(rd))} ${esc(rd||'')})</option>`+days.map(d=>{const n=mwMatches(mw).filter(m=>m.date===d).length;return `<option value="${d}" ${d===O.day?'selected':''}>${weekday(d)} ${d} · ${n} match${n>1?'es':''}</option>`}).join('');
  const isDay=!!TEMPLATES[O.tpl].day;$('#o-day-wrap').style.display=isDay?'':'none';$('#o-daylbl-wrap').style.display=(isTG||isThumb)?'none':'';$('#o-daylbl-wrap').querySelector('span').textContent=isDay?'Day label (leave empty for automatic)':'Right-hand label (leave empty for automatic)';$('#o-photo-wrap').style.display=(isT||O.tpl==='hat'||TEMPLATES[O.tpl].gw||(O.tpl==='gs'&&O.gsSplit))?'none':'';
- $('#o-lang').value=O.lang;$('#o-photo').closest('.btns').style.display='';renderGS();renderCmp();renderAch();renderBig();renderStat();renderHat();renderGW();$('#o-lang-wrap').style.display=TEMPLATES[O.tpl].enOnly?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===O.tpl?'selected':''}>${esc(l)}</option>`).join('');}}$('#o-src-wrap').style.display=isTG?'':'none';$('#o-src').value=O.src;$('#o-photo-y').value=O.photoY;$('#o-photo-z').value=O.photoZ;$('#o-photo-x').value=O.photoX;syncPhotoX();
+ $('#o-lang').value=O.lang;$('#o-photo').closest('.btns').style.display='';renderGS();renderCmp();renderAch();renderBig();renderLU();renderStat();renderHat();renderGW();$('#o-lang-wrap').style.display=TEMPLATES[O.tpl].enOnly?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===O.tpl?'selected':''}>${esc(l)}</option>`).join('');}}$('#o-src-wrap').style.display=isTG?'':'none';$('#o-src').value=O.src;$('#o-photo-y').value=O.photoY;$('#o-photo-z').value=O.photoZ;$('#o-photo-x').value=O.photoX;syncPhotoX();
  $('#b-zip').style.display=isDay?'':'none';$('#b-gwzip').style.display=TEMPLATES[O.tpl].gw?'':'none';
  const AR=O.lang==='ar';
  $('#o-title').placeholder=O.tpl==='gs'?GS_STAT[O.gsStat][AR?'ar':'en']:isThumb?'HIGHLIGHTS':isTG?(AR?`الجولة ${tableRows(opts()).mw}`:`MW ${tableRows(opts()).mw}`):O.tpl==='dayfix'?(AR?`الجولة ${mw}`:`MW ${mw}`):O.tpl==='mwfix'?(AR?'المباريات':'FIXTURES'):(AR?'النتائج':'RESULTS');$('#o-daylbl').placeholder=isDay?(AR?weekdayAr(rd):weekday(rd)):(AR?`الجولة ${mw}`:`MW ${mw}`);
@@ -1476,6 +1503,13 @@ async function hasAlpha(src){const im=await loadImg(src);const c=document.create
 async function trimAlpha(src){const im=await loadImg(src);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
  const d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y+=2)for(let xx=0;xx<c.width;xx+=2){if(d[(y*c.width+xx)*4+3]>14){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y;}}
  if(x1<0)return src;const o=document.createElement('canvas');o.width=x1-x0+2;o.height=y1-y0+2;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png');}
+function renderLU(){const on=O.tpl==='lu';$('#o-lu-wrap').style.display=on?'':'none';if(!on)return;
+ $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';$('#o-mw').closest('label').style.display='none';$('#o-photo-wrap').style.display='none';
+ $('#o-lun').value=String(O.lu.n);$('#o-lul').value=O.lu.layout||'rows';{const lp=luLogo();$('#o-lulogo-x').value=lp.x;$('#o-lulogo-y').value=lp.y;}
+ const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-lu-wrap').contains(ae))return;
+ const L=O.lang,ar=L==='ar';
+ $('#o-lu-players').innerHTML=O.lu.p.slice(0,O.lu.n).map((P,i)=>`<label class="f" style="margin-top:12px"><span>Player ${i+1} · corner text (empty hides it)</span><input type="text" data-lup="${i}" ${ar?'dir="rtl"':''} value="${esc(hatTab(P,L))}" placeholder="${ar?'الجولة 1':'MW 1'}"></label>
+  ${phCtl('lu'+(i+1),'Photo '+(i+1),O.lu.layout==='cols')}`).join('');}
 function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
  $('#o-hatn').value=String(O.hat.n);$('#o-hatsize').value=O.hatSize||'l';{const lp=hatLogo();$('#o-hatlogo-x').value=lp.x;$('#o-hatlogo-y').value=lp.y;}
@@ -1489,6 +1523,11 @@ function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?''
   ${phCtl('hat'+(i+1),'Photo '+(i+1))}`).join('');}
 ['x','y'].forEach(a=>$('#o-hatlogo-'+a).oninput=e=>{O.hatLogo=O.hatLogo||{};const p={...hatLogo()};p[a]=+e.target.value;setMirPos(O.hatLogo,O.lang,p);scheduleDraw();});
 $('#o-hatn').onchange=e=>{O.hat.n=+e.target.value;renderStudio();};
+$('#o-lun').onchange=e=>{O.lu.n=+e.target.value;renderStudio();};
+$('#o-lul').onchange=e=>{O.lu.layout=e.target.value;renderStudio();};
+['x','y'].forEach(a=>$('#o-lulogo-'+a).oninput=e=>{O.lu.logo=O.lu.logo||{};const p={...luLogo()};p[a]=+e.target.value;setMirPos(O.lu.logo,O.lang,p);scheduleDraw();});
+$('#o-lu-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.lup==null)return;const P=O.lu.p[+d.lup];P.tab=P.tab||{};P.tab[O.lang]=e.target.value;scheduleDraw();});
+$('#o-lu-wrap').addEventListener('change',async e=>{const d=e.target.dataset,f=e.target.files&&e.target.files[0],k=d.slot;if(!f||!k)return;PHOTO_MEM[k]=await resizeImage(f,3000,'image/jpeg',0.88);e.target.value='';renderStudio();});
 $('#o-hatsize').onchange=e=>{O.hatSize=e.target.value;renderStudio();};
 // RSL logo (watermark) position as slider values; default is the PSD's top corner
 // Positions are shared between languages: the other language uses the mirror image (Arabic layouts are mirrored).
@@ -1569,7 +1608,7 @@ async function saveBlob(name,blob){
 function collectImgs(o){const l=[A.bigPatL,A.bigPatR,A.bigGrain,A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
-function fileName0(o){if(o.tpl==='big')return 'RSL_BigText_'+(bigLines(o).join('_').replace(/[^\w\u0600-\u06FF]+/g,'')||'post');if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
+function fileName0(o){if(o.tpl==='lu')return `RSL_Players_${O.lu.n}`;if(o.tpl==='big')return 'RSL_BigText_'+(bigLines(o).join('_').replace(/[^\w\u0600-\u06FF]+/g,'')||'post');if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
  if(o.tpl==='cmp')return `RSL_Comparison_${(O.cmp.p[0].en||'P1').replace(/\W+/g,'')}_${(O.cmp.p[1].en||'P2').replace(/\W+/g,'')}`;
  if(TEMPLATES[o.tpl].gw)return `RSL_${GW_CAT[O.gwCat].file}_${(O.gotw.mw||'').replace(/\s+/g,'')}_${{gw45:'4x5',gw11:'1x1',gw916:'9x16',gw169:'16x9'}[o.tpl]}`;
  if(o.tpl==='hat')return `RSL_PlayerStats_${O.hat.n}Players`;
