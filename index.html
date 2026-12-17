@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797513808">
+<meta name="rsl-build" content="1797514151">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,7 +94,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .pc-vr{writing-mode:vertical-lr;direction:ltr;width:4px!important;height:120px!important;margin:4px 0!important}.pc-vr.up{direction:rtl}
 .pc-h{display:flex;flex-direction:column;gap:6px}.pc-hrow{display:flex;align-items:center;gap:10px}.pc-hrow input{flex:1;margin:0}.pc-hr.rev{direction:rtl}
  .pc-vonly{grid-template-columns:44px 1fr}
-@media (max-width:900px){.pc-pos,.pc-vonly{grid-template-columns:1fr 44px}.pc-v{order:2}.pc-vonly .pc-hint{text-align:right}} /* phone: up/down on the right, under the thumb */.pc-hint{font-size:12px;color:var(--mut)}
+@media (max-width:900px){.pc-pos,.pc-vonly{grid-template-columns:1fr 44px}.pc-v{order:2}.pc-vonly .pc-hint{text-align:right}
+ html[dir=rtl] .pc-pos{direction:ltr}html[dir=rtl] .pc-pos .pc-hint{direction:rtl;text-align:right}
+ html[dir=rtl] .brand b{font-size:17px}html[dir=rtl] .top .langsw{margin-left:0;margin-right:auto}} /* phone: up/down on the right, under the thumb */.pc-hint{font-size:12px;color:var(--mut)}
+html[dir=rtl] *{letter-spacing:0!important} /* Arabic letters must stay joined */
+html[dir=rtl] input[type=range]{direction:ltr} html[dir=rtl] .pc-hr.rev{direction:rtl} html[dir=rtl] .pc-vr.up{direction:rtl}
+html[dir=rtl] .pc-hrow,html[dir=rtl] .pc-sz{direction:ltr} /* sliders keep their arrows on the matching ends */
 .pc-h small{font-size:11px;color:var(--mut);display:none}.pc-h.off small{display:block}.pc-h.off .pc-hrow{opacity:.3}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:4px solid #000;box-shadow:0 0 0 1px #fff;cursor:pointer}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
@@ -219,7 +224,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 16:50</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:30</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1582,7 +1587,7 @@ $('#o-mw').onchange=e=>{O.mw=e.target.value;O.day='auto';O.ftMatch='';renderStud
 $('#o-day').onchange=e=>{O.day=e.target.value;renderStudio();};
 $('#o-lang').onchange=e=>setLang(e.target.value,true); // quick switch for this design; the top switch sets the default
 // Graphics language for the whole studio, chosen in the top bar and remembered in this browser (one per content team).
-function setLang(l,keep){LANG.pref=l==='ar'?'ar':'en';if(!keep)lsSet('rsl-lang',LANG.pref);$$('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG.pref));
+function setLang(l,keep){LANG.pref=l==='ar'?'ar':'en';if(!keep){lsSet('rsl-lang',LANG.pref);if(typeof setUILang==='function')setUILang(LANG.pref);}$$('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG.pref));
  if(TEMPLATES[O.tpl]&&TEMPLATES[O.tpl].enOnly&&LANG.pref==='ar')toast('This template is English only');renderStudio();}
 $$('.langsw button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $$('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG.pref));
@@ -1732,6 +1737,115 @@ $('#v-settings').addEventListener('click',e=>{
  addEventListener('scroll',pin,{passive:true});addEventListener('resize',pin);pin();
  tg.addEventListener('click',()=>setPv(!tg.classList.contains('sm')));}
 
+/* ---- Interface language: the top EN | عربي switch translates the whole studio (the graphics follow the Language option) ---- */
+const UI_AR={
+ // top bar, tabs
+ 'GFX Studio':'استوديو التصاميم','Studio':'الاستوديو','Drafts':'المسودات','Fixtures & Results':'المباريات والنتائج','Clubs':'الأندية','Fonts & Settings':'الخطوط والإعدادات','Fonts':'الخطوط','Data':'البيانات',
+ 'Saved in this browser only':'محفوظ في هذا المتصفح فقط','Synced to the cloud, shared with your team':'متزامن مع السحابة ومشترك مع فريقك','Starting…':'جارٍ التحميل…','Graphics language':'لغة التصاميم',
+ // panels
+ 'Template':'القالب','Options':'الخيارات','Language':'اللغة','English':'الإنجليزية','العربية (Arabic)':'العربية',
+ // template tiles
+ 'Table':'الترتيب','League table':'جدول الدوري','Fixtures':'المباريات','Matchweek or day':'جولة أو يوم','Results':'النتائج','Full time':'نهاية المباراة','Post or thumbnail':'منشور أو صورة مصغّرة',
+ 'Achievement':'إنجاز','Standout moments':'لحظات مميزة','Comparison':'مقارنة','Two players':'لاعبان','Of the week':'الأفضل في الجولة','Goal · save · assist':'هدف · تصدٍّ · تمريرة',
+ 'Player stats':'إحصائيات اللاعب','One or more players':'لاعب أو أكثر','Top players':'أفضل اللاعبين','Player leaderboards':'ترتيب اللاعبين','Collage':'مجموعة صور','2 to 5 player photos':'من 2 إلى 5 صور لاعبين',
+ // layout / format options
+ 'Layout':'التخطيط','Format':'الشكل','Size':'المقاس','Table size':'حجم الجدول','Full table (18 clubs)':'الجدول كاملًا (18 ناديًا)','Top 4':'أول 4','Bottom 4':'آخر 4',
+ 'Whole matchweek':'الجولة كاملة','One match day':'يوم مباريات واحد','Full time post':'منشور نهاية المباراة','Highlights thumbnail':'صورة مصغّرة للملخص',
+ 'Big text · word behind the player':'نص كبير · كلمة خلف اللاعب','Box at the bottom':'الصندوق في الأسفل','Box at the top · player in front':'الصندوق في الأعلى · اللاعب في المقدمة',
+ 'One player':'لاعب واحد','2 or 3 players':'لاعبان أو 3','Players':'اللاعبون','2 players':'لاعبان','3 players':'3 لاعبين','4 players':'4 لاعبين','5 players':'5 لاعبين',
+ 'Arrangement':'الترتيب','Stacked (one under the other)':'فوق بعض','Side by side':'جنبًا إلى جنب',
+ 'Matchweek':'الجولة','Match day':'يوم المباراة','Table source':'مصدر الجدول','Official SAFF table (synced)':'جدول الاتحاد الرسمي (متزامن)','Calculated from results here':'محسوب من النتائج هنا',
+ 'Title (leave empty for automatic)':'العنوان (اتركه فارغًا ليُكتب تلقائيًا)','Day label (leave empty for automatic)':'عنوان اليوم (اتركه فارغًا ليُكتب تلقائيًا)','Right-hand label (leave empty for automatic)':'النص الجانبي (اتركه فارغًا ليُكتب تلقائيًا)',
+ 'Automatic':'تلقائي','Edit match times & stadiums':'تعديل أوقات المباريات والملاعب','Match':'المباراة',
+ // photo controls
+ 'Photo. Uploads reset to the default photo when you refresh.':'الصورة. الصور المرفوعة تعود للصورة الافتراضية عند تحديث الصفحة.','Upload photo':'رفع صورة','Photo size':'حجم الصورة','Photo position':'موضع الصورة',
+ 'Reset photo size and position':'إعادة حجم الصورة وموضعها','Reset':'إعادة ضبط','Make the photo bigger to move it left or right':'كبّر الصورة لتحريكها يمينًا أو يسارًا',
+ 'Make preview smaller':'تصغير المعاينة','Make preview bigger':'تكبير المعاينة','Size':'الحجم','Photos':'الصور','One photo':'صورة واحدة','One per player':'صورة لكل لاعب',
+ 'Box size':'حجم الصندوق','Box position':'موضع الصندوق','RSL logo position':'موضع شعار الدوري','Text size':'حجم النص','Text position':'موضع النص',
+ 'Drag up or down to move the box':'اسحب للأعلى أو للأسفل لتحريك الصندوق','Drag up or down to move the text':'اسحب للأعلى أو للأسفل لتحريك النص',
+ 'Move up or down':'تحريك للأعلى أو للأسفل','Move left or right':'تحريك يمينًا أو يسارًا','Move the photo up or down':'تحريك الصورة للأعلى أو للأسفل','Move the photo left or right':'تحريك الصورة يمينًا أو يسارًا',
+ 'Move the box up or down':'تحريك الصندوق للأعلى أو للأسفل','Move the box left or right':'تحريك الصندوق يمينًا أو يسارًا','Move the logo up or down':'تحريك الشعار للأعلى أو للأسفل','Move the logo left or right':'تحريك الشعار يمينًا أو يسارًا','Move the text up or down':'تحريك النص للأعلى أو للأسفل',
+ 'Large':'كبير','Medium (10% smaller)':'متوسط (أصغر بـ 10%)','Small (20% smaller)':'صغير (أصغر بـ 20%)',
+ // achievement / big text
+ 'Title (Enter for a new line)':'العنوان (Enter لسطر جديد)','Second line (Enter for a new line)':'السطر الثاني (Enter لسطر جديد)','Big text (Enter for a second line, 2 lines at most)':'النص الكبير (Enter لسطر ثانٍ، سطران كحد أقصى)',
+ 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
+ 'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the box.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام الصندوق.',
+ 'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the text.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام النص.',
+ // comparison / stats / top players / of the week
+ 'Player name':'اسم اللاعب','Name':'الاسم','Stat':'الإحصائية','Stats':'الإحصائيات','Club':'النادي','Club…':'النادي…','+ Add row':'+ إضافة صف','+ Add stat':'+ إضافة إحصائية','Remove row':'حذف الصف','Remove stat':'حذف الإحصائية',
+ 'Type the players and stats. Add or remove rows: the box grows or shrinks to fit.':'اكتب اللاعبين والإحصائيات. أضف صفوفًا أو احذفها: الصندوق يكبر أو يصغر حسبها.',
+ 'Pick the club, type the name and stats. Add or remove stats: the box grows or shrinks to fit.':'اختر النادي واكتب الاسم والإحصائيات. أضف إحصائيات أو احذفها: الصندوق يكبر أو يصغر حسبها.',
+ 'Text under the box (empty hides it)':'النص أسفل الصندوق (اتركه فارغًا لإخفائه)','Type each player\'s name and number and pick their club logo.':'اكتب اسم كل لاعب ورقمه واختر شعار ناديه.',
+ 'Category':'الفئة','Top scorers (goals)':'الهدافون','Top assists':'صناع الأهداف','Top clean sheets':'الشباك النظيفة','Top 2':'أفضل 2','Top 3':'أفضل 3','Top 5':'أفضل 5',
+ 'Goal of the week · هدف الأسبوع':'هدف الأسبوع','Save of the week · تصدي الأسبوع':'تصدي الأسبوع','Assist of the week · تمريرة الجولة':'تمريرة الجولة',
+ 'Matchweek text':'نص الجولة','Find player (type a name)':'ابحث عن لاعب (اكتب الاسم)','e.g. Ronaldo, Felix, Mane…':'مثال: رونالدو، فيليكس، ماني…','Plays for':'يلعب لـ','Against':'ضد','Player\'s club':'نادي اللاعب','Opponent':'المنافس',
+ 'Goal 1':'الهدف 1','Goal 2':'الهدف 2','Goal 3':'الهدف 3','Name on the graphic':'الاسم في التصميم','All 4 sizes (.zip)':'المقاسات الأربعة (.zip)',
+ 'Fill everything once: names, clubs, opponents and photos are shared by all four sizes. Use "All 4 sizes (.zip)" to download them together.':'املأ البيانات مرة واحدة: الأسماء والأندية والمنافسون والصور مشتركة بين المقاسات الأربعة. استخدم «المقاسات الأربعة (.zip)» لتحميلها معًا.',
+ 'One row per player: club, name, number, stat and the text under the box (empty hides it). Each box can be moved, and each photo has its own size and position.':'صف لكل لاعب: النادي والاسم والرقم والإحصائية والنص أسفل الصندوق (فارغ يخفيه). يمكن تحريك كل صندوق، ولكل صورة حجمها وموضعها.',
+ // full time
+ 'Home scorers':'هدافو صاحب الأرض','Away scorers':'هدافو الضيف','Saved with the match for everyone.':'محفوظ مع المباراة للجميع.','One goal per line: name, then minute, e.g.':'هدف في كل سطر: الاسم ثم الدقيقة، مثال:',
+ 'This match has no result yet; the score appears once it is played.':'لم تُلعب هذه المباراة بعد؛ تظهر النتيجة بعد انتهائها.',
+ // buttons at the bottom
+ 'Download JPG':'تحميل JPG','Save draft':'حفظ كمسودة','Every day this matchweek (.zip)':'كل أيام الجولة (.zip)',
+ // drafts
+ 'Open':'فتح','Rename':'إعادة تسمية','Delete':'حذف','Sure?':'متأكد؟','Close':'إغلاق','Cancel':'إلغاء','Save':'حفظ','Save as new':'حفظ كمسودة جديدة',
+ 'No drafts yet. In Studio, use “Save draft” under the preview to keep a design and come back to it later.':'لا توجد مسودات بعد. في الاستوديو، استخدم «حفظ كمسودة» أسفل المعاينة لحفظ التصميم والعودة إليه لاحقًا.',
+ 'Saves this design with its photos in this browser. You\'ll find it in the Drafts tab at the top.':'يحفظ هذا التصميم مع صوره في هذا المتصفح. ستجده في تبويب المسودات في الأعلى.',
+ // fixtures & results / clubs / settings (admin)
+ 'Home':'صاحب الأرض','Away':'الضيف','Score':'النتيجة','Date':'التاريخ','Time':'الوقت','Venue':'الملعب','Stadium':'الملعب','City':'المدينة','Stadium (City)':'الملعب (المدينة)',
+ '+ Add match':'+ إضافة مباراة','Clear scores this matchweek':'مسح نتائج هذه الجولة','Paste fixtures / results':'لصق المباريات / النتائج','Generate season schedule':'إنشاء جدول الموسم','Delete match':'حذف المباراة',
+ '+ Add club':'+ إضافة نادٍ','Delete club':'حذف النادي','English name':'الاسم بالإنجليزية','Short code':'الاختصار','Card colour':'لون البطاقة','Name colour on cards':'لون الاسم على البطاقات','Club logo':'شعار النادي',
+ 'Colour crest (cards)':'الشعار الملوّن (البطاقات)','White crest (table)':'الشعار الأبيض (الجدول)','Each club has two crests:':'لكل نادٍ شعاران:','colour':'ملوّن','white':'أبيض',
+ 'Pts adj':'تعديل النقاط','Points adjustment for the calculated table (e.g. -3)':'تعديل النقاط في الجدول المحسوب (مثال: -3)','Pts':'نقاط','P':'لعب','W':'فاز','D':'تعادل','L':'خسر','GD':'الفارق',
+ 'Draw a divider line under these positions (comma separated)':'رسم خط فاصل تحت هذه المراكز (مفصولة بفواصل)','Export data (.json)':'تصدير البيانات (.json)','Import data':'استيراد البيانات','Reset to defaults':'إعادة الإعدادات الافتراضية',
+ 'Everything is saved automatically. Use these to back up your data or move it somewhere else.':'كل شيء يُحفظ تلقائيًا. استخدم هذه الأزرار لنسخ بياناتك احتياطيًا أو نقلها.',
+ 'All fonts from your PSDs are built into the studio, so every graphic uses the same type as the original designs.':'كل خطوط ملفات التصميم مدمجة في الاستوديو، فكل تصميم يستخدم نفس خطوط التصاميم الأصلية.',
+ 'Built in':'مدمج','The schedule below is a':'الجدول أدناه','made by the round-robin generator. The official fixtures load automatically once the SAFF sync has run.':'من إنشاء المولّد التلقائي. المباريات الرسمية تُحمّل تلقائيًا بعد مزامنة الاتحاد.',
+ // toasts and messages
+ 'Saved to the Drafts tab':'حُفظت في تبويب المسودات','Draft deleted':'حُذفت المسودة','Draft not found':'لم يتم العثور على المسودة','This draft uses a template that no longer exists':'هذه المسودة تستخدم قالبًا لم يعد موجودًا',
+ 'This template is English only':'هذا القالب بالإنجليزية فقط','Two lines at most':'سطران كحد أقصى','Up to 4 stats.':'4 إحصائيات كحد أقصى.','Up to 8 rows.':'8 صفوف كحد أقصى.','Keep at least one row.':'أبقِ صفًا واحدًا على الأقل.','Keep at least one stat.':'أبقِ إحصائية واحدة على الأقل.',
+ 'Player cut out.':'تم قص اللاعب.','Cutting out the player…':'جارٍ قص اللاعب…','Cutting out the player… (the first time takes a little longer)':'جارٍ قص اللاعب… (المرة الأولى تأخذ وقتًا أطول قليلًا)',
+ 'Download cancelled':'أُلغي التحميل','A download is already waiting. Try again in a moment.':'هناك تحميل قيد الانتظار. حاول بعد لحظات.','Data imported':'تم استيراد البيانات','Schedule generated':'تم إنشاء الجدول','New data synced from SAFF':'وصلت بيانات جديدة من الاتحاد'
+};
+const UI_DAYS={MONDAY:'الإثنين',TUESDAY:'الثلاثاء',WEDNESDAY:'الأربعاء',THURSDAY:'الخميس',FRIDAY:'الجمعة',SATURDAY:'السبت',SUNDAY:'الأحد'};
+const UI_RX=[ // text that carries numbers, dates or names
+ [/^Matchweek (\d+)$/,'الجولة $1'],[/^Automatic \(MW (\d+)\)$/,'تلقائي (الجولة $1)'],[/^Automatic \((\w+) (\S+)\)$/,(m,d,t)=>`تلقائي (${UI_DAYS[d]||d} ${t})`],
+ [/^(\d+) matches in matchweek (\d+)( \(unplayed matches show their kick-off time\))?\.$/,(m,n,w,u)=>`${n} مباريات في الجولة ${w}${u?' (المباريات التي لم تُلعب تظهر بوقت انطلاقها)':''}.`],
+ [/^(\d+) matches on (\w+) (\S+)\. Cards resize to fit the number of matches\.$/,(m,n,d,t)=>`${n} مباريات يوم ${UI_DAYS[d]||d} ${t}. البطاقات تتغير حجمها حسب عدد المباريات.`],
+ [/^(\w+) (\d{4}-\d\d-\d\d) · (\d+) matches$/,(m,d,t,n)=>`${UI_DAYS[d]||d} ${t} · ${n} مباريات`],
+ [/^(?:Matchweek (\d+)|(\w+) (\d{4}-\d\d-\d\d))\. Changes apply to your graphics only and are kept in this browser; the official data isn't changed\.$/,(m,w,d,t)=>`${w?'الجولة '+w:(UI_DAYS[d]||d)+' '+t}. التعديلات تظهر في تصاميمك فقط وتُحفظ في هذا المتصفح؛ البيانات الرسمية لا تتغير.`],
+ [/^Official SAFF table after matchweek (\d+)\.$/,'جدول الاتحاد الرسمي بعد الجولة $1.'],[/^Table calculated from results up to matchweek (\d+)$/,'الجدول محسوب من النتائج حتى الجولة $1'],
+ [/^Player (\d+)$/,'اللاعب $1'],[/^Player (\d+) club$/,'نادي اللاعب $1'],[/^Player (\d+) · corner text \(empty hides it\)$/,'اللاعب $1 · نص الزاوية (فارغ يخفيه)'],
+ [/^Photo (\d+)$/,'صورة $1'],[/^Upload photo (\d+)$/,'رفع الصورة $1'],[/^Photo · player (\d+)$/,'صورة · اللاعب $1'],
+ [/^(\d+) drafts? saved in this browser\. Drafts stay on this computer or phone only\.$/,'$1 مسودات محفوظة في هذا المتصفح. المسودات تبقى على هذا الجهاز فقط.'],
+ [/^Saved (.+)$/,'حُفظ $1'],[/^Downloaded (.+)$/,'تم تحميل $1'],[/^Opened “(.+)”$/,'فُتحت «$1»'],[/^Update “(.+)”$/,'تحديث «$1»'],
+ [/^(.+) scorers$/,(m,t)=>`هدافو ${uiTeam(t)}`],[/^(.+) v (.+)$/,(m,a,b)=>`${uiTeam(a)} ضد ${uiTeam(b)}`],
+ [/^MW (\d+)$/,'الجولة $1'],[/^(MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)$/,(m,d)=>UI_DAYS[d]]
+];
+function uiTeam(n){const t=(S.teams||[]).find(x=>x.en===n);return t&&t.ar?t.ar:n;}
+const UI={lang:lsGet('rsl-lang')==='ar'?'ar':'en'};
+function uiTr(s){const k=s.trim().replace(/\s+/g,' ');if(!k||!/[A-Za-z]/.test(k))return null;if(UI_AR[k])return UI_AR[k];
+ const t=(S.teams||[]).find(x=>x.en===k);if(t&&t.ar)return t.ar;
+ for(const [rx,r] of UI_RX){if(rx.test(k))return k.replace(rx,r);}return null;}
+const UI_ATTRS=['placeholder','title','aria-label'];
+function uiSkip(el){for(let p=el;p;p=p.parentElement){if(p.nodeType===1&&(p.tagName==='CANVAS'||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='TEXTAREA'||p.hasAttribute&&p.hasAttribute('data-notr')||p.classList&&p.classList.contains('pl-dd')))return true;}return false;}
+function uiNode(n){
+ if(n.nodeType===3){const el=n.parentElement;if(!el||uiSkip(el))return;
+  if(n.__en==null||(n.nodeValue!==n.__ar&&n.nodeValue!==n.__en)){n.__en=n.nodeValue;n.__ar=undefined;}
+  if(UI.lang==='ar'){if(n.__ar===undefined){const r=uiTr(n.__en);n.__ar=r==null?null:n.__en.replace(n.__en.trim(),r);}if(n.__ar!=null&&n.nodeValue!==n.__ar)n.nodeValue=n.__ar;}
+  else if(n.nodeValue!==n.__en)n.nodeValue=n.__en;return;}
+ if(n.nodeType!==1||uiSkip(n))return;
+ for(const a of UI_ATTRS){if(!n.hasAttribute(a))continue;const v=n.getAttribute(a),key='__'+a;
+  if(n[key]==null||(v!==n[key+'ar']&&v!==n[key])){n[key]=v;n[key+'ar']=undefined;}
+  if(UI.lang==='ar'){if(n[key+'ar']===undefined)n[key+'ar']=uiTr(n[key]);if(n[key+'ar']!=null&&v!==n[key+'ar'])n.setAttribute(a,n[key+'ar']);}
+  else if(v!==n[key])n.setAttribute(a,n[key]);}
+ for(const c of n.childNodes)uiNode(c);}
+let uiBusy=false;
+const uiObs=new MutationObserver(ms=>{if(uiBusy)return;uiBusy=true;try{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(uiNode);else if(m.type==='characterData')uiNode(m.target);else if(m.type==='attributes')uiNode(m.target);}}finally{uiBusy=false;}});
+function uiApply(){const ar=UI.lang==='ar',h=document.documentElement;h.lang=ar?'ar':'en';h.dir=ar?'rtl':'ltr';uiBusy=true;try{uiNode(document.body);}finally{uiBusy=false;}}
+function setUILang(l){UI.lang=l==='ar'?'ar':'en';uiApply();}
+uiObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:UI_ATTRS});
+
 /* ---- Manual match times & stadiums (graphics only) ---- */
 try{O.fixOvr=JSON.parse(lsGet('rsl-fix-ovr')||'{}')||{};}catch(e){O.fixOvr={};}
 const ovrSave=()=>lsSet('rsl-fix-ovr',JSON.stringify(O.fixOvr||{}));
@@ -1807,7 +1921,7 @@ $('#nav').onclick=e=>{const b=e.target.closest('[data-view]');if(!b)return;show(
 function fromHash(){const h=location.hash.slice(1);if(['studio','drafts','matches','teams','settings'].includes(h))show(h);}
 window.addEventListener('hashchange',fromHash);
 function renderAll(){renderStudio();renderMatches();renderTeams();renderSettings();}
-renderAll();fromHash();setSync(SITE?'loading':'local');
+renderAll();fromHash();setSync(SITE?'loading':'local');uiApply();
 if(SITE){selfUpdate();gate();const n=$('#sc-save-note');if(n)n.textContent='Scorers fill in automatically; changes here only affect your graphic.';}
 // Website: if a newer version of this page has been published, load it (browsers keep an old copy for up to 10 minutes).
 async function selfUpdate(){try{const me=(document.querySelector('meta[name="rsl-build"]')||{}).content;if(!me)return;
