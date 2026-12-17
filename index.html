@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797457335">
+<meta name="rsl-build" content="1797509415">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,7 +219,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 01:45</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 15:30</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -261,6 +261,15 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
         <div id="o-ach-box"><div class="pc"><span class="pc-l">Box size</span><div class="pc-sz"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg><input type="range" id="o-ach-bs" min="60" max="130" value="100" aria-label="Box size"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></div><span class="pc-l">Box position</span><div class="pc-pos pc-vonly"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-ach-by" min="-60" max="700" value="0" aria-label="Move the box up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><small class="pc-hint">Drag up or down to move the box</small></div></div></div>
         <div class="btns" id="o-ach-cut"><button class="btn sm pri" id="o-ach-auto" type="button">Cut out player automatically</button><label class="btn sm">Upload my own cut-out<input type="file" accept="image/png,image/webp" data-slot="achP" hidden></label></div>
         <p class="note" id="o-ach-note">Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the box. <span id="o-ach-status"></span></p>
+      </div>
+      <div id="o-big-wrap">
+        <label class="f"><span>Big text (Enter for a second line, 2 lines at most)</span><textarea id="o-big-t" rows="2"></textarea></label>
+        <div class="pc"><span class="pc-l">Text size</span><div class="pc-sz"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg><input type="range" id="o-big-ts" min="50" max="130" value="100" aria-label="Text size"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></div>
+        <span class="pc-l">Text position</span><div class="pc-pos pc-vonly"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-big-ty" min="0" max="100" value="21" aria-label="Move the text up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><small class="pc-hint">Drag up or down to move the text</small></div></div>
+        <div class="pc"><span class="pc-l">RSL logo position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-big-ly" min="0" max="100" value="96" aria-label="Move the logo up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+        <div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" id="o-big-lx" min="0" max="100" value="50" aria-label="Move the logo left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
+        <div class="btns" id="o-big-cut" style="margin-top:12px"><button class="btn sm pri" id="o-big-auto" type="button">Cut out player automatically</button><label class="btn sm">Upload my own cut-out<input type="file" accept="image/png,image/webp" hidden></label></div>
+        <p class="note">Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the text. <span id="o-big-status"></span></p>
       </div>
       <div id="o-cmp-wrap">
         <div id="o-cmp-players"></div>
@@ -535,8 +544,9 @@ async function resizeImage(file,max,type,q){const src=await readFile(file);const
 const A={tableBg:'assets/table_bg.jpg',rsl:'assets/rsl_logo.png',panel:'assets/panel_day.jpg',panelMW:'assets/panel_mw.jpg',
  ftBox:'assets/ft_box.png',ftBoxTall:'assets/ft_box_tall.png',
  panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',gwBSF:'assets/gotw_bsf.png',gwOfWeek:'assets/gotw_ofweek.png',gwAr_goal:'assets/gw_ar_goal.png',gwAr_save:'assets/gw_ar_save.png',gwAr_assist:'assets/gw_ar_assist.png',bcare:'assets/bcare.png',tabMW:'assets/tab_mw.webp',
- photo:{gw1:'assets/cut_felix.webp',gw2:'assets/cut_felix.webp',gw3:'assets/cut_felix.webp',sv1:'assets/cut_felix.webp',sv2:'assets/cut_felix.webp',sv3:'assets/cut_felix.webp',as1:'assets/cut_felix.webp',as2:'assets/cut_felix.webp',as3:'assets/cut_felix.webp',stat:'assets/photo_stat.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
-const ASSET_V='30'; // bump when crest or template art files change so browsers don't keep old copies
+ bigPatL:'assets/big_pat_l.png',bigPatR:'assets/big_pat_r.png',bigGrain:'assets/big_grain.png',
+ photo:{big:'assets/big_photo.jpg',bigP:'assets/big_cut.webp',gw1:'assets/cut_felix.webp',gw2:'assets/cut_felix.webp',gw3:'assets/cut_felix.webp',sv1:'assets/cut_felix.webp',sv2:'assets/cut_felix.webp',sv3:'assets/cut_felix.webp',as1:'assets/cut_felix.webp',as2:'assets/cut_felix.webp',as3:'assets/cut_felix.webp',stat:'assets/photo_stat.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
+const ASSET_V='31'; // bump when crest or template art files change so browsers don't keep old copies
 // every template image gets the version too, so an updated file always replaces the browser's old copy
 (function vers(o){for(const k in o){if(typeof o[k]==='string'&&o[k].startsWith('assets/'))o[k]+='?v='+ASSET_V;else if(o[k]&&typeof o[k]==='object')vers(o[k]);}})(A);
 const logoColor=t=>t?(t.logo||(KNOWN.has(t.id)?`assets/logos/${t.id}_c.png?v=${ASSET_V}`:null)):null;
@@ -1044,6 +1054,34 @@ async function runCutout(){const src=photoSrc('achB');PHOTO_MEM.achP=false;rende
  try{const d=await autoCutout(src);PHOTO_MEM.achP=d;setCutStatus('Player cut out.');renderStudio();}
  catch(e){console.warn(e);setCutStatus(SITE?'The automatic cut-out failed for this photo ('+String(e&&e.message||e).slice(0,80)+'). Try again, or upload a cut-out PNG.':'The automatic cut-out only works on the website (rsl-gfx.github.io). Here, upload a cut-out PNG.');}
  finally{$('#o-ach-auto').disabled=false;}}
+/* ---- Big text (big_text psd, 2251 x 2813): photo, big word, the player cut out in front, bottom shade, pattern, grain, RSL logo ---- */
+function bigCutSrc(){if(PHOTO_MEM.bigP===false)return null;if(PHOTO_MEM.bigP)return PHOTO_MEM.bigP;if(PHOTO_MEM.big)return null;return A.photo.bigP;}
+function bigLines(o){const ar=o.lang==='ar';let t=String(((O.big[ar?'ar':'en'])||{}).t||'');if(!ar)t=t.toUpperCase();return t.split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,2);}
+function drawBig(c,o){
+ const W=2251,H=2813,ar=o.lang==='ar',B=O.big;c.direction='ltr';
+ c.fillStyle='#05080e';c.fillRect(0,0,W,H);
+ const ph=img(photoSrc('big'));if(ph)cover(c,ph,0,0,W,H,o.photoY,o.photoZ,o.photoX);
+ // the big word: fills the width the way the PSD's GOAT does (cap height 719px); two lines share the height; never wider than the safe area
+ const L=bigLines(o),f={fam:'"LamaSans-BlackCondensed","LamaSans-BlackExpanded",sans-serif',w:900,st:'normal'},k=(B.ts||100)/100,MAXW=1980;
+ if(L.length){c.direction=ar?'rtl':'ltr';setF(c,f,1000);const capRef=c.measureText(ar?'ب':'H').actualBoundingBoxAscent||700;
+  const cap=(L.length===1?719:430)*k;let size=1000*cap/capRef;setF(c,f,size);const wid=Math.max(...L.map(x=>c.measureText(x).width));if(wid>MAXW*k&&wid>0)size*=MAXW*k/wid;
+  setF(c,f,size);c.textAlign='left';const ms=L.map(x=>c.measureText(x)),gap=size*(ar?0.18:0.06);
+  const hs=ms.map(m=>m.actualBoundingBoxAscent+m.actualBoundingBoxDescent),tot=hs.reduce((a,b)=>a+b,0)+gap*(L.length-1);
+  const cy=150+(H-300)*((B.ty??21)/100)+(719/2)*0;let y=cy-tot/2;c.fillStyle='#ffffff';c.textAlign='left';c.textBaseline='alphabetic';
+  L.forEach((ln,i)=>{y+=ms[i].actualBoundingBoxAscent;c.fillText(ln,W/2-(ms[i].actualBoundingBoxRight-ms[i].actualBoundingBoxLeft)/2,y);y+=ms[i].actualBoundingBoxDescent+gap;});c.direction='ltr';}
+ const cs=bigCutSrc(),pc=cs&&img(cs);if(pc)cover(c,pc,0,0,W,H,o.photoY,o.photoZ,o.photoX); // the player in front of the text
+ // bottom shade (from the PSD's gradient rectangle)
+ {const g=c.createLinearGradient(0,1863,0,H),st=[0,13,42,70,96,119,143,164,183,201,216];st.forEach((a,i)=>g.addColorStop(i/10,`rgba(0,0,0,${a/255})`));c.fillStyle=g;c.fillRect(0,1863,W,H-1863);}
+ // pattern lines (overlay at 29%) and film grain (overlay)
+ const pl=img(A.bigPatL),pr=img(A.bigPatR),gr=img(A.bigGrain);
+ c.save();c.globalCompositeOperation='overlay';c.globalAlpha=74/255;if(pl)c.drawImage(pl,0,1451,937,1362);if(pr)c.drawImage(pr,939,2420,1312,393);c.restore();
+ if(gr){c.save();c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H);c.restore();}
+ const rl=img(A.rsl);if(rl){const lw=227,lh=202;contain(c,rl,lw/2+(W-lw)*((B.lx??50)/100),lh/2+(H-lh)*((B.ly??96)/100),lw,lh);}
+}
+async function runBigCutout(){const src=photoSrc('big'),st=t=>{const el=$('#o-big-status');if(el)el.textContent=t||'';if(t)toast(t);};PHOTO_MEM.bigP=false;renderStudio();st('Cutting out the player… (the first time takes a little longer)');$('#o-big-auto').disabled=true;
+ try{const d=await autoCutout(src);PHOTO_MEM.bigP=d;st('Player cut out.');renderStudio();}
+ catch(e){console.warn(e);st(SITE?'The automatic cut-out failed for this photo ('+String(e&&e.message||e).slice(0,80)+'). Try again, or upload a cut-out PNG.':'The automatic cut-out only works on the website (rsl-gfx.github.io). Here, upload a cut-out PNG.');}
+ finally{$('#o-big-auto').disabled=false;}}
 /* ---- Player comparison (cmp psd, 2112 x 2640). Rows can be added/removed: the box grows upwards. Arabic is the mirror. ---- */
 function drawCmp(c,o){
  const W=2112,H=2640,ar=o.lang==='ar',X=v=>ar?W-v:v,C=O.cmp,N=Math.max(1,C.rows.length),PITCH=158.2,sh=(N-3)*PITCH;c.direction='ltr';
@@ -1295,6 +1333,7 @@ const TEMPLATES={
  ft:{name:'Full time',desc:'Post or thumbnail',W:2160,H:2700,draw:drawFT},
  achA:{name:'Achievement',desc:'Standout moments',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,false)},
  achB:{hidden:true,name:'Achievement',desc:'Player in front',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,true)},
+ big:{name:'Big text',desc:'Word behind the player',W:2251,H:2813,draw:drawBig},
  cmp:{name:'Comparison',desc:'Two players',W:2112,H:2640,draw:drawCmp},
  gw45:{name:'Of the week',desc:'Goal · save · assist',W:2160,H:2700,draw:(c,o)=>drawGW(c,o,'45'),gw:true},
  gw11:{hidden:true,name:'Goal of the week',desc:'1:1',W:2160,H:2160,draw:(c,o)=>drawGW(c,o,'11'),gw:true},
@@ -1322,7 +1361,7 @@ function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.
 
 /* ============ studio UI ============ */
 const LANG={pref:lsGet('rsl-lang')==='ar'?'ar':'en'}; // graphics language chosen in the top bar
-const O={achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
+const O={big:{en:{t:'GOAT'},ar:{t:'الأسطورة'},ts:100,ty:21,lx:50,ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
  rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 Object.defineProperty(O,'gotw',{get(){return O.gwSets[O.gwCat];},enumerable:true}); // the names, clubs and matchweek of the chosen category
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
@@ -1339,7 +1378,7 @@ function renderStudio(){
  const days=mwDays(mw);const rd=resolvedDay(mw);
  $('#o-day').innerHTML=`<option value="auto">Automatic (${esc(weekday(rd))} ${esc(rd||'')})</option>`+days.map(d=>{const n=mwMatches(mw).filter(m=>m.date===d).length;return `<option value="${d}" ${d===O.day?'selected':''}>${weekday(d)} ${d} · ${n} match${n>1?'es':''}</option>`}).join('');
  const isDay=!!TEMPLATES[O.tpl].day;$('#o-day-wrap').style.display=isDay?'':'none';$('#o-daylbl-wrap').style.display=(isTG||isThumb)?'none':'';$('#o-daylbl-wrap').querySelector('span').textContent=isDay?'Day label (leave empty for automatic)':'Right-hand label (leave empty for automatic)';$('#o-photo-wrap').style.display=(isT||O.tpl==='hat'||TEMPLATES[O.tpl].gw||(O.tpl==='gs'&&O.gsSplit))?'none':'';
- $('#o-lang').value=O.lang;$('#o-photo').closest('.btns').style.display='';renderGS();renderCmp();renderAch();renderStat();renderHat();renderGW();$('#o-lang-wrap').style.display=TEMPLATES[O.tpl].enOnly?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===O.tpl?'selected':''}>${esc(l)}</option>`).join('');}}$('#o-src-wrap').style.display=isTG?'':'none';$('#o-src').value=O.src;$('#o-photo-y').value=O.photoY;$('#o-photo-z').value=O.photoZ;$('#o-photo-x').value=O.photoX;syncPhotoX();
+ $('#o-lang').value=O.lang;$('#o-photo').closest('.btns').style.display='';renderGS();renderCmp();renderAch();renderBig();renderStat();renderHat();renderGW();$('#o-lang-wrap').style.display=TEMPLATES[O.tpl].enOnly?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===O.tpl?'selected':''}>${esc(l)}</option>`).join('');}}$('#o-src-wrap').style.display=isTG?'':'none';$('#o-src').value=O.src;$('#o-photo-y').value=O.photoY;$('#o-photo-z').value=O.photoZ;$('#o-photo-x').value=O.photoX;syncPhotoX();
  $('#b-zip').style.display=isDay?'':'none';$('#b-gwzip').style.display=TEMPLATES[O.tpl].gw?'':'none';
  const AR=O.lang==='ar';
  $('#o-title').placeholder=O.tpl==='gs'?GS_STAT[O.gsStat][AR?'ar':'en']:isThumb?'HIGHLIGHTS':isTG?(AR?`الجولة ${tableRows(opts()).mw}`:`MW ${tableRows(opts()).mw}`):O.tpl==='dayfix'?(AR?`الجولة ${mw}`:`MW ${mw}`):O.tpl==='mwfix'?(AR?'المباريات':'FIXTURES'):(AR?'النتائج':'RESULTS');$('#o-daylbl').placeholder=isDay?(AR?weekdayAr(rd):weekday(rd)):(AR?`الجولة ${mw}`:`MW ${mw}`);
@@ -1373,6 +1412,10 @@ function renderAch(){const on=O.tpl==='achA'||O.tpl==='achB';$('#o-ach-wrap').st
 $('#o-ach-bs').oninput=e=>{O.achBoxS=+e.target.value;scheduleDraw();};$('#o-ach-by').oninput=e=>{O.achBoxY=+e.target.value;scheduleDraw();};
 ['t','s'].forEach(k=>{$('#o-ach-'+k).oninput=e=>{O.ach[O.lang==='ar'?'ar':'en'][k]=e.target.value;scheduleDraw();};});
 $('#o-ach-auto').onclick=()=>runCutout();
+$('#o-big-t').oninput=e=>{const L=O.lang==='ar'?'ar':'en',v=e.target.value.split('\n');if(v.length>2){e.target.value=v.slice(0,2).join('\n');toast('Two lines at most');}O.big[L]={...(O.big[L]||{}),t:e.target.value};scheduleDraw();};
+['ts','ty','lx','ly'].forEach(k=>$('#o-big-'+k).oninput=e=>{O.big[k]=+e.target.value;scheduleDraw();});
+$('#o-big-auto').onclick=()=>runBigCutout();
+$('#o-big-cut').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const d=await resizeImage(f,3400,'image/png');PHOTO_MEM.bigP=d;e.target.value='';renderStudio();});
 $('#o-ach-cut').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const d=await resizeImage(f,2400,'image/png');PHOTO_MEM.achP=d;e.target.value='';renderStudio();});
 function renderCmp(){const on=O.tpl==='cmp';$('#o-cmp-wrap').style.display=on?'':'none';$('#o-mw').closest('label').style.display=(on||O.tpl==='achA'||O.tpl==='achB'||O.tpl==='gs'||O.tpl==='stat'||O.tpl==='hat'||TEMPLATES[O.tpl].gw)?'none':'';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
@@ -1384,6 +1427,10 @@ $('#o-cmp-wrap').addEventListener('change',e=>{const d=e.target.dataset;if(d.cp!
  const k=d.slot;if(k&&e.target.files&&e.target.files[0]){resizeImage(e.target.files[0],3400,'image/jpeg',0.86).then(u=>{PHOTO_MEM[k]=u;e.target.value='';renderStudio();});}});
 $('#o-cmp-wrap').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){if(O.cmp.rows.length>1){O.cmp.rows.splice(+b.dataset.del,1);document.activeElement.blur();renderStudio();}else toast('Keep at least one row.');}});
 $('#o-cmp-add').onclick=()=>{if(O.cmp.rows.length>=8){toast('Up to 8 rows.');return;}O.cmp.rows.push({en:'',ar:'',l:'0',r:'0'});renderStudio();const ins=$$('#o-cmp-rows input[data-f="'+O.lang+'"]');ins[ins.length-1]?.focus();};
+function renderBig(){const on=O.tpl==='big';$('#o-big-wrap').style.display=on?'':'none';if(!on)return;const L=O.lang==='ar'?'ar':'en';
+ $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-mw').closest('label').style.display='none';
+ const t=$('#o-big-t');if(document.activeElement!==t)t.value=(O.big[L]||{}).t||'';t.dir=L==='ar'?'rtl':'ltr';
+ $('#o-big-ts').value=O.big.ts??100;$('#o-big-ty').value=O.big.ty??21;$('#o-big-lx').value=O.big.lx??50;$('#o-big-ly').value=O.big.ly??96;}
 function renderStat(){const on=O.tpl==='stat';$('#o-stat-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('#o-stat-wrap').contains(ae))return; // don't rebuild while typing
@@ -1508,7 +1555,7 @@ $('#o-photo-z').oninput=e=>{O.photoZ=+e.target.value;if(O.photoZ<=100&&!PANX.inc
 $('#o-photo-x').oninput=e=>{O.photoX=+e.target.value;scheduleDraw();};
 $('#o-photo-reset').onclick=()=>{O.photoZ=100;O.photoX=50;O.photoY=30;renderStudio();scheduleDraw();};
 $('#o-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await resizeImage(f,O.tpl==='thumb'?4096:3400,'image/jpeg',O.tpl==='thumb'?0.94:0.86);PHOTO_MEM[O.tpl]=d;e.target.value='';
- if(O.tpl==='achB'){PHOTO_MEM.achP=false;renderStudio();runCutout();return;}renderStudio();};
+ if(O.tpl==='achB'){PHOTO_MEM.achP=false;renderStudio();runCutout();return;}if(O.tpl==='big'){PHOTO_MEM.bigP=false;renderStudio();runBigCutout();return;}renderStudio();};
 function canvasBlob(cv,type,q){return new Promise(r=>cv.toBlob(r,type||'image/png',q));}
 const jpg=(cv,q)=>canvasBlob(cv,'image/jpeg',q||0.9);
 async function saveBlob(name,blob){
@@ -1517,10 +1564,10 @@ async function saveBlob(name,blob){
  if(SITE){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded '+name);return;}
  const url=URL.createObjectURL(blob);const isImg=blob.type.startsWith('image/');
  openDlg(`<h2>${esc(name)}</h2><p class="note" style="margin-top:0">${isImg?'Right-click the image (or long-press on a phone) and choose Save.':'Click the link to download.'}</p>${isImg?`<img src="${url}" alt="">`:`<p><a class="btn pri" href="${url}" download="${esc(name)}">Download ${esc(name)}</a></p>`}<div class="btns"><button class="btn" data-close>Close</button></div>`);}
-function collectImgs(o){const l=[A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
+function collectImgs(o){const l=[A.bigPatL,A.bigPatR,A.bigGrain,A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
-function fileName0(o){if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
+function fileName0(o){if(o.tpl==='big')return 'RSL_BigText_'+(bigLines(o).join('_').replace(/[^\w\u0600-\u06FF]+/g,'')||'post');if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
  if(o.tpl==='cmp')return `RSL_Comparison_${(O.cmp.p[0].en||'P1').replace(/\W+/g,'')}_${(O.cmp.p[1].en||'P2').replace(/\W+/g,'')}`;
  if(TEMPLATES[o.tpl].gw)return `RSL_${GW_CAT[O.gwCat].file}_${(O.gotw.mw||'').replace(/\s+/g,'')}_${{gw45:'4x5',gw11:'1x1',gw916:'9x16',gw169:'16x9'}[o.tpl]}`;
  if(o.tpl==='hat')return `RSL_PlayerStats_${O.hat.n}Players`;
