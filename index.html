@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797519387">
+<meta name="rsl-build" content="1797519755">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,12 +219,15 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 .gwhd{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700}
 .gwhd b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--sky);color:#06080F;font-size:13px}
 .gwcard.gwdk .gwhd b{background:#fff}
+.lv-list{display:grid;grid-template-columns:1fr;gap:6px;max-height:340px;overflow:auto;margin:0 0 8px;padding:2px}
+.lv-pl{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12px;text-align:start;cursor:pointer;min-width:0}
+.lv-pl:hover{background:rgba(255,255,255,.1)}.lv-pl img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#0b1220;flex:none}.lv-pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lv-pl b{opacity:.6;margin-inline-end:2px}
 </style>
 </head>
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 18:05</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 18:20</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -290,7 +293,8 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
       </div>
       <div id="o-live-wrap">
         <label class="f"><span>Match</span><select id="o-live-m"></select></label>
-        <label class="f"><span id="o-live-lab-l">Bottom text</span><input type="text" id="o-live-lab" placeholder="LIVE STREAM"></label>
+        <label class="tg" style="display:flex;gap:8px;align-items:center;margin:4px 0 10px"><input type="checkbox" id="o-live-on" checked><span>Show LIVE STREAM with the red dot</span></label>
+        <label class="f" id="o-live-lab-w"><span id="o-live-lab-l">Bottom text</span><input type="text" id="o-live-lab" placeholder="LIVE STREAM"></label>
         <div id="o-live-players"></div>
         <p class="note" style="margin-top:6px">Kick-off, date and stadium come from the fixtures. To change them for this graphic, use "Edit match times &amp; stadiums".</p>
       </div>
@@ -1369,9 +1373,13 @@ function drawGW(c,o,size){
 /* ---- Live stream (LIVE psd: 4:5 2112 x 2640 and 16:9 4693 x 2640). Each club's half: club colour with its crest huge and blurred,
    the player cut-out from the photo library, then the dark panel with crests, kick-off, date, stadium and LIVE STREAM ---- */
 const LIVE={'45':{W:2112,H:2640,split:1056,pn:[769,474,576,1713],hh:1000,top:50,hx:[470,1642],rsl:[660,260,230],lg:[[1027],[1365]],lgS:[280,300],
-  time:[1730,86],date:[1860,67],ven:[1917,64],live:[2100,61,22]},
+  time:[1730,86],date:[1860,67],ven:[1917,64],live:[2100,61,22],cut:183},
  '169':{W:4693,H:2640,split:2331,pn:[1803,280,1057,1869],hh:1560,top:115,hx:[860,3702],rsl:[582,390,336],lg:[[1067,-243],[1067,243]],lgS:[400,410],
-  time:[1542,115],date:[1721,86],ven:[1801,80],live:[2053,98,39]}};
+  time:[1542,115],date:[1721,86],ven:[1801,80],live:[2053,98,39],cut:252}};
+// Soft (blurred) crest made by shrinking and enlarging it: works in every browser (Safari ignores canvas blur filters)
+const SOFT=new Map();function softLogo(im){let r=SOFT.get(im);if(r)return r;const a=document.createElement('canvas');a.width=a.height=96;const x=a.getContext('2d');x.imageSmoothingQuality='high';
+ const s=Math.min(64/im.naturalWidth,64/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.drawImage(im,48-w/2,48-h/2,w,h);
+ r=a;for(const n of [192,384]){const b=document.createElement('canvas');b.width=b.height=n;const y=b.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(r,0,0,n,n);r=b;}SOFT.set(im,r);return r;}
 const LIVE_PICK=[10,9,7,11,8,17,19,20];
 function liveDefault(tid){const l=PLAYERS.filter(p=>p[0]===tid);for(const n of LIVE_PICK){const p=l.find(q=>q[1]===n);if(p)return p;}return l[0]||null;}
 function liveMatch(o){const ms=mwMatches(o.mw);if(!ms.length)return null;const L=O.live||{};const f=ms.find(m=>m.id===L.m);if(f)return f;
@@ -1388,7 +1396,7 @@ function drawLive(c,o,size){
  // halves: club colour, crest huge and soft
  [[L,0,C.split,kL,0],[R,C.split,W-C.split,kR,1]].forEach(([t,x0,w,k,j])=>{c.save();c.beginPath();c.rect(x0,0,w,H);c.clip();
   c.fillStyle=(t&&t.color)||'#333';c.fillRect(x0,0,w,H);
-  const lg=img(logoColor(t));if(lg){const z=(isTile(t,'logo')?1/TILE:1)*H*1.05;c.save();c.filter=`blur(${Math.round(H*0.012)}px)`;c.globalAlpha=0.9;contain(c,lg,x0+w/2,H*0.4,z,z);c.restore();}
+  const lg=img(logoColor(t));if(lg){const z=(isTile(t,'logo')?1/TILE:1)*H*1.05,sl=softLogo(lg),k=z*1.5;c.save();c.globalAlpha=0.9;c.drawImage(sl,x0+w/2-k/2,H*0.4-k/2,k,k);c.restore();}
   // player
   const src=m?liveSrc(k,k==='lv1'?m.home:m.away):null,pi=img(src),p=phOf(k);
   if(pi){const fm=PL_META[src]||figMetrics(pi),cx0=C.hx[j]+(p.x-50)/50*w*0.5,dyp=(p.y-50)/50*0.35*H;let sc,cx,ty;
@@ -1397,9 +1405,11 @@ function drawLive(c,o,size){
    c.drawImage(pi,cx-pi.naturalWidth*sc/2,ty,pi.naturalWidth*sc,pi.naturalHeight*sc);}
   c.restore();});
  // panel
- const [px,py,pw,ph]=C.pn,cx=px+pw/2,pn=img(size==='45'?A.panelLive45:A.panelLive169);
+ const noLive=!!(O.live&&O.live.noLive),[px,py,pw,ph0]=C.pn,ph=ph0-(noLive?C.cut:0),cx=px+pw/2,pn=img(size==='45'?A.panelLive45:A.panelLive169);
  c.save();c.shadowColor='rgba(0,0,0,0.35)';c.shadowBlur=W*0.02;
- if(pn)c.drawImage(pn,px,py,pw,ph);else{rr(c,px,py,pw,ph,80);c.fillStyle='#16213a';c.fill();}c.restore();
+ if(pn){const k=pn.naturalHeight/ph0;if(!noLive)c.drawImage(pn,px,py,pw,ph0);
+  else{const B=150,nw=pn.naturalWidth;c.drawImage(pn,0,0,nw,B*k,px,py,pw,B);c.drawImage(pn,0,B*k,nw,(ph0-2*B)*k,px,py+B,pw,ph-2*B);c.drawImage(pn,0,(ph0-B)*k,nw,B*k,px,py+ph-B,pw,B);}} // without LIVE STREAM the box ends below the stadium (middle squeezed, corners kept)
+ else{rr(c,px,py,pw,ph,80);c.fillStyle='#16213a';c.fill();}c.restore();
  const rl=img(A.rsl);if(rl)contain(c,rl,cx,C.rsl[0],C.rsl[1],C.rsl[2]);
  const top=ar?R:L,bot=ar?L:R; // 4:5: home club on top; 16:9: home on the left (right in Arabic)
  const crest=(t,x,y)=>{const lg=img(logoMono(t));const k=isTile(t,'mono')?1/TILE:1;if(lg)contain(c,lg,x,y,C.lgS[0]*k,C.lgS[1]*k);};
@@ -1412,11 +1422,11 @@ function drawLive(c,o,size){
   txt(c,stadiumOf(m,true),cx,C.ven[0]+C.ven[1]*0.25,FT.arMed,C.ven[1]*0.95,'#ffffff','center','alphabetic',mw);c.direction='ltr';}
  else{txt(c,liveDate(m.date,false),cx,C.date[0],NF,C.date[1],'#ffffff','center','alphabetic',mw);
   txt(c,stadiumOf(m,false),cx,C.ven[0],MF,C.ven[1],'#ffffff','center','alphabetic',mw);}
- // LIVE STREAM with the red dot, centred as one group
- const lab=((O.live&&O.live.lab&&O.live.lab[ar?'ar':'en'])||(ar?'بث مباشر':'LIVE STREAM')),LF=ar?FT.arTitle:{fam:'"LamaSans-BlackExpanded","RSL-Title",sans-serif',w:900,st:'normal'};
+ // LIVE STREAM with the red dot, centred as one group (can be switched off)
+ if(!noLive){const lab=((O.live&&O.live.lab&&O.live.lab[ar?'ar':'en'])||(ar?'بث مباشر':'LIVE STREAM')),LF=ar?FT.arTitle:{fam:'"LamaSans-BlackExpanded","RSL-Title",sans-serif',w:900,st:'normal'};
  const [lb,lsz,dr]=C.live,gap=dr*1.7;const s=fitSize(c,LF,lab,lsz,mw-2*dr-gap);setF(c,LF,s);const tw=c.measureText(lab).width,tot=2*dr+gap+tw,x0=cx-tot/2;
  const dotX=ar?x0+tot-dr:x0+dr,tx=ar?x0:x0+2*dr+gap;c.beginPath();c.arc(dotX,lb-s*0.36,dr,0,Math.PI*2);c.fillStyle='#ff1f2d';c.fill();
- if(ar)c.direction='rtl';txt(c,lab,ar?tx+tw:tx,lb,LF,s,'#ffffff',ar?'right':'left','alphabetic');c.direction='ltr';
+ if(ar)c.direction='rtl';txt(c,lab,ar?tx+tw:tx,lb,LF,s,'#ffffff',ar?'right':'left','alphabetic');c.direction='ltr';}
  // film grain like the PSD
  const gr=img(A.bigGrain);if(gr){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=0.6;c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H);c.restore();}
 }
@@ -1564,11 +1574,13 @@ function renderLive(){const on=!!TEMPLATES[O.tpl].live;$('#o-live-wrap').style.d
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';$('#o-photo-wrap').style.display='none';
  const o=opts(),ms=mwMatches(o.mw),cur=liveMatch(o);
  $('#o-live-m').innerHTML=ms.map(m=>`<option value="${esc(m.id)}" ${cur&&m.id===cur.id?'selected':''}>${esc(team(m.home)?.en)} v ${esc(team(m.away)?.en)} · ${esc(shortDay(m.date))} ${esc(m.time||'')}</option>`).join('');
+ $('#o-live-on').checked=!O.live.noLive;$('#o-live-lab-w').style.display=O.live.noLive?'none':'';
  const AR=O.lang==='ar',li=$('#o-live-lab');if(document.activeElement!==li){li.value=O.live.lab[AR?'ar':'en']||'';li.placeholder=AR?'بث مباشر':'LIVE STREAM';li.dir=AR?'rtl':'ltr';}
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-live-players').contains(ae))return;
  $('#o-live-players').innerHTML=!cur?'':[['lv1',cur.home],['lv2',cur.away]].map(([k,tid],i)=>{const t=team(tid),d=liveDefault(tid),own=!!PHOTO_MEM[k];
   return `<div class="gwcard gw${i?'dk':'lt'}"><div class="gwhd"><b>${i+1}</b><span>${esc(t?t.en:'')} player</span></div>
-  ${plSearch(k)}<p class="note" style="margin:0 0 4px">${own?'Your pick.':(d?'Showing '+esc(d[2])+' until you pick one.':'')}</p>${own?`<div class="btns" style="margin:0 0 4px"><button class="btn sm" type="button" data-lvclear="${k}">Use the club's default player</button></div>`:''}
+  ${plSearch(k)}<p class="note" style="margin:0 0 4px">${own?'Your pick.':(d?'Showing '+esc(d[2])+' until you pick one.':'')}</p><div class="btns" style="margin:0 0 4px"><button class="btn sm${O.live.br===k?' pri':''}" type="button" data-lvbrowse="${k}">${O.live.br===k?'Close the list':'Browse the team players'}</button></div>
+  ${O.live.br===k?`<div class="lv-list">${PLAYERS.map((p,j)=>[p,j]).filter(([p])=>p[0]===tid).sort((a,b)=>a[0][1]-b[0][1]).map(([p,j])=>`<button type="button" class="lv-pl" data-lvpick="${j}" data-k="${k}"><img src="${PL_THUMB(p)}" alt="" loading="lazy"><span><b>${p[1]}</b> ${esc(p[2])}</span></button>`).join('')}</div>`:''}
   ${gwCtl(k,'Upload photo',true)}</div>`;}).join('');}
 function renderGW(){const on=!!TEMPLATES[O.tpl].gw;$('#o-gw-wrap').style.display=on?'':'none';$('#o-gwcat-wrap').style.display=on?'':'none';
  {const tw=$('#o-tsize-wrap'),lw=$('#o-lang-wrap'),cw=$('#o-gwcat-wrap');if(on){tw.parentNode.insertBefore(cw,tw);tw.parentNode.insertBefore(lw,tw);}else{tw.parentNode.insertBefore(tw,lw);}} // order: category, language, size
@@ -1585,13 +1597,16 @@ function renderGW(){const on=!!TEMPLATES[O.tpl].gw;$('#o-gw-wrap').style.display
    <label class="f" style="flex:1;margin:0"><span>Against</span><select data-gwp="${i}" data-f="opp" title="Opponent">${opts(P.opp)}</select></label></div>
   ${gwCtl(k,'Upload photo '+(i+1),true)}</div>`;}).join('');}
 $('#o-gwcat').onchange=e=>{O.gwCat=e.target.value;renderStudio();};
-$('#o-live-m').onchange=e=>{O.live.m=e.target.value;delete PHOTO_MEM.lv1;delete PHOTO_MEM.lv2;if(O.ph){delete O.ph.lv1;delete O.ph.lv2;}renderStudio();};
+$('#o-live-m').onchange=e=>{O.live.m=e.target.value;O.live.br='';delete PHOTO_MEM.lv1;delete PHOTO_MEM.lv2;if(O.ph){delete O.ph.lv1;delete O.ph.lv2;}renderStudio();};
+$('#o-live-on').onchange=e=>{O.live.noLive=!e.target.checked;renderStudio();scheduleDraw();};
 $('#o-live-lab').oninput=e=>{O.live.lab[O.lang==='ar'?'ar':'en']=e.target.value;scheduleDraw();};
 $('#o-live-wrap').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],k=e.target.dataset.slot;if(!f||!k)return;e.target.value='';
  let src=await resizeImage(f,2400,'image/png');
  if(!(await hasAlpha(src))){toast('Cutting out the player… (the first time takes a little longer)');try{src=await autoCutout(src);toast('Player cut out.');}catch(x){console.warn(x);toast(SITE?'The automatic cut-out failed for this photo, so it is used as it is. You can upload a cut-out PNG instead.':'The automatic cut-out only works on the website (rsl-gfx.github.io). The photo is used as it is.');}}
  PHOTO_MEM[k]=await trimAlpha(src);if(O.ph)delete O.ph[k];renderStudio();});
-$('#o-live-wrap').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lvclear]');if(!b)return;delete PHOTO_MEM[b.dataset.lvclear];if(O.ph)delete O.ph[b.dataset.lvclear];renderStudio();});
+$('#o-live-wrap').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-lvbrowse],[data-lvpick]');if(!t)return;
+ if(t.dataset.lvbrowse){O.live.br=O.live.br===t.dataset.lvbrowse?'':t.dataset.lvbrowse;renderStudio();return;}
+ const p=PLAYERS[+t.dataset.lvpick],k=t.dataset.k;PHOTO_MEM[k]=PL_SRC(p);if(O.ph)delete O.ph[k];O.live.br='';renderStudio();toast(p[2]+' added.');});
 $('#o-gw-mw').oninput=e=>{const v=e.target.value,AR=O.lang==='ar',n=(v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+/)||[])[0];
     // keep the matchweek when the language or category changes: the other language gets the same number
     for(const G of Object.values(O.gwSets)){G[AR?'mwAr':'mw']=v;if(n)G[AR?'mw':'mwAr']=AR?'MW '+n:'الجولة '+n;else if(!v.trim())G[AR?'mw':'mwAr']='';}
@@ -1895,7 +1910,7 @@ const UI_AR={
  'Large':'كبير','Medium (10% smaller)':'متوسط (أصغر بـ 10%)','Small (20% smaller)':'صغير (أصغر بـ 20%)',
  // achievement / big text
  'Title (Enter for a new line)':'العنوان (Enter لسطر جديد)','Second line (Enter for a new line)':'السطر الثاني (Enter لسطر جديد)','Big text (Enter for a second line, 2 lines at most)':'النص الكبير (Enter لسطر ثانٍ، سطران كحد أقصى)',
- 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Live stream':'بث مباشر','Match poster':'بوستر المباراة','Bottom text':'النص السفلي',"Use the club's default player":'استخدم اللاعب الافتراضي للنادي','Your pick.':'اختيارك.','Kick-off, date and stadium come from the fixtures. To change them for this graphic, use "Edit match times & stadiums".':'الوقت والتاريخ والملعب من جدول المباريات. لتغييرها لهذا التصميم استخدم "تعديل أوقات المباريات والملاعب".','Pop out: head over the frame above':'بروز اللاعب: الرأس فوق الإطار الأعلى','Cut out again':'قصّ مرة أخرى','Cut-out ready.':'الصورة المقصوصة جاهزة.','Needs a cut-out of this photo (a PNG the same size as the photo, or use the button).':'يحتاج صورة مقصوصة من هذه الصورة (PNG بنفس المقاس، أو استخدم الزر).','The automatic cut-out failed for this photo. Try again, or upload a cut-out PNG.':'فشل القص التلقائي لهذه الصورة. حاول مرة أخرى أو ارفع صورة PNG مقصوصة.','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
+ 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Live stream':'بث مباشر','Browse the team players':'تصفح لاعبي الفريق','Close the list':'إغلاق القائمة','Show LIVE STREAM with the red dot':'إظهار "بث مباشر" مع النقطة الحمراء','Match poster':'بوستر المباراة','Bottom text':'النص السفلي',"Use the club's default player":'استخدم اللاعب الافتراضي للنادي','Your pick.':'اختيارك.','Kick-off, date and stadium come from the fixtures. To change them for this graphic, use "Edit match times & stadiums".':'الوقت والتاريخ والملعب من جدول المباريات. لتغييرها لهذا التصميم استخدم "تعديل أوقات المباريات والملاعب".','Pop out: head over the frame above':'بروز اللاعب: الرأس فوق الإطار الأعلى','Cut out again':'قصّ مرة أخرى','Cut-out ready.':'الصورة المقصوصة جاهزة.','Needs a cut-out of this photo (a PNG the same size as the photo, or use the button).':'يحتاج صورة مقصوصة من هذه الصورة (PNG بنفس المقاس، أو استخدم الزر).','The automatic cut-out failed for this photo. Try again, or upload a cut-out PNG.':'فشل القص التلقائي لهذه الصورة. حاول مرة أخرى أو ارفع صورة PNG مقصوصة.','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
  'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the box.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام الصندوق.',
  'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the text.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام النص.',
  // comparison / stats / top players / of the week
