@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797515175">
+<meta name="rsl-build" content="1797515272">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,7 +224,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:05</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:10</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1600,7 +1600,7 @@ $('#o-lang').onchange=e=>setLang(e.target.value,true); // quick switch for this 
 // Arabic layouts are mirrored, so Arabic starts from the English setting mirrored; on Player stats the box moves left in Arabic,
 // so the photo starts zoomed with the player shifted right, clear of the box. Per-player photos are kept per language the same way.
 function photoDefault(tpl,lang){const st=(O.pstore||{});const en=st[tpl+'|en'];
- const D0={stat:{y:30,z:100,x:100}};if(lang!=='ar')return {...(D0[tpl]||{y:30,z:100,x:50})};
+ const D0={stat:{y:33,z:150,x:65}},DA={stat:{y:33,z:150,x:28}};if(lang!=='ar')return {...(D0[tpl]||{y:30,z:100,x:50})};if(!en&&DA[tpl])return {...DA[tpl]};
  const b=en||D0[tpl]||{y:30,z:100,x:50};return {...b,x:100-b.x};}
 function syncPhotoKey(){const lang=O.lang==='ar'?'ar':'en',key=O.tpl+'|'+lang;O.pstore=O.pstore||{};
  if(O._pk!==key){if(O._pk)O.pstore[O._pk]={y:O.photoY,z:O.photoZ,x:O.photoX};const v=O.pstore[key]||photoDefault(O.tpl,lang);O.photoY=v.y;O.photoZ=v.z;O.photoX=v.x;O._pk=key;}
