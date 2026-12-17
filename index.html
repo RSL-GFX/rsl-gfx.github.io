@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797519755">
+<meta name="rsl-build" content="1797519930">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 18:20</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 18:30</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1372,9 +1372,9 @@ function drawGW(c,o,size){
 }
 /* ---- Live stream (LIVE psd: 4:5 2112 x 2640 and 16:9 4693 x 2640). Each club's half: club colour with its crest huge and blurred,
    the player cut-out from the photo library, then the dark panel with crests, kick-off, date, stadium and LIVE STREAM ---- */
-const LIVE={'45':{W:2112,H:2640,split:1056,pn:[769,474,576,1713],hh:1000,top:50,hx:[470,1642],rsl:[660,260,230],lg:[[1027],[1365]],lgS:[280,300],
+const LIVE={'45':{W:2112,H:2640,split:1056,pn:[769,474,576,1713],hh:820,top:190,hx:[470,1642],rsl:[660,260,230],lg:[[1027],[1365]],lgS:[280,300],
   time:[1730,86],date:[1860,67],ven:[1917,64],live:[2100,61,22],cut:183},
- '169':{W:4693,H:2640,split:2331,pn:[1803,280,1057,1869],hh:1560,top:115,hx:[860,3702],rsl:[582,390,336],lg:[[1067,-243],[1067,243]],lgS:[400,410],
+ '169':{W:4693,H:2640,split:2331,pn:[1803,280,1057,1869],hh:1560,top:115,hx:[1010,3580],rsl:[582,390,336],lg:[[1067,-243],[1067,243]],lgS:[400,410],
   time:[1542,115],date:[1721,86],ven:[1801,80],live:[2053,98,39],cut:252}};
 // Soft (blurred) crest made by shrinking and enlarging it: works in every browser (Safari ignores canvas blur filters)
 const SOFT=new Map();function softLogo(im){let r=SOFT.get(im);if(r)return r;const a=document.createElement('canvas');a.width=a.height=96;const x=a.getContext('2d');x.imageSmoothingQuality='high';
