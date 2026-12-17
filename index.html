@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797520100">
+<meta name="rsl-build" content="1797520326">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 18:40</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 18:45</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1377,9 +1377,15 @@ const LIVE={'45':{W:2112,H:2640,split:1056,pn:[769,474,576,1713],hh:920,top:130,
  '169':{W:4693,H:2640,split:2331,pn:[1803,280,1057,1869],hh:1560,top:115,hx:[1010,3580],rsl:[582,390,336],lg:[[1067,-243],[1067,243]],lgS:[400,410],
   time:[1542,115],date:[1721,86],ven:[1801,80],live:[2053,98,39],cut:252}};
 // Soft (blurred) crest made by shrinking and enlarging it: works in every browser (Safari ignores canvas blur filters)
-const SOFT=new Map();function softLogo(im){let r=SOFT.get(im);if(r)return r;const a=document.createElement('canvas');a.width=a.height=96;const x=a.getContext('2d');x.imageSmoothingQuality='high';
- const s=Math.min(64/im.naturalWidth,64/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.drawImage(im,48-w/2,48-h/2,w,h);
- r=a;for(const n of [192,384]){const b=document.createElement('canvas');b.width=b.height=n;const y=b.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(r,0,0,n,n);r=b;}SOFT.set(im,r);return r;}
+const SOFT=new Map();function softLogo(im){let r=SOFT.get(im);if(r)return r;const N=384,a=document.createElement('canvas');a.width=a.height=N;const x=a.getContext('2d');x.imageSmoothingQuality='high';
+ const s=Math.min(256/im.naturalWidth,256/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.drawImage(im,N/2-w/2,N/2-h/2,w,h);
+ // real blur in code (3 box-blur passes each way), so it is smooth in every browser and has no blocky pixels when enlarged
+ const D=x.getImageData(0,0,N,N),d=D.data,t=new Float32Array(N*N*4),R=2;
+ const pass=(src,dst,horiz)=>{for(let o=0;o<N;o++){for(let ch=0;ch<4;ch++){let acc=0;const at=i=>horiz?((o*N+i)*4+ch):((i*N+o)*4+ch);
+   for(let i=-R;i<=R;i++)acc+=src[at(Math.min(N-1,Math.max(0,i)))];
+   for(let i=0;i<N;i++){dst[at(i)]=acc/(2*R+1);acc+=src[at(Math.min(N-1,i+R+1))]-src[at(Math.max(0,i-R))];}}}};
+ const b=Float32Array.from(d);for(let k=0;k<3;k++){pass(b,t,true);pass(t,b,false);}for(let i=0;i<d.length;i++)d[i]=b[i];x.putImageData(D,0,0);
+ SOFT.set(im,a);return a;}
 const LIVE_PICK=[10,9,7,11,8,17,19,20];
 function liveDefault(tid){const l=PLAYERS.filter(p=>p[0]===tid);for(const n of LIVE_PICK){const p=l.find(q=>q[1]===n);if(p)return p;}return l[0]||null;}
 function liveMatch(o){const ms=mwMatches(o.mw);if(!ms.length)return null;const L=O.live||{};const f=ms.find(m=>m.id===L.m);if(f)return f;
