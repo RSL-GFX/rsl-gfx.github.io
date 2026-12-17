@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797514657">
+<meta name="rsl-build" content="1797514804">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,7 +224,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 18:00</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 16:45</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -695,7 +695,13 @@ function phCtl(k,label,freeLR){const p=phOf(k);return `<div class="phctl" style=
 document.addEventListener('input',e=>{const d=e.target.dataset;if(!d||!d.phk)return;O.ph=O.ph||{};const p=O.ph[d.phk]=O.ph[d.phk]||{...phOf(d.phk)};p[d.f]=+e.target.value;
  if(d.f==='z'&&!/^(gw|sv|as)\d/.test(d.phk)&&!(/^lu\d/.test(d.phk)&&O.lu.layout==='cols')){const w=document.querySelector(`[data-phx="${d.phk}"]`),xr=w&&w.querySelector('input');if(w){w.classList.toggle('off',!(p.z>100));if(xr)xr.disabled=!(p.z>100);}if(p.z<=100){p.x=50;if(xr)xr.value=50;}}scheduleDraw();});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phreset]');if(!b)return;O.ph=O.ph||{};delete O.ph[b.dataset.phreset];document.activeElement.blur();renderStudio();});
-function cover(c,im,x,y,w,h,fy,z=1,fx=0.5){if(!im)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*Math.max(1,z);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-dw)*fx,y+(h-dh)*(fy??0.5),dw,dh);c.restore();}
+function cover(c,im,x,y,w,h,fy,z=1,fx=0.5,minP=0){if(!im)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*Math.max(1,z);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+ const D=dw-w,P=Math.max(D,minP*w),dx=x-D/2-(fx-0.5)*P,dy=y+(h-dh)*(fy??0.5);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ // slid past the frame edge at this size: fill the uncovered strip with a blurred stretch of the photo's edge
+ const iw=im.naturalWidth,ih=im.naturalHeight,e=Math.max(2,Math.round(iw*0.04));
+ if(dx>x+0.5){c.save();c.filter='blur(24px) brightness(0.55)';c.drawImage(im,0,0,e,ih,x-40,dy,dx-x+80,dh);c.restore();}
+ if(dx+dw<x+w-0.5){c.save();c.filter='blur(24px) brightness(0.55)';c.drawImage(im,iw-e,0,e,ih,dx+dw-40,dy,x+w-(dx+dw)+80,dh);c.restore();}
+ c.drawImage(im,dx,dy,dw,dh);c.restore();}
 function fitSize(c,f,str,size,maxW){setF(c,f,size);let s=size;while(s>8&&c.measureText(str).width>maxW){s-=1;setF(c,f,s);}return s;}
 function gradText(c,str,x,base,f,size,{align='left',skew=0,stops=[[0,'#ffffff'],[1,'#ffffff']]}={}){
  setF(c,f,size);const w=c.measureText(str).width;const x0=align==='right'?x-w:align==='center'?x-w/2:x;
@@ -1128,7 +1134,7 @@ function lightColor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return
 function drawStat(c,o){
  const W=3240,H=4050,ar=o.lang==='ar',X=v=>ar?W-v:v,P=O.stat,rows=P.rows.length?P.rows:[{n:'',en:'',ar:''}],N=rows.length;c.direction='ltr';
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
- cover(c,img(photoSrc('stat')),0,0,W,H,o.photoY,o.photoZ,o.photoX); // full frame: the box doesn't reach the top or bottom
+ cover(c,img(photoSrc('stat')),0,0,W,H,o.photoY,o.photoZ,o.photoX,0.5); // full frame: the box doesn't reach the top or bottom
  // vertical layout (PSD px): header 223, 179 to the first number, item = number 459 + 120 + label 97, 278 between items, 263 + logo 265 + 169 at the bottom
  const BX=2040,BW=1200,TOP0=296,HDR=223,CX=2641;
  // each number shrinks to fit the box width; a smaller number takes less room (as "90%" does in the PSD)
@@ -1592,7 +1598,7 @@ $('#o-lang').onchange=e=>setLang(e.target.value,true); // quick switch for this 
 // so the photo starts zoomed with the player shifted right, clear of the box. Per-player photos are kept per language the same way.
 function photoDefault(tpl,lang){const st=(O.pstore||{});const en=st[tpl+'|en'];
  if(lang!=='ar')return {y:30,z:100,x:50};
- let v=en?{...en,x:100-en.x}:{y:30,z:100,x:50};if(tpl==='stat'&&v.z<=100)v={z:135,x:0,y:Math.min(v.y,8)};return v;}
+ let v=en?{...en,x:100-en.x}:{y:30,z:100,x:50};if(tpl==='stat'&&v.x>=40&&v.x<=60)v={...v,x:0};return v;}
 function syncPhotoKey(){const lang=O.lang==='ar'?'ar':'en',key=O.tpl+'|'+lang;O.pstore=O.pstore||{};
  if(O._pk!==key){if(O._pk)O.pstore[O._pk]={y:O.photoY,z:O.photoZ,x:O.photoX};const v=O.pstore[key]||photoDefault(O.tpl,lang);O.photoY=v.y;O.photoZ=v.z;O.photoX=v.x;O._pk=key;}
  if(O._phl!==lang){O.phStore=O.phStore||{};if(O._phl)O.phStore[O._phl]=O.ph||{};
