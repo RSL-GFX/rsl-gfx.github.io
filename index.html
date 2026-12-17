@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797513213">
+<meta name="rsl-build" content="1797513808">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,7 +219,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 16:45</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 16:50</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1219,7 +1219,7 @@ function drawLU(c,o){
  c.fillStyle='rgba(5,8,14,0.9)';for(let i=1;i<N;i++){if(cols){const x=Math.round(i*W/N);c.fillRect(x-1,0,2,H);}else{const y=Math.round(i*H/N);c.fillRect(0,y-1,W,2);}}
  const k=cols?(N<=3?1:N===4?0.85:0.72):(N<=3?1:N===4?0.85:0.75);
  F.forEach((f,i)=>{const lab=hatTab(L.p[i]||{},o.lang).trim();if(lab)luTab(c,lab,f.x,f.w,f.y+f.h,ar,k);});
- const rl=img(A.rsl),lp=luLogo(),ls=cols&&N>=4?0.85:1,M=44; // M: space between the logo and the edges
+ const rl=img(A.rsl),lp=luLogo(),ls=1,M=44; // M: space between the logo and the edges
  if(rl)contain(c,rl,56+M+(W-112-2*M)*lp.x/100,50+M+(H-100-2*M)*lp.y/100,111*ls,99*ls);
 }
 /* ---- Goal of the week (GOTW psd, 4:5 2160 x 2700). One set of names and photos drives all four sizes ---- */
@@ -1367,7 +1367,7 @@ const TEMPLATES={
  gw11:{hidden:true,name:'Goal of the week',desc:'1:1',W:2160,H:2160,draw:(c,o)=>drawGW(c,o,'11'),gw:true},
  gw916:{hidden:true,name:'Goal of the week',desc:'9:16',W:2160,H:3840,draw:(c,o)=>drawGW(c,o,'916'),gw:true},
  gw169:{hidden:true,name:'Goal of the week',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawGW(c,o,'169'),gw:true},
- lu:{name:'Players',desc:'2 to 5 players',W:1442,H:1800,draw:drawLU},
+ lu:{name:'Collage',desc:'2 to 5 player photos',W:1442,H:1800,draw:drawLU},
  stat:{name:'Player stats',desc:'One or more players',W:3240,H:4050,draw:drawStat},
  hat:{hidden:true,name:'Player stats',desc:'2 or 3 players',W:1442,H:1800,draw:drawHat},
  gs:{name:'Top players',desc:'Player leaderboards',W:3168,H:3960,draw:drawGS},
@@ -1609,7 +1609,7 @@ async function saveBlob(name,blob){
 function collectImgs(o){const l=[A.bigPatL,A.bigPatR,A.bigGrain,A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
-function fileName0(o){if(o.tpl==='lu')return `RSL_Players_${O.lu.n}`;if(o.tpl==='big')return 'RSL_BigText_'+(bigLines(o).join('_').replace(/[^\w\u0600-\u06FF]+/g,'')||'post');if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
+function fileName0(o){if(o.tpl==='lu')return `RSL_Collage_${O.lu.n}`;if(o.tpl==='big')return 'RSL_BigText_'+(bigLines(o).join('_').replace(/[^\w\u0600-\u06FF]+/g,'')||'post');if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
  if(o.tpl==='cmp')return `RSL_Comparison_${(O.cmp.p[0].en||'P1').replace(/\W+/g,'')}_${(O.cmp.p[1].en||'P2').replace(/\W+/g,'')}`;
  if(TEMPLATES[o.tpl].gw)return `RSL_${GW_CAT[O.gwCat].file}_${(O.gotw.mw||'').replace(/\s+/g,'')}_${{gw45:'4x5',gw11:'1x1',gw916:'9x16',gw169:'16x9'}[o.tpl]}`;
  if(o.tpl==='hat')return `RSL_PlayerStats_${O.hat.n}Players`;
