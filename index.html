@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797515057">
+<meta name="rsl-build" content="1797515175">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,7 +224,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 16:55</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:05</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1183,7 +1183,7 @@ function drawHat(c,o){
  const bx=img(A.boxHat),tab=img(A.tabMW),dk='#0b0b0b';
  for(let i=0;i<N;i++){const P=Hd.p[i]||{},t=team(P.team),y0=i*BH;
   // box: 413 x 448 (PSD), left on rows 1 and 3, right on row 2
-  const G=hatGeom(i,o.lang),bw=G.bw,bh=G.bh,pos=mirPos(P.pos,o.lang)||{},xr=W-bw,yr=BH-bh;
+  const G=hatGeom(i,o.lang),bw=G.bw,bh=G.bh,pos=samePos(P.pos,o.lang)||{},xr=W-bw,yr=BH-bh;
   const bxl=pos.x!=null?xr*pos.x/100:G.dx,by=y0+(pos.y!=null?yr*pos.y/100:G.dy);
   c.save();c.translate(bxl,by);c.scale(G.sc,G.sc);
   if(bx){c.save();if(ar){c.translate(413,0);c.scale(-1,1);}c.drawImage(bx,-38,-38,489,524);c.restore();}else{rr(c,0,0,413,448,56);c.fillStyle='#0b0f17';c.fill();}
@@ -1533,7 +1533,7 @@ function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?''
   <label class="f"><span>Text under the box (empty hides it)</span><input type="text" data-hp="${i}" data-f="tab" ${ar?'dir="rtl"':''} value="${esc(hatTab(P,L))}" placeholder="${ar?'الجولة 1':'MW 1'}"></label>
   <div class="pc"><span class="pc-l">Box position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" data-hpos="${i}" data-f="y" min="0" max="100" value="${hatPos(i).y}" aria-label="Move the box up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" data-hpos="${i}" data-f="x" min="0" max="100" value="${hatPos(i).x}" aria-label="Move the box left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
   ${phCtl('hat'+(i+1),'Photo '+(i+1))}`).join('');}
-['x','y'].forEach(a=>$('#o-hatlogo-'+a).oninput=e=>{O.hatLogo=O.hatLogo||{};const p={...hatLogo()};p[a]=+e.target.value;setMirPos(O.hatLogo,O.lang,p);scheduleDraw();});
+['x','y'].forEach(a=>$('#o-hatlogo-'+a).oninput=e=>{O.hatLogo=O.hatLogo||{};const p={...hatLogo()};p[a]=+e.target.value;setSamePos(O.hatLogo,O.lang,p);scheduleDraw();});
 $('#o-hatn').onchange=e=>{O.hat.n=+e.target.value;renderStudio();};
 $('#o-lun').onchange=e=>{O.lu.n=+e.target.value;renderStudio();};
 $('#o-lul').onchange=e=>{O.lu.layout=e.target.value;renderStudio();};
@@ -1548,17 +1548,20 @@ function mirPos(m,l){if(!m)return null;if(m[l])return m[l];const o=m[othL(l)];re
 function setMirPos(m,l,q){m[l]=q;m[othL(l)]={x:100-q.x,y:q.y};}
 // Text under a box: if it was never typed in this language, use the other language's matchweek number.
 function hatTab(P,l){const t=P.tab||{};if(t[l]!=null)return String(t[l]);const o=String(t[othL(l)]||''),n=(o.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+/)||[])[0];return n?(l==='ar'?'الجولة '+n:'MW '+n):'';}
-function hatLogo(){const p=mirPos(O.hatLogo,O.lang);if(p)return p;const W=1442,H=1800,x=O.lang==='ar'?W-1348.5:1348.5;return {x:Math.round((x-56)/(W-112)*100),y:Math.round((82.5-50)/(H-100)*100)};}
+// Player stats (2-3 players): boxes and logo keep the same place in both languages, so they stay off the players' faces
+function samePos(m,l){if(!m)return null;return m[l]||m[othL(l)]||null;}
+function setSamePos(m,l,q){m[l]=q;m[othL(l)]={...q};}
+function hatLogo(){const p=samePos(O.hatLogo,O.lang);if(p)return p;const W=1442,H=1800,x=1348.5;return {x:Math.round((x-56)/(W-112)*100),y:Math.round((82.5-50)/(H-100)*100)};}
 // current box position as slider values (0-100), the PSD layout when not moved yet
 const HAT_SIZE={l:1,m:0.9,s:0.8};
 // Box geometry for player i: size from O.hatSize; default spot keeps the box centred where the large box sits.
 function hatGeom(i,lang){const ar=lang==='ar',N=O.hat.n===2?2:3,sc0=N===2?1.3:1,k=HAT_SIZE[O.hatSize]||1,sc=sc0*k,W=1442,BH=1800/N,
- bw0=413*sc0,bh0=448*sc0,lx=i%2===0?232:780,dx0=ar?W-lx-bw0:lx,dy0=(BH-bh0)/2-20*sc0,bw=413*sc,bh=448*sc;
+ bw0=413*sc0,bh0=448*sc0,lx=i%2===0?232:780,dx0=lx,dy0=(BH-bh0)/2-20*sc0,bw=413*sc,bh=448*sc;
  return {sc,bw,bh,BH,W,dx:dx0+(bw0-bw)/2,dy:dy0+(bh0-bh)/2};}
-function hatPos(i){const P=O.hat.p[i]||{},G=hatGeom(i,O.lang),p=mirPos(P.pos,O.lang)||{};
+function hatPos(i){const P=O.hat.p[i]||{},G=hatGeom(i,O.lang),p=samePos(P.pos,O.lang)||{};
  return {x:p.x!=null?p.x:Math.round(G.dx/(G.W-G.bw)*100),y:p.y!=null?p.y:Math.round(G.dy/(G.BH-G.bh)*100)};}
 $('#o-hat-wrap').addEventListener('input',e=>{const d=e.target.dataset;
- if(d.hpos!=null){const P=O.hat.p[+d.hpos];P.pos=P.pos||{};const q={...hatPos(+d.hpos)};q[d.f]=+e.target.value;setMirPos(P.pos,O.lang,q);scheduleDraw();return;}
+ if(d.hpos!=null){const P=O.hat.p[+d.hpos];P.pos=P.pos||{};const q={...hatPos(+d.hpos)};q[d.f]=+e.target.value;setSamePos(P.pos,O.lang,q);scheduleDraw();return;}
  if(d.hp==null||d.f==='team')return;const P=O.hat.p[+d.hp];if(d.f==='tab'){P.tab=P.tab||{};P.tab[O.lang]=e.target.value;}else P[d.f]=e.target.value;scheduleDraw();});
 $('#o-hat-wrap').addEventListener('change',async e=>{const d=e.target.dataset;if(d.hp!=null&&d.f==='team'){O.hat.p[+d.hp].team=e.target.value;scheduleDraw();return;}
  const f=e.target.files&&e.target.files[0],k=d.slot;if(!f||!k)return;PHOTO_MEM[k]=await resizeImage(f,3000,'image/jpeg',0.88);e.target.value='';renderStudio();});
@@ -1602,7 +1605,7 @@ function photoDefault(tpl,lang){const st=(O.pstore||{});const en=st[tpl+'|en'];
 function syncPhotoKey(){const lang=O.lang==='ar'?'ar':'en',key=O.tpl+'|'+lang;O.pstore=O.pstore||{};
  if(O._pk!==key){if(O._pk)O.pstore[O._pk]={y:O.photoY,z:O.photoZ,x:O.photoX};const v=O.pstore[key]||photoDefault(O.tpl,lang);O.photoY=v.y;O.photoZ=v.z;O.photoX=v.x;O._pk=key;}
  if(O._phl!==lang){O.phStore=O.phStore||{};if(O._phl)O.phStore[O._phl]=O.ph||{};
-  let ph=O.phStore[lang];if(!ph){ph={};const src=O._phl?O.phStore[O._phl]:{};for(const k in (src||{})){const q=src[k];ph[k]={...q,x:100-(q.x??50)};}}O.ph=JSON.parse(JSON.stringify(ph));O._phl=lang;}}
+  let ph=O.phStore[lang];if(!ph){ph={};const src=O._phl?O.phStore[O._phl]:{};for(const k in (src||{})){const q=src[k];ph[k]=/^hat\d/.test(k)?{...q}:{...q,x:100-(q.x??50)};}}O.ph=JSON.parse(JSON.stringify(ph));O._phl=lang;}}
 function setLang(l,keep){LANG.pref=l==='ar'?'ar':'en';if(!keep){lsSet('rsl-lang',LANG.pref);if(typeof setUILang==='function')setUILang(LANG.pref);}$$('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG.pref));
  if(TEMPLATES[O.tpl]&&TEMPLATES[O.tpl].enOnly&&LANG.pref==='ar')toast('This template is English only');renderStudio();}
 $$('.langsw button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
