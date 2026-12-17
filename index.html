@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSL GFX Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797515662">
+<meta name="rsl-build" content="1797516210">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,7 +224,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:15</small></div></div>
+  <div class="brand"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 17 Dec 17:25</small></div></div>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -695,6 +695,9 @@ function phCtl(k,label,freeLR){const p=phOf(k);return `<div class="phctl" style=
 document.addEventListener('input',e=>{const d=e.target.dataset;if(!d||!d.phk)return;O.ph=O.ph||{};const p=O.ph[d.phk]=O.ph[d.phk]||{...phOf(d.phk)};p[d.f]=+e.target.value;
  if(d.f==='z'&&!/^(gw|sv|as)\d/.test(d.phk)&&!(/^lu\d/.test(d.phk)&&O.lu.layout==='cols')){const w=document.querySelector(`[data-phx="${d.phk}"]`),xr=w&&w.querySelector('input');if(w){w.classList.toggle('off',!(p.z>100));if(xr)xr.disabled=!(p.z>100);}if(p.z<=100){p.x=50;if(xr)xr.value=50;}}scheduleDraw();});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phreset]');if(!b)return;O.ph=O.ph||{};delete O.ph[b.dataset.phreset];document.activeElement.blur();renderStudio();});
+// Same placement as cover() for the frame x,y,w,h, but clipped to the rectangle cl (lets a cut-out reach past its frame)
+function coverAt(c,im,cl,x,y,w,h,fy,z=1,fx=0.5){if(!im)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*Math.max(1,z);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+ c.save();c.beginPath();c.rect(cl.x,cl.y,cl.w,cl.h);c.clip();c.drawImage(im,x+(w-dw)*fx,y+(h-dh)*(fy??0.5),dw,dh);c.restore();}
 function cover(c,im,x,y,w,h,fy,z=1,fx=0.5,minP=0){if(!im)return;const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*Math.max(1,z);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;
  const D=dw-w,P=Math.max(D,minP*w),dx=x-D/2-(fx-0.5)*P,dy=y+(h-dh)*(fy??0.5);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
  // slid past the frame edge at this size: fill the uncovered strip with a blurred stretch of the photo's edge
@@ -1229,6 +1232,9 @@ function drawLU(c,o){
  // thin dark lines between the frames
  c.fillStyle='rgba(5,8,14,0.9)';for(let i=1;i<N;i++){if(cols){const x=Math.round(i*W/N);c.fillRect(x-1,0,2,H);}else{const y=Math.round(i*H/N);c.fillRect(0,y-1,W,2);}}
  const k=cols?(N<=3?1:N===4?0.85:0.72):(N<=3?1:N===4?0.85:0.75);
+ // pop-out: the player's cut-out drawn again over the frame above (stacked only, not the top frame)
+ if(!cols)F.forEach((f,i)=>{const P=L.p[i]||{},cs=i&&P.pop&&PHOTO_MEM['lu'+(i+1)+'c'];if(!cs)return;const im=img(cs),q=phOf('lu'+(i+1)),A0=F[i-1];
+  coverAt(c,im,{x:f.x,y:A0.y,w:f.w,h:f.y+f.h-A0.y},f.x,f.y,f.w,f.h,q.y/100,q.z/100,q.x/100);});
  F.forEach((f,i)=>{const lab=hatTab(L.p[i]||{},o.lang).trim();if(lab)luTab(c,lab,f.x,f.w,f.y+f.h,ar,k);});
  const rl=img(A.rsl),lp=luLogo(),ls=1,M=44; // M: space between the logo and the edges
  if(rl)contain(c,rl,56+M+(W-112-2*M)*lp.x/100,50+M+(H-100-2*M)*lp.y/100,111*ls,99*ls);
@@ -1521,7 +1527,15 @@ function renderLU(){const on=O.tpl==='lu';$('#o-lu-wrap').style.display=on?'':'n
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-lu-wrap').contains(ae))return;
  const L=O.lang,ar=L==='ar';
  $('#o-lu-players').innerHTML=O.lu.p.slice(0,O.lu.n).map((P,i)=>`<label class="f" style="margin-top:12px"><span>Player ${i+1} · corner text (empty hides it)</span><input type="text" data-lup="${i}" ${ar?'dir="rtl"':''} value="${esc(hatTab(P,L))}" placeholder="${ar?'الجولة 1':'MW 1'}"></label>
-  ${phCtl('lu'+(i+1),'Photo '+(i+1),O.lu.layout==='cols')}`).join('');}
+  ${phCtl('lu'+(i+1),'Photo '+(i+1),O.lu.layout==='cols')}${(i&&O.lu.layout!=='cols')?luPopCtl(i,P):''}`).join('');}
+// Pop-out: the player's head can reach into the frame above (uses a cut-out of this frame's photo)
+function luPopCtl(i,P){const k='lu'+(i+1)+'c',has=!!PHOTO_MEM[k];return `<div style="margin-top:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px">
+ <label class="tg" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-lupop="${i}" ${P.pop?'checked':''}><span>Pop out: head over the frame above</span></label>
+ ${P.pop?`<div class="btns" style="margin:8px 0 0"><button class="btn sm${has?'':' pri'}" type="button" data-lucutauto="${i}">${has?'Cut out again':'Cut out player automatically'}</button><label class="btn sm">Upload my own cut-out<input type="file" accept="image/png,image/webp" data-lucut="${i}" hidden></label></div>
+ <div class="hint" id="lu-cut-st${i}" style="margin-top:6px">${has?'Cut-out ready.':'Needs a cut-out of this photo (a PNG the same size as the photo, or use the button).'}</div>`:''}</div>`;}
+async function runLuCutout(i){const n=i+1,st=t=>{const el=$('#lu-cut-st'+i);if(el)el.textContent=t||'';if(t)toast(t);};st('Cutting out the player… (the first time takes a little longer)');
+ try{const d=await autoCutout(photoSrc('lu'+n));PHOTO_MEM['lu'+n+'c']=d;renderStudio();st('Cut-out ready.');scheduleDraw();}
+ catch(e){console.warn(e);st(SITE?'The automatic cut-out failed for this photo. Try again, or upload a cut-out PNG.':'The automatic cut-out only works on the website (rsl-gfx.github.io). Here, upload a cut-out PNG.');}}
 function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
  $('#o-hatn').value=String(O.hat.n);$('#o-hatsize').value=O.hatSize||'l';{const lp=hatLogo();$('#o-hatlogo-x').value=lp.x;$('#o-hatlogo-y').value=lp.y;}
@@ -1539,7 +1553,13 @@ $('#o-lun').onchange=e=>{O.lu.n=+e.target.value;renderStudio();};
 $('#o-lul').onchange=e=>{O.lu.layout=e.target.value;renderStudio();};
 ['x','y'].forEach(a=>$('#o-lulogo-'+a).oninput=e=>{O.lu.logo=O.lu.logo||{};const p={...luLogo()};p[a]=+e.target.value;setMirPos(O.lu.logo,O.lang,p);scheduleDraw();});
 $('#o-lu-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.lup==null)return;const P=O.lu.p[+d.lup];P.tab=P.tab||{};P.tab[O.lang]=e.target.value;scheduleDraw();});
-$('#o-lu-wrap').addEventListener('change',async e=>{const d=e.target.dataset,f=e.target.files&&e.target.files[0],k=d.slot;if(!f||!k)return;PHOTO_MEM[k]=await resizeImage(f,3000,'image/jpeg',0.88);e.target.value='';renderStudio();});
+$('#o-lu-wrap').addEventListener('change',async e=>{const d=e.target.dataset;
+ if(d.lupop!=null){const i=+d.lupop,P=O.lu.p[i];P.pop=e.target.checked;renderStudio();scheduleDraw();if(P.pop&&!PHOTO_MEM['lu'+(i+1)+'c'])runLuCutout(i);return;}
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(d.lucut!=null){PHOTO_MEM['lu'+(+d.lucut+1)+'c']=await resizeImage(f,3000,'image/png');e.target.value='';renderStudio();scheduleDraw();return;}
+ const k=d.slot;if(!k)return;PHOTO_MEM[k]=await resizeImage(f,3000,'image/jpeg',0.88);delete PHOTO_MEM[k+'c'];e.target.value='';renderStudio();
+ const m=/^lu(\d)$/.exec(k);if(m&&(O.lu.p[+m[1]-1]||{}).pop)runLuCutout(+m[1]-1);});
+$('#o-lu-wrap').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lucutauto]');if(b)runLuCutout(+b.dataset.lucutauto);});
 $('#o-hatsize').onchange=e=>{O.hatSize=e.target.value;renderStudio();};
 // RSL logo (watermark) position as slider values; default is the PSD's top corner
 // Positions are shared between languages: the other language uses the mirror image (Arabic layouts are mirrored).
@@ -1630,7 +1650,7 @@ async function saveBlob(name,blob){
  if(SITE){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded '+name);return;}
  const url=URL.createObjectURL(blob);const isImg=blob.type.startsWith('image/');
  openDlg(`<h2>${esc(name)}</h2><p class="note" style="margin-top:0">${isImg?'Right-click the image (or long-press on a phone) and choose Save.':'Click the link to download.'}</p>${isImg?`<img src="${url}" alt="">`:`<p><a class="btn pri" href="${url}" download="${esc(name)}">Download ${esc(name)}</a></p>`}<div class="btns"><button class="btn" data-close>Close</button></div>`);}
-function collectImgs(o){const l=[A.bigPatL,A.bigPatR,A.bigGrain,A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc)];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
+function collectImgs(o){const l=[A.bigPatL,A.bigPatR,A.bigGrain,A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc),...[1,2,3,4,5].map(n=>PHOTO_MEM['lu'+n+'c'])];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
 function fileName0(o){if(o.tpl==='lu')return `RSL_Collage_${O.lu.n}`;if(o.tpl==='big')return 'RSL_BigText_'+(bigLines(o).join('_').replace(/[^\w\u0600-\u06FF]+/g,'')||'post');if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
@@ -1787,7 +1807,7 @@ const UI_AR={
  'Large':'كبير','Medium (10% smaller)':'متوسط (أصغر بـ 10%)','Small (20% smaller)':'صغير (أصغر بـ 20%)',
  // achievement / big text
  'Title (Enter for a new line)':'العنوان (Enter لسطر جديد)','Second line (Enter for a new line)':'السطر الثاني (Enter لسطر جديد)','Big text (Enter for a second line, 2 lines at most)':'النص الكبير (Enter لسطر ثانٍ، سطران كحد أقصى)',
- 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
+ 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Pop out: head over the frame above':'بروز اللاعب: الرأس فوق الإطار الأعلى','Cut out again':'قصّ مرة أخرى','Cut-out ready.':'الصورة المقصوصة جاهزة.','Needs a cut-out of this photo (a PNG the same size as the photo, or use the button).':'يحتاج صورة مقصوصة من هذه الصورة (PNG بنفس المقاس، أو استخدم الزر).','The automatic cut-out failed for this photo. Try again, or upload a cut-out PNG.':'فشل القص التلقائي لهذه الصورة. حاول مرة أخرى أو ارفع صورة PNG مقصوصة.','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
  'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the box.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام الصندوق.',
  'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the text.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام النص.',
  // comparison / stats / top players / of the week
