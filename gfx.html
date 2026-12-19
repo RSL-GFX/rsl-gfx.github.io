@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797691967">
+<meta name="rsl-build" content="1797696662">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 17:55</small></div></a>
+  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 19:15</small></div></a>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -302,7 +302,8 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
           <label class="f"><span>Who said it (bold)</span><input type="text" id="o-quote-n"></label>
           <label class="f"><span>Context</span><input type="text" id="o-quote-x"></label>
         </div>
-        <label class="f"><span id="o-news-c-l">Colour</span><select id="o-news-c"></select></label>
+        <label class="tg" style="display:flex;gap:8px;align-items:center;margin:4px 0 10px"><input type="checkbox" id="o-news-mk"><span id="o-news-mk-l">Show the line under the title</span></label>
+        <label class="f" id="o-news-c-w"><span id="o-news-c-l">Colour</span><select id="o-news-c"></select></label>
         <label class="f" id="o-news-lc-w"><span>RSL logo (16:9)</span><select id="o-news-lc"><option value="r">Top right</option><option value="l">Top left</option></select></label>
         <div class="pc"><span class="pc-l">Text size</span><div class="pc-sz"><span style="opacity:.7;font-size:12px">A</span><input type="range" id="o-news-ts" min="60" max="150" step="1"><span style="font-size:18px;font-weight:700">A</span></div></div>
       </div>
@@ -1491,7 +1492,7 @@ function drawBrk(c,o,size){const G=bqGeo(size),{k,cx}=G,ar=o.lang==='ar',D=O.brk
  // title + stripe as wide as the title
  const tb=first-221*k*(hs/(146*k)),ts=230.8*k*TS;setF(c,BQ_F.black,ts);if(!ar)lsp(c,-0.025,ts);else lsp(c,0,ts);
  const title=(L.t||'').trim();let tw=c.measureText(title).width;const tmax=G.W-160*k;let tsz=ts;if(tw>tmax){tsz=ts*tmax/tw;setF(c,BQ_F.black,tsz);if(!ar)lsp(c,-0.025,tsz);tw=c.measureText(title).width;}
- if(title){c.fillText(title,cx,tb);const sw=ar?tw:tw-0.025*tsz;c.fillStyle=col;c.fillRect(cx-sw/2,tb+20*k,sw,26*k);}
+ if(title){c.fillText(title,cx,tb);const sw=ar?tw:tw-0.025*tsz;if(!D.noMark){c.fillStyle=col;c.fillRect(cx-sw/2,tb+20*k,sw,26*k);}}
  lsp(c,0,1);c.direction='ltr';}
 function drawQuote(c,o,size){const G=bqGeo(size),{k,cx,W}=G,ar=o.lang==='ar',D=O.quote,L=D[ar?'ar':'en']||{};bqBase(c,o,G,'quote',1070);
  const col=bqCol(D.c),TS=(D.ts||100)/100;c.direction=ar?'rtl':'ltr';c.textAlign='center';c.textBaseline='alphabetic';
@@ -1507,7 +1508,7 @@ function drawQuote(c,o,size){const G=bqGeo(size),{k,cx,W}=G,ar=o.lang==='ar',D=O
  while(lines.length>3&&qs>70*k){qs-=3*k;lines=fit();}
  const lead=qs*1.15,last=ab-150*k*Math.max(1,TS*0.9),first=last-lead*(lines.length-1);c.fillStyle='#fff';lines.forEach((ln,i)=>c.fillText(ln,cx,first+i*lead));
  const wmax=Math.max(0,...lines.map(x=>c.measureText(x).width));lsp(c,0,1);c.direction='ltr';
- if(!lines.length)return;
+ if(!lines.length||D.noMark)return;
  // quote marks above the first line, at the edges of the widest line, tinted with the accent
  const capTop=first-qs*0.92,mw=Math.max(140*k,Math.min(180*k,qs*0.92)),mh=mw*167/179,yb=capTop-qs*0.25;
  const bl=cx-wmax/2,br=cx+wmax/2;let lx=Math.max(70*k,bl-0.6*mw),rx=Math.min(W-70*k-mw,br-0.4*mw);
@@ -1669,7 +1670,7 @@ function renderNews(){const T=TEMPLATES[O.tpl],on=!!T.news;$('#o-news-wrap').sty
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-mw').closest('label').style.display='none';
  $('#o-brk-f').style.display=q?'none':'';$('#o-quote-f').style.display=q?'':'none';$('#o-news-c-l').textContent=q?'Quote marks colour':'Line colour';
  const set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v||'';e.dir=L==='ar'?'rtl':'ltr';};
- $('#o-news-ts').value=D.ts||100;$('#o-news-lc-w').style.display=/169$/.test(O.tpl)?'':'none';$('#o-news-lc').value=D.lc||(L==='ar'?'l':'r');
+ $('#o-news-ts').value=D.ts||100;$('#o-news-mk').checked=!D.noMark;$('#o-news-mk-l').textContent=q?'Show the quote marks':'Show the line under the title';$('#o-news-c-w').style.display=D.noMark?'none':'';$('#o-news-lc-w').style.display=/169$/.test(O.tpl)?'':'none';$('#o-news-lc').value=D.lc||(L==='ar'?'l':'r');
  if(q){set('#o-quote-q',V.q);set('#o-quote-n',V.n);set('#o-quote-x',V.x);}else{set('#o-brk-t',V.t);set('#o-brk-h',V.h);}
  $('#o-news-c').innerHTML=`<option value="rsl" ${D.c==='rsl'?'selected':''}>RSL navy</option>`+S.teams.map(t=>`<option value="${t.id}" ${t.id===D.c?'selected':''}>${esc(t.en)}</option>`).join('');}
 function renderLive(){const on=!!TEMPLATES[O.tpl].live;$('#o-live-wrap').style.display=on?'':'none';if(!on)return;O.live=O.live||{m:'',lab:{}};O.live.lab=O.live.lab||{};
@@ -1704,6 +1705,7 @@ $('#o-live-m').onchange=e=>{O.live.m=e.target.value;O.live.br='';delete PHOTO_ME
  [['#o-brk-t','t'],['#o-brk-h','h'],['#o-quote-q','q'],['#o-quote-n','n'],['#o-quote-x','x']].forEach(([id,f])=>{$(id).oninput=e=>{nl()[f]=e.target.value;scheduleDraw();};});
  $('#o-news-c').onchange=e=>{nv().c=e.target.value;scheduleDraw();};
  $('#o-news-ts').oninput=e=>{nv().ts=+e.target.value;scheduleDraw();};
+ $('#o-news-mk').onchange=e=>{nv().noMark=!e.target.checked;renderStudio();scheduleDraw();};
  $('#o-news-lc').onchange=e=>{nv().lc=e.target.value;scheduleDraw();};}
 $('#o-live-on').onchange=e=>{O.live.noLive=!e.target.checked;renderStudio();scheduleDraw();};
 $('#o-live-lab').oninput=e=>{O.live.lab[O.lang==='ar'?'ar':'en']=e.target.value;scheduleDraw();};
@@ -2019,7 +2021,7 @@ const UI_AR={
  'Large':'كبير','Medium (10% smaller)':'متوسط (أصغر بـ 10%)','Small (20% smaller)':'صغير (أصغر بـ 20%)',
  // achievement / big text
  'Title (Enter for a new line)':'العنوان (Enter لسطر جديد)','Second line (Enter for a new line)':'السطر الثاني (Enter لسطر جديد)','Big text (Enter for a second line, 2 lines at most)':'النص الكبير (Enter لسطر ثانٍ، سطران كحد أقصى)',
- 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Live stream':'بث مباشر','RSL logo (16:9)':'شعار الدوري (16:9)','Top right':'أعلى اليمين','Top left':'أعلى اليسار','Big text':'نص كبير','Word behind the player':'كلمة خلف اللاعب','Breaking news':'خبر عاجل','Headline on a photo':'عنوان على صورة','Quote':'اقتباس','Short or long quote':'اقتباس قصير أو طويل','Title':'العنوان','Headline (3 lines at most; Enter starts a new line)':'الخبر (3 أسطر كحد أقصى؛ Enter لسطر جديد)','Quote (short or long: the text gets smaller to fit 3 lines)':'الاقتباس (قصير أو طويل: يصغر النص ليتسع في 3 أسطر)','Who said it (bold)':'القائل (بخط عريض)','Context':'السياق','Quote marks colour':'لون علامات الاقتباس','Line colour':'لون الخط','RSL navy':'كحلي الدوري','Big text · 16:9':'نص كبير · 16:9','Browse the team players':'تصفح لاعبي الفريق','Close the list':'إغلاق القائمة','Show LIVE STREAM with the red dot':'إظهار "بث مباشر" مع النقطة الحمراء','Match poster':'بوستر المباراة','Bottom text':'النص السفلي',"Use the club's default player":'استخدم اللاعب الافتراضي للنادي','Your pick.':'اختيارك.','Kick-off, date and stadium come from the fixtures. To change them for this graphic, use "Edit match times & stadiums".':'الوقت والتاريخ والملعب من جدول المباريات. لتغييرها لهذا التصميم استخدم "تعديل أوقات المباريات والملاعب".','Pop out: head over the frame above':'بروز اللاعب: الرأس فوق الإطار الأعلى','Cut out again':'قصّ مرة أخرى','Cut-out ready.':'الصورة المقصوصة جاهزة.','Needs a cut-out of this photo (a PNG the same size as the photo, or use the button).':'يحتاج صورة مقصوصة من هذه الصورة (PNG بنفس المقاس، أو استخدم الزر).','The automatic cut-out failed for this photo. Try again, or upload a cut-out PNG.':'فشل القص التلقائي لهذه الصورة. حاول مرة أخرى أو ارفع صورة PNG مقصوصة.','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
+ 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Live stream':'بث مباشر','Show the line under the title':'إظهار الخط تحت العنوان','Show the quote marks':'إظهار علامات الاقتباس','RSL logo (16:9)':'شعار الدوري (16:9)','Top right':'أعلى اليمين','Top left':'أعلى اليسار','Big text':'نص كبير','Word behind the player':'كلمة خلف اللاعب','Breaking news':'خبر عاجل','Headline on a photo':'عنوان على صورة','Quote':'اقتباس','Short or long quote':'اقتباس قصير أو طويل','Title':'العنوان','Headline (3 lines at most; Enter starts a new line)':'الخبر (3 أسطر كحد أقصى؛ Enter لسطر جديد)','Quote (short or long: the text gets smaller to fit 3 lines)':'الاقتباس (قصير أو طويل: يصغر النص ليتسع في 3 أسطر)','Who said it (bold)':'القائل (بخط عريض)','Context':'السياق','Quote marks colour':'لون علامات الاقتباس','Line colour':'لون الخط','RSL navy':'كحلي الدوري','Big text · 16:9':'نص كبير · 16:9','Browse the team players':'تصفح لاعبي الفريق','Close the list':'إغلاق القائمة','Show LIVE STREAM with the red dot':'إظهار "بث مباشر" مع النقطة الحمراء','Match poster':'بوستر المباراة','Bottom text':'النص السفلي',"Use the club's default player":'استخدم اللاعب الافتراضي للنادي','Your pick.':'اختيارك.','Kick-off, date and stadium come from the fixtures. To change them for this graphic, use "Edit match times & stadiums".':'الوقت والتاريخ والملعب من جدول المباريات. لتغييرها لهذا التصميم استخدم "تعديل أوقات المباريات والملاعب".','Pop out: head over the frame above':'بروز اللاعب: الرأس فوق الإطار الأعلى','Cut out again':'قصّ مرة أخرى','Cut-out ready.':'الصورة المقصوصة جاهزة.','Needs a cut-out of this photo (a PNG the same size as the photo, or use the button).':'يحتاج صورة مقصوصة من هذه الصورة (PNG بنفس المقاس، أو استخدم الزر).','The automatic cut-out failed for this photo. Try again, or upload a cut-out PNG.':'فشل القص التلقائي لهذه الصورة. حاول مرة أخرى أو ارفع صورة PNG مقصوصة.','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
  'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the box.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام الصندوق.',
  'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the text.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام النص.',
  // comparison / stats / top players / of the week
