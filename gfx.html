@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797687400">
+<meta name="rsl-build" content="1797688022">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 16:55</small></div></a>
+  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 17:05</small></div></a>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -303,6 +303,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
           <label class="f"><span>Context</span><input type="text" id="o-quote-x"></label>
         </div>
         <label class="f"><span id="o-news-c-l">Colour</span><select id="o-news-c"></select></label>
+        <label class="f" id="o-news-lc-w"><span>RSL logo (16:9)</span><select id="o-news-lc"><option value="r">Top right</option><option value="l">Top left</option></select></label>
         <div class="pc"><span class="pc-l">Text size</span><div class="pc-sz"><span style="opacity:.7;font-size:12px">A</span><input type="range" id="o-news-ts" min="60" max="150" step="1"><span style="font-size:18px;font-weight:700">A</span></div></div>
       </div>
       <div id="o-live-wrap">
@@ -1136,7 +1137,7 @@ function drawBig(c,o,size){
  const pl=img(A.bigPatL),pr=img(A.bigPatR),gr=img(A.bigGrain);
  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=74/255;if(pl)c.drawImage(pl,0,H-1362*kH,937*kH,1362*kH);if(pr)c.drawImage(pr,W-1312*kH,H-393*kH,1312*kH,393*kH);c.restore();
  if(gr){c.save();c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H);c.restore();}
- const rl=img(A.rsl);if(rl){const lw=227*kH,lh=202*kH,LX=S169?(B.lx169??(ar?3:97)):(B.lx??50),LY=S169?(B.ly169??95):(B.ly??96);contain(c,rl,lw/2+(W-lw)*(LX/100),lh/2+(H-lh)*(LY/100),lw,lh);} /* 16:9: logo starts in the bottom corner */
+ const rl=img(A.rsl);if(rl){const lw=227*kH*(S169?1.6:1),lh=202*kH*(S169?1.6:1),LX=S169?(B.lx169??(ar?3:97)):(B.lx??50),LY=S169?(B.ly169??94):(B.ly??96);contain(c,rl,lw/2+(W-lw)*(LX/100),lh/2+(H-lh)*(LY/100),lw,lh);} /* 16:9: logo starts in the bottom corner */
 }
 async function runBigCutout(){const src=photoSrc('big'),st=t=>{const el=$('#o-big-status');if(el)el.textContent=t||'';if(t)toast(t);};PHOTO_MEM.bigP=false;renderStudio();st('Cutting out the player… (the first time takes a little longer)');$('#o-big-auto').disabled=true;
  try{const d=await autoCutout(src);PHOTO_MEM.bigP=d;st('Player cut out.');renderStudio();}
@@ -1477,7 +1478,7 @@ function bqBase(c,o,G,key,shadeFrom){const {W,H,k}=G;c.direction='ltr';c.fillSty
  const pt=img(A.bqPat),gr=img(A.bigGrain);c.save();c.globalCompositeOperation='overlay';c.globalAlpha=74/255;
  if(pt){const pw=2251*k,ph2=1017*k;c.drawImage(pt,G.cx-pw/2,H-ph2,pw,ph2);if(W>3000){c.drawImage(pt,G.cx-pw/2-pw*0.82,H-ph2,pw,ph2);c.drawImage(pt,G.cx+pw/2-pw*0.18,H-ph2,pw,ph2);}}c.restore();
  if(gr){c.save();c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H);c.restore();}
- const rl=img(A.rsl);if(rl){if(G.S){const lw=227*k,lh=202*k,ar=o.lang==='ar',m=120;contain(c,rl,ar?m+lw/2:W-m-lw/2,H-m+10-lh/2,lw,lh);} /* 16:9: logo in the bottom corner (left in Arabic) */ else contain(c,rl,G.cx,G.B(2600),227*k,202*k);}}
+ const rl=img(A.rsl);if(rl){if(G.S){const D=key==='brk'?O.brk:O.quote,lw=227*k*1.25,lh=202*k*1.25,m=130,left=(D.lc||(o.lang==='ar'?'l':'r'))==='l';contain(c,rl,left?m+lw/2:W-m-lw/2,m+lh/2,lw,lh);} /* 16:9: logo in a top corner, left or right */ else contain(c,rl,G.cx,G.B(2600),227*k,202*k);}}
 function drawBrk(c,o,size){const G=bqGeo(size),{k,cx}=G,ar=o.lang==='ar',D=O.brk,L=D[ar?'ar':'en']||{};bqBase(c,o,G,'brk',1371);
  const col=bqCol(D.c),TS=(D.ts||100)/100;c.direction=ar?'rtl':'ltr';
  // headline: 146px Medium Condensed, up to 3 lines (shrinks to fit); the last line sits where the PSD's second line is
@@ -1532,11 +1533,9 @@ const TEMPLATES={
  dayfix:{hidden:true,name:'Day fixtures',desc:'One match day',W:CD.W,H:CD.H,draw:(c,o)=>drawDay(c,o,'fixtures'),fix:true,day:true},
  dayres:{hidden:true,name:'Day results',desc:'One match day',W:CD.W,H:CD.H,draw:(c,o)=>drawDay(c,o,'results'),day:true},
  ft:{name:'Full time',desc:'Post or thumbnail',W:2160,H:2700,draw:drawFT},
- achA:{hidden:true,name:'Achievement',desc:'Standout moments',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,false)},
- achA169:{hidden:true,name:'Achievement',desc:'16:9',W:1920,H:1080,draw:(c,o)=>drawAch(c,o,false,true)},
- achB169:{hidden:true,name:'Achievement',desc:'16:9',W:1920,H:1080,draw:(c,o)=>drawAch(c,o,true,true)},
+ achA:{name:'Achievement',desc:'Standout moments',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,false)},
  achB:{hidden:true,name:'Achievement',desc:'Player in front',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,true)},
- big:{name:'Achievement',desc:'Standout moments',W:2251,H:2813,draw:(c,o)=>drawBig(c,o,'45')},
+ big:{name:'Big text',desc:'Word behind the player',W:2251,H:2813,draw:(c,o)=>drawBig(c,o,'45')},
  cmp:{name:'Comparison',desc:'Two players',W:2112,H:2640,draw:drawCmp},
  gw45:{name:'Of the week',desc:'Goal · save · assist',W:2160,H:2700,draw:(c,o)=>drawGW(c,o,'45'),gw:true},
  gw11:{hidden:true,name:'Goal of the week',desc:'1:1',W:2160,H:2160,draw:(c,o)=>drawGW(c,o,'11'),gw:true},
@@ -1546,7 +1545,7 @@ const TEMPLATES={
  brk169:{hidden:true,name:'Breaking news',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawBrk(c,o,'169'),news:true},
  quote:{name:'Quote',desc:'Short or long quote',W:2251,H:2813,draw:(c,o)=>drawQuote(c,o,'45'),news:true},
  quote169:{hidden:true,name:'Quote',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawQuote(c,o,'169'),news:true},
- big169:{hidden:true,name:'Achievement',desc:'Big text 16:9',W:3840,H:2160,draw:(c,o)=>drawBig(c,o,'169')},
+ big169:{hidden:true,name:'Big text',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawBig(c,o,'169')},
  live45:{name:'Live stream',desc:'Match poster',W:2112,H:2640,draw:(c,o)=>drawLive(c,o,'45'),live:true},
  live169:{hidden:true,name:'Live stream',desc:'16:9',W:4693,H:2640,draw:(c,o)=>drawLive(c,o,'169'),live:true},
  lu:{name:'Collage',desc:'2 to 5 player photos',W:1442,H:1800,draw:drawLU},
@@ -1567,17 +1566,18 @@ const GROUPS=[{tile:'table',label:'Table size',items:[['table','Full table (18 c
  {tile:'stat',label:'Layout',items:[['stat','One player'],['hat','2 or 3 players']]},
  {tile:'brk',label:'Size',items:[['brk','4:5'],['brk169','16:9']]},
  {tile:'quote',label:'Size',items:[['quote','4:5'],['quote169','16:9']]},
- {tile:'big',label:'Layout',items:[['big','Big text · word behind the player'],['achA','Box at the bottom'],['achB','Box at the top · player in front']]},
+ {tile:'achA',label:'Layout',items:[['achA','Box at the bottom'],['achB','Box at the top · player in front']]},
+ {tile:'big',label:'Size',items:[['big','4:5'],['big169','16:9']]},
  {tile:'ft',label:'Format',items:[['ft','Full time post'],['thumb','Highlights thumbnail']]}];
 // Achievement layouts also come in 16:9: the Size menu switches between the two (the Layout menu keeps showing the 3 layouts)
-const SZ169={big:'big169',achA:'achA169',achB:'achB169'},SZ45=Object.fromEntries(Object.entries(SZ169).map(([a,b])=>[b,a]));
+const SZ169={},SZ45=Object.fromEntries(Object.entries(SZ169).map(([a,b])=>[b,a]));
 const groupOf=k=>GROUPS.find(g=>g.items.some(i=>i[0]===(SZ45[k]||k)));
 function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.W);canvas.width=Math.round(T.W*k);canvas.height=Math.round(T.H*k);
  const c=canvas.getContext('2d');c.setTransform(k,0,0,k,0,0);c.imageSmoothingQuality='high';T.draw(c,o);c.setTransform(1,0,0,1,0,0);}
 
 /* ============ studio UI ============ */
 const LANG={pref:lsGet('rsl-lang')==='ar'?'ar':'en'}; // graphics language chosen in the top bar
-const O={brk:{c:'nas',ts:100,en:{t:'BREAKING NEWS',h:'Type the headline here,\nup to three lines'},ar:{t:'خبر عاجل',h:'اكتب الخبر هنا\nحتى ثلاثة أسطر'}},quote:{c:'nas',ts:100,en:{q:'TYPE THE QUOTE HERE',n:'PLAYER NAME',x:'ON THE TOPIC'},ar:{q:'اكتب الاقتباس هنا',n:'اسم اللاعب',x:'عن الموضوع'}},live:{m:'',lab:{}},lu:{n:5,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:13},ar:{t:'الأسطورة',ts:100,ty:11},lx:50,ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
+const O={brk:{c:'nas',ts:100,en:{t:'BREAKING NEWS',h:'Type the headline here,\nup to three lines'},ar:{t:'خبر عاجل',h:'اكتب الخبر هنا\nحتى ثلاثة أسطر'}},quote:{c:'nas',ts:100,en:{q:'QUOTE GOES HERE',n:'PLAYER NAME',x:'ON THE TOPIC'},ar:{q:'اكتب الاقتباس هنا',n:'اسم اللاعب',x:'عن الموضوع'}},live:{m:'',lab:{}},lu:{n:5,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:13},ar:{t:'الأسطورة',ts:100,ty:11},lx:50,ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
  rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 Object.defineProperty(O,'gotw',{get(){return O.gwSets[O.gwCat];},enumerable:true}); // the names, clubs and matchweek of the chosen category
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
@@ -1666,7 +1666,7 @@ function renderNews(){const T=TEMPLATES[O.tpl],on=!!T.news;$('#o-news-wrap').sty
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-mw').closest('label').style.display='none';
  $('#o-brk-f').style.display=q?'none':'';$('#o-quote-f').style.display=q?'':'none';$('#o-news-c-l').textContent=q?'Quote marks colour':'Line colour';
  const set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v||'';e.dir=L==='ar'?'rtl':'ltr';};
- $('#o-news-ts').value=D.ts||100;
+ $('#o-news-ts').value=D.ts||100;$('#o-news-lc-w').style.display=/169$/.test(O.tpl)?'':'none';$('#o-news-lc').value=D.lc||(L==='ar'?'l':'r');
  if(q){set('#o-quote-q',V.q);set('#o-quote-n',V.n);set('#o-quote-x',V.x);}else{set('#o-brk-t',V.t);set('#o-brk-h',V.h);}
  $('#o-news-c').innerHTML=`<option value="rsl" ${D.c==='rsl'?'selected':''}>RSL navy</option>`+S.teams.map(t=>`<option value="${t.id}" ${t.id===D.c?'selected':''}>${esc(t.en)}</option>`).join('');}
 function renderLive(){const on=!!TEMPLATES[O.tpl].live;$('#o-live-wrap').style.display=on?'':'none';if(!on)return;O.live=O.live||{m:'',lab:{}};O.live.lab=O.live.lab||{};
@@ -1700,7 +1700,8 @@ $('#o-live-m').onchange=e=>{O.live.m=e.target.value;O.live.br='';delete PHOTO_ME
 {const nv=()=>/^quote/.test(O.tpl)?O.quote:O.brk,nl=()=>{const D=nv(),L=O.lang==='ar'?'ar':'en';return D[L]=D[L]||{};};
  [['#o-brk-t','t'],['#o-brk-h','h'],['#o-quote-q','q'],['#o-quote-n','n'],['#o-quote-x','x']].forEach(([id,f])=>{$(id).oninput=e=>{nl()[f]=e.target.value;scheduleDraw();};});
  $('#o-news-c').onchange=e=>{nv().c=e.target.value;scheduleDraw();};
- $('#o-news-ts').oninput=e=>{nv().ts=+e.target.value;scheduleDraw();};}
+ $('#o-news-ts').oninput=e=>{nv().ts=+e.target.value;scheduleDraw();};
+ $('#o-news-lc').onchange=e=>{nv().lc=e.target.value;scheduleDraw();};}
 $('#o-live-on').onchange=e=>{O.live.noLive=!e.target.checked;renderStudio();scheduleDraw();};
 $('#o-live-lab').oninput=e=>{O.live.lab[O.lang==='ar'?'ar':'en']=e.target.value;scheduleDraw();};
 $('#o-live-wrap').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],k=e.target.dataset.slot;if(!f||!k)return;e.target.value='';
@@ -1825,7 +1826,7 @@ $('#o-lang').onchange=e=>setLang(e.target.value,true); // quick switch for this 
 // Arabic layouts are mirrored, so Arabic starts from the English setting mirrored; on Player stats the box moves left in Arabic,
 // so the photo starts zoomed with the player shifted right, clear of the box. Per-player photos are kept per language the same way.
 function photoDefault(tpl,lang){const st=(O.pstore||{});const en=st[tpl+'|en'];
- const D0={stat:{y:33,z:150,x:65},big169:{y:10,z:100,x:50},brk:{y:30,z:100,x:47},quote:{y:30,z:100,x:47},brk169:{y:0,z:100,x:50},quote169:{y:0,z:100,x:50},achA169:{y:8,z:100,x:50},achB169:{y:8,z:100,x:50}},DA={stat:{y:33,z:150,x:28}};if(lang!=='ar')return {...(D0[tpl]||{y:30,z:100,x:50})};if(!en&&DA[tpl])return {...DA[tpl]};
+ const D0={stat:{y:33,z:150,x:65},big169:{y:10,z:100,x:50},brk:{y:30,z:100,x:47},quote:{y:30,z:100,x:47},brk169:{y:13,z:175,x:50},quote169:{y:4,z:175,x:50},achA169:{y:8,z:100,x:50},achB169:{y:8,z:100,x:50}},DA={stat:{y:33,z:150,x:28}};if(lang!=='ar')return {...(D0[tpl]||{y:30,z:100,x:50})};if(!en&&DA[tpl])return {...DA[tpl]};
  const b=en||D0[tpl]||{y:30,z:100,x:50};return {...b,x:100-b.x};}
 function syncPhotoKey(){const lang=O.lang==='ar'?'ar':'en',key=O.tpl+'|'+lang;O.pstore=O.pstore||{};
  if(O._pk!==key){if(O._pk)O.pstore[O._pk]={y:O.photoY,z:O.photoZ,x:O.photoX};const v=O.pstore[key]||photoDefault(O.tpl,lang);O.photoY=v.y;O.photoZ=v.z;O.photoX=v.x;O._pk=key;}
@@ -1848,7 +1849,7 @@ $('#o-photo-x').oninput=e=>{O.photoX=+e.target.value;scheduleDraw();};
 $('#o-photo-reset').onclick=()=>{const v=photoDefault(O.tpl,O.lang==='ar'?'ar':'en');O.photoZ=v.z;O.photoX=v.x;O.photoY=v.y;renderStudio();scheduleDraw();};
 $('#o-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await resizeImage(f,O.tpl==='thumb'?4096:3400,'image/jpeg',O.tpl==='thumb'?0.94:0.86);const K=PKEY[O.tpl]||O.tpl;PHOTO_MEM[K]=d;e.target.value='';
  if(K==='achB'){PHOTO_MEM.achP=false;renderStudio();runCutout();return;}if(K==='big'){PHOTO_MEM.bigP=false;renderStudio();runBigCutout();return;}renderStudio();};
-const PKEY={big169:'big',brk169:'brk',quote169:'quote',achA169:'achA',achB169:'achB'}; // 16:9 versions share the 4:5 photo
+const PKEY={big169:'big',brk169:'brk',quote169:'quote'}; // 16:9 versions share the 4:5 photo
 function canvasBlob(cv,type,q){return new Promise(r=>cv.toBlob(r,type||'image/png',q));}
 const jpg=(cv,q)=>canvasBlob(cv,'image/jpeg',q||0.9);
 async function saveBlob(name,blob){
@@ -2015,7 +2016,7 @@ const UI_AR={
  'Large':'كبير','Medium (10% smaller)':'متوسط (أصغر بـ 10%)','Small (20% smaller)':'صغير (أصغر بـ 20%)',
  // achievement / big text
  'Title (Enter for a new line)':'العنوان (Enter لسطر جديد)','Second line (Enter for a new line)':'السطر الثاني (Enter لسطر جديد)','Big text (Enter for a second line, 2 lines at most)':'النص الكبير (Enter لسطر ثانٍ، سطران كحد أقصى)',
- 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Live stream':'بث مباشر','Breaking news':'خبر عاجل','Headline on a photo':'عنوان على صورة','Quote':'اقتباس','Short or long quote':'اقتباس قصير أو طويل','Title':'العنوان','Headline (3 lines at most; Enter starts a new line)':'الخبر (3 أسطر كحد أقصى؛ Enter لسطر جديد)','Quote (short or long: the text gets smaller to fit 3 lines)':'الاقتباس (قصير أو طويل: يصغر النص ليتسع في 3 أسطر)','Who said it (bold)':'القائل (بخط عريض)','Context':'السياق','Quote marks colour':'لون علامات الاقتباس','Line colour':'لون الخط','RSL navy':'كحلي الدوري','Big text · 16:9':'نص كبير · 16:9','Browse the team players':'تصفح لاعبي الفريق','Close the list':'إغلاق القائمة','Show LIVE STREAM with the red dot':'إظهار "بث مباشر" مع النقطة الحمراء','Match poster':'بوستر المباراة','Bottom text':'النص السفلي',"Use the club's default player":'استخدم اللاعب الافتراضي للنادي','Your pick.':'اختيارك.','Kick-off, date and stadium come from the fixtures. To change them for this graphic, use "Edit match times & stadiums".':'الوقت والتاريخ والملعب من جدول المباريات. لتغييرها لهذا التصميم استخدم "تعديل أوقات المباريات والملاعب".','Pop out: head over the frame above':'بروز اللاعب: الرأس فوق الإطار الأعلى','Cut out again':'قصّ مرة أخرى','Cut-out ready.':'الصورة المقصوصة جاهزة.','Needs a cut-out of this photo (a PNG the same size as the photo, or use the button).':'يحتاج صورة مقصوصة من هذه الصورة (PNG بنفس المقاس، أو استخدم الزر).','The automatic cut-out failed for this photo. Try again, or upload a cut-out PNG.':'فشل القص التلقائي لهذه الصورة. حاول مرة أخرى أو ارفع صورة PNG مقصوصة.','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
+ 'Cut out player automatically':'قصّ اللاعب تلقائيًا','Live stream':'بث مباشر','RSL logo (16:9)':'شعار الدوري (16:9)','Top right':'أعلى اليمين','Top left':'أعلى اليسار','Big text':'نص كبير','Word behind the player':'كلمة خلف اللاعب','Breaking news':'خبر عاجل','Headline on a photo':'عنوان على صورة','Quote':'اقتباس','Short or long quote':'اقتباس قصير أو طويل','Title':'العنوان','Headline (3 lines at most; Enter starts a new line)':'الخبر (3 أسطر كحد أقصى؛ Enter لسطر جديد)','Quote (short or long: the text gets smaller to fit 3 lines)':'الاقتباس (قصير أو طويل: يصغر النص ليتسع في 3 أسطر)','Who said it (bold)':'القائل (بخط عريض)','Context':'السياق','Quote marks colour':'لون علامات الاقتباس','Line colour':'لون الخط','RSL navy':'كحلي الدوري','Big text · 16:9':'نص كبير · 16:9','Browse the team players':'تصفح لاعبي الفريق','Close the list':'إغلاق القائمة','Show LIVE STREAM with the red dot':'إظهار "بث مباشر" مع النقطة الحمراء','Match poster':'بوستر المباراة','Bottom text':'النص السفلي',"Use the club's default player":'استخدم اللاعب الافتراضي للنادي','Your pick.':'اختيارك.','Kick-off, date and stadium come from the fixtures. To change them for this graphic, use "Edit match times & stadiums".':'الوقت والتاريخ والملعب من جدول المباريات. لتغييرها لهذا التصميم استخدم "تعديل أوقات المباريات والملاعب".','Pop out: head over the frame above':'بروز اللاعب: الرأس فوق الإطار الأعلى','Cut out again':'قصّ مرة أخرى','Cut-out ready.':'الصورة المقصوصة جاهزة.','Needs a cut-out of this photo (a PNG the same size as the photo, or use the button).':'يحتاج صورة مقصوصة من هذه الصورة (PNG بنفس المقاس، أو استخدم الزر).','The automatic cut-out failed for this photo. Try again, or upload a cut-out PNG.':'فشل القص التلقائي لهذه الصورة. حاول مرة أخرى أو ارفع صورة PNG مقصوصة.','Upload my own cut-out':'رفع صورة مقصوصة جاهزة',
  'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the box.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام الصندوق.',
  'Upload the photo with "Upload photo" below: the player is cut out automatically and placed in front of the text.':'ارفع الصورة من زر «رفع صورة» في الأسفل: سيُقص اللاعب تلقائيًا ويوضع أمام النص.',
  // comparison / stats / top players / of the week
