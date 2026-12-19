@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RSL GFX Studio</title>
+<title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
 <meta name="rsl-build" content="1797687400">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
@@ -227,7 +227,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <a class="brand" href="./" title="Back to RSL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX Studio</b><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 16:55</small></div></a>
+  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 16:55</small></div></a>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -2177,7 +2177,7 @@ async function selfUpdate(){try{const me=(document.querySelector('meta[name="rsl
  if(m&&m[1]!==me&&sessionStorage.getItem('rsl-reloaded')!==m[1]){sessionStorage.setItem('rsl-reloaded',m[1]);location.replace(location.pathname+'?v='+m[1]);}}catch(e){}}
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function gate(){const H=(document.querySelector('meta[name="rsl-pass"]')||{}).content;if(!H||lsGet('rsl-pass')===H)return;
- const g=document.createElement('div');g.id='gate';g.innerHTML=`<form><img src="assets/rsl_logo.png" alt=""><b>GFX Studio</b><input type="password" placeholder="Team password" autocomplete="current-password"><button class="btn pri" type="submit">Enter</button><p></p></form>`;
+ const g=document.createElement('div');g.id='gate';g.innerHTML=`<form><img src="assets/rsl_logo.png" alt=""><b>GFX</b><input type="password" placeholder="Team password" autocomplete="current-password"><button class="btn pri" type="submit">Enter</button><p></p></form>`;
  document.body.appendChild(g);const inp=g.querySelector('input');setTimeout(()=>inp.focus(),50);
  g.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=inp.value.trim().replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x6F0);if(await sha(v)===H){lsSet('rsl-pass',H);g.remove();}else{g.querySelector('p').textContent='Wrong password';inp.select();}};}
 document.body.classList.add('team');
