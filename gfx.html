@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797688694">
+<meta name="rsl-build" content="1797688790">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 17:30</small></div></a>
+  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 17:35</small></div></a>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1477,9 +1477,8 @@ function wrapLines(c,text,maxW){const out=[];String(text||'').split(/\n/).forEac
  w.forEach(x=>{const t=line?line+' '+x:x;if(line&&c.measureText(t).width>maxW){out.push(line);line=x;}else line=t;});if(line)out.push(line);});return out;}
 function bqBase(c,o,G,key,shadeFrom){const {W,H,k}=G;c.direction='ltr';c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  const ph=img(photoSrc(key));if(ph)cover(c,ph,0,0,W,H,o.photoY,o.photoZ,o.photoX);
- const y0=W>3000?H*0.42:G.B(shadeFrom),g=c.createLinearGradient(0,y0,0,W>3000?H:y0+(2813-shadeFrom+21)*k); /* 16:9: the shade starts lower so more of the photo shows */ [1,40,77,112,142,171,196,218,236,248,248].forEach((a,i)=>g.addColorStop(i/10,`rgba(0,0,0,${a/255})`));c.fillStyle=g;c.fillRect(0,y0,W,H-y0);
- const pt=img(A.bqPat),gr=img(A.bigGrain);c.save();c.globalCompositeOperation='overlay';c.globalAlpha=0.12; /* league pattern kept very subtle */
- if(pt){const pw=2251*k,ph2=1017*k;c.drawImage(pt,G.cx-pw/2,H-ph2,pw,ph2);}c.restore();
+ const y0=W>3000?H*0.42:G.B(shadeFrom),g=c.createLinearGradient(0,y0,0,W>3000?H:y0+(2813-shadeFrom+21)*k); /* 16:9: the shade starts lower so more of the photo shows */ const SH=W>3000?0.88:0.95; /* shade 5% lighter (a bit more on 16:9) */ [1,40,77,112,142,171,196,218,236,248,248].forEach((a,i)=>g.addColorStop(i/10,`rgba(0,0,0,${a*SH/255})`));c.fillStyle=g;c.fillRect(0,y0,W,H-y0);
+ const gr=img(A.bigGrain); /* no league pattern on Breaking news / Quote */
  if(gr){c.save();c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H);c.restore();}
  const rl=img(A.rsl);if(rl){if(G.S){const D=key==='brk'?O.brk:O.quote,lw=227*k,lh=202*k,m=130,left=(D.lc||(o.lang==='ar'?'l':'r'))==='l';contain(c,rl,left?m+lw/2:W-m-lw/2,m+lh/2,lw,lh);} /* 16:9: logo in a top corner, left or right */ else contain(c,rl,G.cx,G.B(2600),227*k,202*k);}}
 function drawBrk(c,o,size){const G=bqGeo(size),{k,cx}=G,ar=o.lang==='ar',D=O.brk,L=D[ar?'ar':'en']||{};bqBase(c,o,G,'brk',1371);
