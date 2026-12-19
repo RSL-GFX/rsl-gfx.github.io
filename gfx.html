@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797688517">
+<meta name="rsl-build" content="1797688694">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 17:20</small></div></a>
+  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 17:30</small></div></a>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1123,7 +1123,7 @@ function drawBig(c,o,size){
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  const ph=img(photoSrc('big'));if(ph)cover(c,ph,0,0,W,H,o.photoY,o.photoZ,o.photoX);
  const pl=img(A.bigPatL),pr=img(A.bigPatR),gr=img(A.bigGrain);
- if(B.flip)shadePat(); /* drawn here, under the word */
+ if(B.flip!==false)shadePat(); /* shade + pattern at the top (default), drawn under the word */
  // the big word: fills the width the way the PSD's GOAT does (cap height 719px); two lines share the height; never wider than the safe area
  const L=bigLines(o),f={fam:'"LamaSans-BlackCondensed","LamaSans-BlackExpanded",sans-serif',w:900,st:'normal'},k=bigV(ar?'ar':'en','ts')/100*kH,MAXW=1980*W/2251/kH;
  if(L.length){c.direction=ar?'rtl':'ltr';setF(c,f,1000);const capRef=c.measureText(ar?'ب':'H').actualBoundingBoxAscent||700;
@@ -1134,13 +1134,13 @@ function drawBig(c,o,size){
   L.forEach((ln,i)=>{y+=ms[i].actualBoundingBoxAscent;c.fillText(ln,W/2-(ms[i].actualBoundingBoxRight-ms[i].actualBoundingBoxLeft)/2,y);y+=ms[i].actualBoundingBoxDescent+gap;});c.direction='ltr';}
  const cs=bigCutSrc(),pc=cs&&img(cs);if(pc)cover(c,pc,0,0,W,H,o.photoY,o.photoZ,o.photoX); // the player in front of the text
  // bottom shade (from the PSD's gradient rectangle)
- function shadePat(){ {const FL=!!B.flip; /* test: shade + pattern at the top instead of the bottom */ c.save();if(FL){c.translate(0,H);c.scale(1,-1);}
+ function shadePat(){ {const FL=B.flip!==false; /* test: shade + pattern at the top instead of the bottom */ c.save();if(FL){c.translate(0,H);c.scale(1,-1);}
   const y0=H-950*kH,g=c.createLinearGradient(0,y0,0,H),st=[0,13,42,70,96,119,143,164,183,201,216];st.forEach((a,i)=>g.addColorStop(i/10,`rgba(0,0,0,${a/255})`));c.fillStyle=g;c.fillRect(0,y0,W,H-y0);c.restore();}
  // pattern lines (overlay at 29%)
- c.save();if(B.flip){c.translate(0,H);c.scale(1,-1);}c.globalCompositeOperation='overlay';c.globalAlpha=74/255;if(pl)c.drawImage(pl,0,H-1362*kH,937*kH,1362*kH);if(pr)c.drawImage(pr,W-1312*kH,H-393*kH,1312*kH,393*kH);c.restore();};
- if(!B.flip)shadePat(); /* test option B.flip: shade + pattern at the top, drawn under the word */
+ c.save();if(B.flip!==false){c.translate(0,H);c.scale(1,-1);}c.globalCompositeOperation='overlay';c.globalAlpha=74/255;const pk=kH*(S169?1.3:1);if(pl)c.drawImage(pl,0,H-1362*pk,937*pk,1362*pk);if(pr)c.drawImage(pr,W-1312*pk,H-393*pk,1312*pk,393*pk);c.restore();};
+ if(B.flip===false)shadePat(); /* test option B.flip: shade + pattern at the top, drawn under the word */
  if(gr){c.save();c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H);c.restore();}
- const rl=img(A.rsl);if(rl){const lw=227*kH*(S169?1.6:1),lh=202*kH*(S169?1.6:1),LX=S169?(B.lx169??(ar?3:97)):(B.lx??50),LY=S169?(B.ly169??94):(B.ly??96);contain(c,rl,lw/2+(W-lw)*(LX/100),lh/2+(H-lh)*(LY/100),lw,lh);} /* 16:9: logo starts in the bottom corner */
+ const rl=img(A.rsl);if(rl){const lw=227*kH*(S169?1.6:1),lh=202*kH*(S169?1.6:1),LX=S169?(B.lx169??(ar?3:97)):(B.lx??(ar?4:96)),LY=S169?(B.ly169??94):(B.ly??96);contain(c,rl,lw/2+(W-lw)*(LX/100),lh/2+(H-lh)*(LY/100),lw,lh);} /* 16:9: logo starts in the bottom corner */
 }
 async function runBigCutout(){const src=photoSrc('big'),st=t=>{const el=$('#o-big-status');if(el)el.textContent=t||'';if(t)toast(t);};PHOTO_MEM.bigP=false;renderStudio();st('Cutting out the player… (the first time takes a little longer)');$('#o-big-auto').disabled=true;
  try{const d=await autoCutout(src);PHOTO_MEM.bigP=d;st('Player cut out.');renderStudio();}
@@ -1580,7 +1580,7 @@ function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.
 
 /* ============ studio UI ============ */
 const LANG={pref:lsGet('rsl-lang')==='ar'?'ar':'en'}; // graphics language chosen in the top bar
-const O={brk:{c:'nas',ts:100,en:{t:'BREAKING NEWS',h:'Type the headline here,\nup to three lines'},ar:{t:'خبر عاجل',h:'اكتب الخبر هنا\nحتى ثلاثة أسطر'}},quote:{c:'nas',ts:100,en:{q:'QUOTE GOES HERE',n:'PLAYER NAME',x:'ON THE TOPIC'},ar:{q:'اكتب الاقتباس هنا',n:'اسم اللاعب',x:'عن الموضوع'}},live:{m:'',lab:{}},lu:{n:5,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:13},ar:{t:'الأسطورة',ts:100,ty:11},lx:50,ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
+const O={brk:{c:'nas',ts:100,en:{t:'BREAKING NEWS',h:'Type the headline here,\nup to three lines'},ar:{t:'خبر عاجل',h:'اكتب الخبر هنا\nحتى ثلاثة أسطر'}},quote:{c:'nas',ts:100,en:{q:'QUOTE GOES HERE',n:'PLAYER NAME',x:'ON THE TOPIC'},ar:{q:'اكتب الاقتباس هنا',n:'اسم اللاعب',x:'عن الموضوع'}},live:{m:'',lab:{}},lu:{n:5,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:13},ar:{t:'الأسطورة',ts:100,ty:11},ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
  rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 Object.defineProperty(O,'gotw',{get(){return O.gwSets[O.gwCat];},enumerable:true}); // the names, clubs and matchweek of the chosen category
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
@@ -1651,7 +1651,7 @@ $('#o-cmp-add').onclick=()=>{if(O.cmp.rows.length>=8){toast('Up to 8 rows.');ret
 function renderBig(){const on=O.tpl==='big'||O.tpl==='big169';$('#o-big-wrap').style.display=on?'':'none';if(!on)return;const L=O.lang==='ar'?'ar':'en';
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-mw').closest('label').style.display='none';
  const t=$('#o-big-t');if(document.activeElement!==t)t.value=(O.big[L]||{}).t||'';t.dir=L==='ar'?'rtl':'ltr';
- $('#o-big-ts').value=bigV(L,'ts');$('#o-big-ty').value=bigV(L,'ty');if(O.tpl==='big169'){$('#o-big-lx').value=O.big.lx169??(L==='ar'?3:97);$('#o-big-ly').value=O.big.ly169??95;}else{$('#o-big-lx').value=O.big.lx??50;$('#o-big-ly').value=O.big.ly??96;}}
+ $('#o-big-ts').value=bigV(L,'ts');$('#o-big-ty').value=bigV(L,'ty');if(O.tpl==='big169'){$('#o-big-lx').value=O.big.lx169??(L==='ar'?3:97);$('#o-big-ly').value=O.big.ly169??95;}else{$('#o-big-lx').value=O.big.lx??(L==='ar'?4:96);$('#o-big-ly').value=O.big.ly??96;}}
 function renderStat(){const on=O.tpl==='stat';$('#o-stat-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('#o-stat-wrap').contains(ae))return; // don't rebuild while typing
