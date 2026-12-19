@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797725400">
+<meta name="rsl-build" content="1797727800">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 19 Dec 23:10</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 19 Dec 23:15</small>
 </header>
 
 <main>
@@ -1447,7 +1447,8 @@ function drawLive(c,o,size){
  const noLive=!!(O.live&&O.live.noLive),[px,py,pw,ph0]=C.pn,ph=ph0-(noLive?C.cut:0),cx=px+pw/2,pn=img(size==='45'?A.panelLive45:A.panelLive169);
  c.save();c.shadowColor='rgba(0,0,0,0.35)';c.shadowBlur=W*0.02;
  if(pn){const k=pn.naturalHeight/ph0;if(!noLive)c.drawImage(pn,px,py,pw,ph0);
-  else{const B=150,nw=pn.naturalWidth;c.drawImage(pn,0,0,nw,B*k,px,py,pw,B);c.drawImage(pn,0,B*k,nw,(ph0-2*B)*k,px,py+B,pw,ph-2*B);c.drawImage(pn,0,(ph0-B)*k,nw,B*k,px,py+ph-B,pw,B);}} // without LIVE STREAM the box ends below the stadium (middle squeezed, corners kept)
+  else{const R=(size==='45'?78:90)*pw/pn.naturalWidth;rr(c,px,py,pw,ph,R);c.fillStyle='#0b1220';c.fill();c.shadowColor='transparent';
+   c.save();rr(c,px,py,pw,ph,R);c.clip();c.drawImage(pn,px,py,pw,ph0);c.restore();}} // without LIVE STREAM the box ends below the stadium: same panel at full size, just cut shorter (pattern untouched)
  else{rr(c,px,py,pw,ph,80);c.fillStyle='#16213a';c.fill();}c.restore();
  const rl=img(A.rsl);if(rl)contain(c,rl,cx,C.rsl[0],C.rsl[1],C.rsl[2]);
  const top=ar?R:L,bot=ar?L:R; // 4:5: home club on top; 16:9: home on the left (right in Arabic)
