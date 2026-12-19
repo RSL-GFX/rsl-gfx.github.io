@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797724800">
+<meta name="rsl-build" content="1797725400">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -186,6 +186,8 @@ table.data input[type=time]{min-width:118px}
 table.data input[data-f=venue]{min-width:190px}
 #mw-pick{min-width:180px}
 body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:none}
+#nav button[data-view=studio]{display:none} /* the page itself is the studio; Drafts is a single button */
+#back-studio{display:none;margin-bottom:18px}body.off-studio #back-studio{display:inline-block}
 #gate{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;padding:20px}
 #gate form{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 #gate img{width:96px;height:96px;object-fit:contain;margin-bottom:6px}
@@ -237,10 +239,11 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 19 Dec 23:00</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 19 Dec 23:10</small>
 </header>
 
 <main>
+<button class="btn" id="back-studio" type="button">← Back to graphics</button>
 <!-- STUDIO -->
 <section id="v-studio" class="view on">
   <div>
@@ -2171,7 +2174,8 @@ function closeDlg(){$('#dlg').classList.remove('on');$('#dlg-box').classList.rem
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.closest('[data-close]'))closeDlg();});
 // Only editors (admins) see the other tabs; everyone else gets the Studio only.
 let ADMIN=false;
-function show(view){if(!ADMIN&&view!=='drafts')view='studio';if(view==='drafts')drList();$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));}
+function show(view){if(!ADMIN&&view!=='drafts')view='studio';if(view==='drafts')drList();$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));document.body.classList.toggle('off-studio',view!=='studio');}
+$('#back-studio').onclick=()=>{show('studio');try{history.replaceState(null,'','#studio')}catch(x){location.hash='studio'}};
 $('#nav').onclick=e=>{const b=e.target.closest('[data-view]');if(!b)return;show(b.dataset.view);try{history.replaceState(null,'','#'+b.dataset.view)}catch(x){location.hash=b.dataset.view}};
 function fromHash(){const h=location.hash.slice(1);if(['studio','drafts','matches','teams','settings'].includes(h))show(h);}
 window.addEventListener('hashchange',fromHash);
