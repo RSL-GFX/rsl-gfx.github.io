@@ -32,11 +32,9 @@ h1 span{color:var(--gold)}
 .lead{color:var(--mut);font-size:16px;margin:16px 0 40px;max-width:560px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media (max-width:820px){.cards{grid-template-columns:1fr}header,main{padding-left:18px;padding-right:18px}}
-.card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:500px;padding:30px;border-radius:26px;border:1px solid var(--line);overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;transition:transform .25s,border-color .25s}
-.card::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bg) center/cover;transform:scale(1.02);transition:transform .6s}
-.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.92) 100%)}
+.card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;padding:30px;border-radius:26px;border:1px solid var(--line);overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;transition:transform .25s,border-color .25s}
+.card::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(160deg,#121826,#0B0F18 60%)}
 .card:hover{transform:translateY(-4px);border-color:var(--c)}
-.card:hover::before{transform:scale(1.07)}
 .tag{position:absolute;top:24px;left:30px;display:flex;align-items:center;gap:8px;font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#cfd6e2}
 .tag::before{content:"";width:6px;height:16px;border-radius:3px;background:var(--c);transform:skewX(-14deg)}
 .card h2{margin:0;font:900 clamp(30px,3.6vw,46px)/1 var(--head);text-transform:uppercase}
@@ -44,16 +42,8 @@ h1 span{color:var(--gold)}
 .card .ar{font-family:"Lama Ar",sans-serif;direction:rtl;text-align:left;color:#fff;opacity:.85;margin-top:6px}
 .go{margin-top:24px;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;border-radius:999px;padding:12px 20px;font:900 12px/1 var(--head);text-transform:uppercase;transition:background .2s}
 .card:hover .go{background:var(--c)}
-.gfx{--c:var(--gold);--bg:url(assets/panel_live169.webp)}
-.cap{--c:var(--green);--bg:url(assets/bg_gotw.jpg)}
-/* mock artwork */
-.mock{position:absolute;left:50%;top:33%;transform:translate(-50%,-50%);pointer-events:none}
-.gfx .mock{display:flex;gap:10px}
-.gfx .mock i{display:block;width:64px;height:112px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.02));box-shadow:0 20px 40px rgba(0,0,0,.4)}
-.gfx .mock i:nth-child(2){height:132px;margin-top:-10px;border-color:var(--gold);background:linear-gradient(160deg,rgba(219,165,31,.35),rgba(219,165,31,.05))}
-.cap .mock{width:172px;height:196px;top:31%;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01));display:flex;align-items:flex-end;justify-content:center;padding-bottom:34px;box-shadow:0 24px 50px rgba(0,0,0,.45)}
-.cap .mock b{font:400 15px/1 "Lama Ar",sans-serif;background:rgba(0,0,0,.7);padding:7px 12px;border-radius:10px;direction:rtl;white-space:nowrap;}
-.cap .mock b em{font-style:normal;color:var(--green)}
+.gfx{--c:var(--gold)}
+.cap{--c:var(--green)}
 footer{padding:18px 32px;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between}
 #gate{position:fixed;inset:0;z-index:50;background:radial-gradient(900px 500px at 0% 100%,rgba(31,46,74,.45),transparent 60%),#000;display:grid;place-items:center;padding:20px}
 #gate form{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -73,7 +63,6 @@ footer{padding:18px 32px;color:var(--mut);font-size:11px;letter-spacing:.12em;te
   <div class="cards">
     <a class="card gfx" href="gfx.html">
       <span class="tag">Graphics</span>
-      <div class="mock"><i></i><i></i><i></i></div>
       <h2>GFX</h2>
       <p>Match-day graphics and templates: results, line-ups, stats, game week, thumbnails.</p>
       <p class="ar">قوالب الجرافيك والمباريات</p>
@@ -81,7 +70,6 @@ footer{padding:18px 32px;color:var(--mut);font-size:11px;letter-spacing:.12em;te
     </a>
     <a class="card cap" href="subtitles/">
       <span class="tag">Captions</span>
-      <div class="mock"><b>الجماهير مميزة</b></div>
       <h2>Captions</h2>
       <p>Captions on short videos and English + Arabic subtitles (SRT) for long interviews, from any language.</p>
       <p class="ar">ترجمة وكابشن للفيديوهات، عربي وإنجليزي</p>
