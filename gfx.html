@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797688022">
+<meta name="rsl-build" content="1797688517">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
 <body>
 <div id="pin-cover"></div>
 <header class="top">
-  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 17:05</small></div></a>
+  <a class="brand" href="./" title="Back to SPL Studio" style="color:inherit;text-decoration:none"><img src="assets/rsl_logo.png" alt=""><div><b>GFX</b><small style="display:block;font-size:10px;color:var(--mut);letter-spacing:.18em;text-transform:uppercase;margin-top:4px">← SPL Studio</small><small id="build" style="display:block;font-size:10px;color:var(--mut);letter-spacing:.04em;margin-top:2px">Build 19 Dec 17:20</small></div></a>
   <nav id="nav">
     <button data-view="studio" class="on">Studio</button>
     <button data-view="drafts">Drafts</button>
@@ -1122,6 +1122,8 @@ function drawBig(c,o,size){
  const S169=size==='169',W=S169?3840:2251,H=S169?2160:2813,kH=H/2813,ar=o.lang==='ar',B=O.big;c.direction='ltr';
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  const ph=img(photoSrc('big'));if(ph)cover(c,ph,0,0,W,H,o.photoY,o.photoZ,o.photoX);
+ const pl=img(A.bigPatL),pr=img(A.bigPatR),gr=img(A.bigGrain);
+ if(B.flip)shadePat(); /* drawn here, under the word */
  // the big word: fills the width the way the PSD's GOAT does (cap height 719px); two lines share the height; never wider than the safe area
  const L=bigLines(o),f={fam:'"LamaSans-BlackCondensed","LamaSans-BlackExpanded",sans-serif',w:900,st:'normal'},k=bigV(ar?'ar':'en','ts')/100*kH,MAXW=1980*W/2251/kH;
  if(L.length){c.direction=ar?'rtl':'ltr';setF(c,f,1000);const capRef=c.measureText(ar?'ب':'H').actualBoundingBoxAscent||700;
@@ -1132,10 +1134,11 @@ function drawBig(c,o,size){
   L.forEach((ln,i)=>{y+=ms[i].actualBoundingBoxAscent;c.fillText(ln,W/2-(ms[i].actualBoundingBoxRight-ms[i].actualBoundingBoxLeft)/2,y);y+=ms[i].actualBoundingBoxDescent+gap;});c.direction='ltr';}
  const cs=bigCutSrc(),pc=cs&&img(cs);if(pc)cover(c,pc,0,0,W,H,o.photoY,o.photoZ,o.photoX); // the player in front of the text
  // bottom shade (from the PSD's gradient rectangle)
- {const y0=H-950*kH,g=c.createLinearGradient(0,y0,0,H),st=[0,13,42,70,96,119,143,164,183,201,216];st.forEach((a,i)=>g.addColorStop(i/10,`rgba(0,0,0,${a/255})`));c.fillStyle=g;c.fillRect(0,y0,W,H-y0);}
- // pattern lines (overlay at 29%) and film grain (overlay)
- const pl=img(A.bigPatL),pr=img(A.bigPatR),gr=img(A.bigGrain);
- c.save();c.globalCompositeOperation='overlay';c.globalAlpha=74/255;if(pl)c.drawImage(pl,0,H-1362*kH,937*kH,1362*kH);if(pr)c.drawImage(pr,W-1312*kH,H-393*kH,1312*kH,393*kH);c.restore();
+ function shadePat(){ {const FL=!!B.flip; /* test: shade + pattern at the top instead of the bottom */ c.save();if(FL){c.translate(0,H);c.scale(1,-1);}
+  const y0=H-950*kH,g=c.createLinearGradient(0,y0,0,H),st=[0,13,42,70,96,119,143,164,183,201,216];st.forEach((a,i)=>g.addColorStop(i/10,`rgba(0,0,0,${a/255})`));c.fillStyle=g;c.fillRect(0,y0,W,H-y0);c.restore();}
+ // pattern lines (overlay at 29%)
+ c.save();if(B.flip){c.translate(0,H);c.scale(1,-1);}c.globalCompositeOperation='overlay';c.globalAlpha=74/255;if(pl)c.drawImage(pl,0,H-1362*kH,937*kH,1362*kH);if(pr)c.drawImage(pr,W-1312*kH,H-393*kH,1312*kH,393*kH);c.restore();};
+ if(!B.flip)shadePat(); /* test option B.flip: shade + pattern at the top, drawn under the word */
  if(gr){c.save();c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H);c.restore();}
  const rl=img(A.rsl);if(rl){const lw=227*kH*(S169?1.6:1),lh=202*kH*(S169?1.6:1),LX=S169?(B.lx169??(ar?3:97)):(B.lx??50),LY=S169?(B.ly169??94):(B.ly??96);contain(c,rl,lw/2+(W-lw)*(LX/100),lh/2+(H-lh)*(LY/100),lw,lh);} /* 16:9: logo starts in the bottom corner */
 }
@@ -1467,7 +1470,7 @@ const BQ_COL={rsl:'#3F5378',nas:'#FFDB00',hil:'#002CE5',ahl:'#009753',qad:'#E21B
 function bqCol(id){if(BQ_COL[id])return BQ_COL[id];const t=team(id);return (t&&t.color)||'#3F5378';}
 const BQ_F={black:{fam:'"LamaSans-BlackCondensed",sans-serif',w:900,st:'normal'},med:{fam:'"LamaSans-MediumCondensed",sans-serif',w:500,st:'normal'},
  bold:{fam:'"RSL-Bold","LamaSans-Regular",sans-serif',w:700,st:'normal'},reg:{fam:'"LamaSans-Regular",sans-serif',w:400,st:'normal'}};
-function bqGeo(size){const S=size==='169',W=S?3840:2251,H=S?2160:2813,k=S?1.12:1;return {W,H,k,S,cx:W/2,B:y=>H-(2813-y)*k+(S?330:0),maxW:S?2900:1900}; /* 16:9: text sits lower (the logo goes to the corner) */}
+function bqGeo(size){const S=size==='169',W=S?3840:2251,H=S?2160:2813,k=S?1.12:1;return {W,H,k,S,cx:W/2,B:y=>H-(2813-y)*k+(S?290:0),maxW:S?2900:1900}; /* 16:9: text sits lower (the logo goes to the corner) */}
 function lsp(c,em,size){try{c.letterSpacing=(em*size)+'px';}catch(e){}}
 // word-wrap honouring typed line breaks
 function wrapLines(c,text,maxW){const out=[];String(text||'').split(/\n/).forEach(par=>{const w=par.trim().split(/\s+/).filter(Boolean);let line='';
@@ -1475,10 +1478,10 @@ function wrapLines(c,text,maxW){const out=[];String(text||'').split(/\n/).forEac
 function bqBase(c,o,G,key,shadeFrom){const {W,H,k}=G;c.direction='ltr';c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  const ph=img(photoSrc(key));if(ph)cover(c,ph,0,0,W,H,o.photoY,o.photoZ,o.photoX);
  const y0=W>3000?H*0.42:G.B(shadeFrom),g=c.createLinearGradient(0,y0,0,W>3000?H:y0+(2813-shadeFrom+21)*k); /* 16:9: the shade starts lower so more of the photo shows */ [1,40,77,112,142,171,196,218,236,248,248].forEach((a,i)=>g.addColorStop(i/10,`rgba(0,0,0,${a/255})`));c.fillStyle=g;c.fillRect(0,y0,W,H-y0);
- const pt=img(A.bqPat),gr=img(A.bigGrain);c.save();c.globalCompositeOperation='overlay';c.globalAlpha=74/255;
- if(pt){const pw=2251*k,ph2=1017*k;c.drawImage(pt,G.cx-pw/2,H-ph2,pw,ph2);if(W>3000){c.drawImage(pt,G.cx-pw/2-pw*0.82,H-ph2,pw,ph2);c.drawImage(pt,G.cx+pw/2-pw*0.18,H-ph2,pw,ph2);}}c.restore();
+ const pt=img(A.bqPat),gr=img(A.bigGrain);c.save();c.globalCompositeOperation='overlay';c.globalAlpha=0.12; /* league pattern kept very subtle */
+ if(pt){const pw=2251*k,ph2=1017*k;c.drawImage(pt,G.cx-pw/2,H-ph2,pw,ph2);}c.restore();
  if(gr){c.save();c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(gr,'repeat');c.fillRect(0,0,W,H);c.restore();}
- const rl=img(A.rsl);if(rl){if(G.S){const D=key==='brk'?O.brk:O.quote,lw=227*k*1.25,lh=202*k*1.25,m=130,left=(D.lc||(o.lang==='ar'?'l':'r'))==='l';contain(c,rl,left?m+lw/2:W-m-lw/2,m+lh/2,lw,lh);} /* 16:9: logo in a top corner, left or right */ else contain(c,rl,G.cx,G.B(2600),227*k,202*k);}}
+ const rl=img(A.rsl);if(rl){if(G.S){const D=key==='brk'?O.brk:O.quote,lw=227*k,lh=202*k,m=130,left=(D.lc||(o.lang==='ar'?'l':'r'))==='l';contain(c,rl,left?m+lw/2:W-m-lw/2,m+lh/2,lw,lh);} /* 16:9: logo in a top corner, left or right */ else contain(c,rl,G.cx,G.B(2600),227*k,202*k);}}
 function drawBrk(c,o,size){const G=bqGeo(size),{k,cx}=G,ar=o.lang==='ar',D=O.brk,L=D[ar?'ar':'en']||{};bqBase(c,o,G,'brk',1371);
  const col=bqCol(D.c),TS=(D.ts||100)/100;c.direction=ar?'rtl':'ltr';
  // headline: 146px Medium Condensed, up to 3 lines (shrinks to fit); the last line sits where the PSD's second line is
@@ -1826,7 +1829,7 @@ $('#o-lang').onchange=e=>setLang(e.target.value,true); // quick switch for this 
 // Arabic layouts are mirrored, so Arabic starts from the English setting mirrored; on Player stats the box moves left in Arabic,
 // so the photo starts zoomed with the player shifted right, clear of the box. Per-player photos are kept per language the same way.
 function photoDefault(tpl,lang){const st=(O.pstore||{});const en=st[tpl+'|en'];
- const D0={stat:{y:33,z:150,x:65},big169:{y:10,z:100,x:50},brk:{y:30,z:100,x:47},quote:{y:30,z:100,x:47},brk169:{y:13,z:175,x:50},quote169:{y:4,z:175,x:50},achA169:{y:8,z:100,x:50},achB169:{y:8,z:100,x:50}},DA={stat:{y:33,z:150,x:28}};if(lang!=='ar')return {...(D0[tpl]||{y:30,z:100,x:50})};if(!en&&DA[tpl])return {...DA[tpl]};
+ const D0={stat:{y:33,z:150,x:65},big169:{y:10,z:100,x:50},brk:{y:30,z:100,x:47},quote:{y:30,z:100,x:47},brk169:{y:24,z:145,x:50},quote169:{y:24,z:145,x:50},achA169:{y:8,z:100,x:50},achB169:{y:8,z:100,x:50}},DA={stat:{y:33,z:150,x:28}};if(lang!=='ar')return {...(D0[tpl]||{y:30,z:100,x:50})};if(!en&&DA[tpl])return {...DA[tpl]};
  const b=en||D0[tpl]||{y:30,z:100,x:50};return {...b,x:100-b.x};}
 function syncPhotoKey(){const lang=O.lang==='ar'?'ar':'en',key=O.tpl+'|'+lang;O.pstore=O.pstore||{};
  if(O._pk!==key){if(O._pk)O.pstore[O._pk]={y:O.photoY,z:O.photoZ,x:O.photoX};const v=O.pstore[key]||photoDefault(O.tpl,lang);O.photoY=v.y;O.photoZ=v.z;O.photoX=v.x;O._pk=key;}
