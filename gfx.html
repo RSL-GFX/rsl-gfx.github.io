@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797727800">
+<meta name="rsl-build" content="1797767400">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -56,7 +56,7 @@ nav button.on{background:#fff;color:#000}
 main{padding:28px;max-width:1560px;margin:0 auto}
 .view{display:none}.view.on{display:block}
 #v-studio.on{display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start}
-@media (max-width:900px){#v-studio.on{grid-template-columns:1fr}main{padding:16px}.top{padding:12px 16px;gap:14px}}
+@media (max-width:900px){#v-studio.on{grid-template-columns:1fr}main{padding:16px}.top{padding:12px 16px;gap:14px}.top #build{order:5}}
 
 /* panels */
 .panel{background:linear-gradient(160deg,var(--panel2),var(--panel) 60%);border:1px solid var(--line);border-radius:22px;padding:20px}
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 19 Dec 23:15</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 20 Dec 14:50</small>
 </header>
 
 <main>
@@ -803,8 +803,8 @@ function drawCard(c,m,mode,S_,ar){
  txt(c,nm(Rt),half+half/2,S_.nameBase,FT.card,S_.nameSize*(ar?1.12:1),nameCol(Rt),'center','alphabetic',half-26);
  if(mode==='results'&&isPlayed(m)){c.direction='ltr';
   const sz=S_.scoreSize,col=vgrad(c,S_.scoreBase-sz*0.7,S_.scoreBase,'#ffffff','#c9ccd3');
-  txt(c,String(ar?m.as:m.hs),S_.hx,S_.scoreBase,FT.score,sz,col,'center');
-  txt(c,String(ar?m.hs:m.as),S_.ax,S_.scoreBase,FT.score,sz,col,'center');
+  txt(c,String(ar?m.as:m.hs),S_.hx,S_.scoreBase,FT.num,sz,col,'center'); // upright Expanded Numbers (not italic)
+  txt(c,String(ar?m.hs:m.as),S_.ax,S_.scoreBase,FT.num,sz,col,'center');
   const [dx,dy,dw,dh]=S_.dash;rr(c,dx,dy,dw,dh,4);c.fillStyle='#e9ebef';c.fill();
  }else if(S_.cityBase){
   if(S_.fix){ // Day fixtures: city, kick-off time, then the stadium (Lama Sans, up to two lines)
@@ -858,9 +858,9 @@ function drawDay(c,o,mode){
   o.title||(ar?(mode==='fixtures'?`الجولة ${o.mw}`:'النتائج'):(mode==='fixtures'?`MW ${o.mw}`:'RESULTS')),
   ar?(o.dayLabel||weekdayAr(o.day)||''):(o.dayLabel||weekday(o.day)||'').toUpperCase(),3163);
  const ms=dayMatches(o);const n=ms.length;if(!n)return;const S_=SPEC_DAY;
- // Adaptive: 4 matches = PSD size; 3 = +20%, 2 (or 1) = +30%; 5+ shrink to fit.
+ // Adaptive: 4 matches = PSD size; 3 = +20%, 2 (or 1) = +25%; 5+ shrink to fit.
  const full=4*S_.w+3*CD.gap,row=n*S_.w+(n-1)*CD.gap;
- const k=n>4?full/row:({1:1.3,2:1.3,3:1.2,4:1})[n];
+ const k=n>4?full/row:({1:1.25,2:1.25,3:1.2,4:1})[n];
  const total=row*k,x0=(CD.W-total)/2,top=Math.max(3290,CD.top-(510*k-510)/2);
  ms.forEach((m,i)=>{const p=ar?n-1-i:i;c.save();c.translate(x0+p*(S_.w+CD.gap)*k,top);c.scale(k,k);
   const BH=mode==='fixtures'?585:510;rr(c,0,0,S_.w,BH,S_.r);c.fillStyle='rgba(255,255,255,0.055)';c.fill();drawCard(c,m,mode,S_,ar);c.restore();});
