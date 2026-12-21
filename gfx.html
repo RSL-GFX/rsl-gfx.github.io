@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797895200">
+<meta name="rsl-build" content="1797895800">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 21 Dec 22:30</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 21 Dec 22:35</small>
 </header>
 
 <main>
@@ -1259,7 +1259,7 @@ function drawHat(c,o){
   const lab=hatTab(P,o.lang).trim();if(lab){const ty=y0+BH-87;
    setF(c,ar?FT.arTitle:FT.title,50);const tw=Math.max(231,c.measureText(lab).width*(ar?1:1.066)+80);
    c.save();if(ar){c.translate(W,0);c.scale(-1,1);}
-   if(tab){c.drawImage(tab,0,0,170,87,1,ty,tw-60,87);c.drawImage(tab,170,0,61,87,tw-59,ty,61,87);}else{rr(c,1,ty,tw,87,[0,20,0,0]);c.fillStyle='#0d121c';c.fill();}
+   tabArt(c,tw,ty);
    c.restore();
    const g2=vgrad(c,ty+34,ty+70,'#ffffff','#dfe7f7');
    if(ar){c.direction='rtl';txt(c,lab,W-22,ty+70,FT.arTitle,46,g2,'right','alphabetic',tw-50);c.direction='ltr';}
@@ -1269,9 +1269,17 @@ function drawHat(c,o){
  const rl=img(A.rsl),lp=hatLogo();if(rl)contain(c,rl,56+(W-112)*lp.x/100,50+(H-100)*lp.y/100,111,99);
 }
 /* ---- Players (2 to 5): one photo frame per player, the MW tab in the corner of each frame, the RSL logo. Arabic is the mirror. ---- */
+// MW / corner tab art (231 x 87). Its outer column and bottom row are half-transparent, which showed the photo as a thin line at the frame edge:
+// skip them and start the art exactly on the edge (it used to start 1 px in).
+function tabArt(c,tw,y){const t=img(A.tabMW);if(!t){rr(c,0,y,tw,87,[0,20,0,0]);c.fillStyle='#0d121c';c.fill();return;}
+ // built once per width on its own canvas at whole pixels, so the two pieces meet without a seam
+ const w=Math.max(62,Math.round(tw)),key=w+'|'+t.src;let cv=TAB_CACHE.get(key);
+ if(!cv){cv=document.createElement('canvas');cv.width=w;cv.height=87;const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(t,1,0,169,86,0,0,w-61,87);x.drawImage(t,170,0,61,86,w-61,0,61,87);TAB_CACHE.set(key,cv);}
+ c.drawImage(cv,0,y,tw,87);}
+const TAB_CACHE=new Map();
 function luTab(c,lab,fx,fw,yb,ar,k){const tab=img(A.tabMW);setF(c,ar?FT.arTitle:FT.title,50);let tw=Math.max(231,c.measureText(lab).width*(ar?1:1.066)+80);
  const s=Math.min(k,(fw-12)/tw);c.save();c.translate(ar?fx+fw:fx,yb);c.scale(ar?-s:s,s); // local: tab bottom-left at (0,0), mirrored for Arabic
- if(tab){c.drawImage(tab,0,0,170,87,1,-87,tw-60,87);c.drawImage(tab,170,0,61,87,tw-59,-87,61,87);}else{rr(c,1,-87,tw,87,[0,20,0,0]);c.fillStyle='#0d121c';c.fill();}
+ tabArt(c,tw,-87);
  c.restore();c.save();c.translate(ar?fx+fw:fx,yb);c.scale(s,s);const g2=vgrad(c,-53,-17,'#ffffff','#dfe7f7');
  if(ar){c.direction='rtl';txt(c,lab,-22,-17,FT.arTitle,46,g2,'right','alphabetic',tw-50);c.direction='ltr';}
  else{c.translate(22,-16);c.scale(1.066,1);txt(c,lab,0,0,FT.title,50,g2,'left','alphabetic',(tw-50)/1.066);}c.restore();}
@@ -1542,12 +1550,12 @@ function drawThumb(c,o){
 }
 /* ---- Scores (2match psd, 1080 x 1350 at 2x): one photo per match stacked top to bottom, each with the score bar at the bottom and a
    corner tab at the top (left, right, left...). Scores are typed by hand. Bar coordinates are the PSD's at 2x, local to a 1350-tall frame ---- */
-function scTab(c,lab,right,y0,s){const W=2160,tab=img(A.tabMW),ar=O.lang==='ar';setF(c,ar?FT.arTitle:FT.title,50);const tw=Math.max(231,c.measureText(lab).width*(ar?1:1.066)+80);
+function scTab(c,lab,right,y0,s){const W=2160,ar=O.lang==='ar',FS=ar?40:44,PAD=44;setF(c,ar?FT.arTitle:FT.title,FS);const tw=Math.max(231,c.measureText(lab).width*(ar?1:1.066)+PAD+56); // 44 before the text, 56 after it (the rounded end)
  c.save();c.translate(right?W:0,y0);c.scale(right?-s:s,-s); // the bottom-left MW tab, flipped so it hangs from the top edge
- if(tab){c.drawImage(tab,0,0,170,87,1,-87,tw-60,87);c.drawImage(tab,170,0,61,87,tw-59,-87,61,87);}else{rr(c,1,-87,tw,87,[0,20,0,0]);c.fillStyle='#0d121c';c.fill();}
- c.restore();c.save();c.translate(right?W:0,y0);c.scale(s,s);const g2=vgrad(c,16,52,'#ffffff','#dfe7f7'),x=right?-22:22,al=right?'right':'left';
- if(ar){c.direction='rtl';txt(c,lab,x,52,FT.arTitle,46,g2,al,'alphabetic',tw-50);c.direction='ltr';}
- else{c.translate(x,52);c.scale(1.066,1);txt(c,lab,0,0,FT.title,50,g2,al,'alphabetic',(tw-50)/1.066);}c.restore();}
+ tabArt(c,tw,-87);
+ c.restore();c.save();c.translate(right?W:0,y0);c.scale(s,s);const BL=59,g2=vgrad(c,BL-32,BL,'#ffffff','#dfe7f7'),x=right?-PAD:PAD,al=right?'right':'left'; // text ink centred in the 87-tall tab
+ if(ar){c.direction='rtl';txt(c,lab,x,BL+2,FT.arTitle,FS,g2,al,'alphabetic',tw-PAD-56);c.direction='ltr';}
+ else{c.translate(x,BL);c.scale(1.066,1);txt(c,lab,0,0,FT.title,FS,g2,al,'alphabetic',(tw-PAD-56)/1.066);}c.restore();}
 function drawSc(c,o){
  const W=2160,H=2700,ar=o.lang==='ar',D=O.sc,N=Math.min(4,Math.max(2,+D.n||2)),k={2:1,3:0.86,4:0.74}[N];c.direction='ltr';
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
