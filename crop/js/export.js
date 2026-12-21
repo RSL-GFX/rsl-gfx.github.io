@@ -1,5 +1,5 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect } from './core.js?v=1797883962';
+import { FORMATS, cropRect } from './core.js?v=1797886361';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
 export async function exportEdit({ file, clips, fmt, framing, onProgress, isCancelled }) {

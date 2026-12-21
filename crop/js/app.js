@@ -1,5 +1,5 @@
-import * as C from './core.js?v=1797883962';
-import { exportEdit } from './export.js?v=1797883962';
+import * as C from './core.js?v=1797886361';
+import { exportEdit } from './export.js?v=1797886361';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -40,7 +40,7 @@ $('#newBtn').onclick = () => { pause(); view('start'); };
 $('#cancel').onclick = () => { stopWorker(); view(S ? 'ed' : 'start'); };
 function stopWorker() { if (worker) { worker.terminate(); worker = null; } }
 
-const STEPS = [['scan', 'Reading the video and finding camera cuts']];
+const STEPS = [['load', 'Loading the ball finder'], ['scan', 'Finding the ball and the camera cuts'], ['fine', 'Checking the fast moments again']];
 $('#steps').innerHTML = STEPS.map(([k, t]) => `<div class="step" data-s="${k}"><i></i><span>${t}</span><small></small></div>`).join('');
 function step(k, st, info = '') { const el = document.querySelector(`.step[data-s="${k}"]`); el.className = 'step ' + st; el.querySelector('small').textContent = info; }
 const bar = p => $('#bar').style.width = Math.round(C.clamp(p, 0, 1) * 100) + '%';
@@ -53,18 +53,22 @@ function run(url, msg, on) {
     worker.postMessage(msg);
   });
 }
+async function hasGPU() { try { return !!(navigator.gpu && await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })); } catch (e) { return false; } }
+function eta(t0, p) { if (p < 0.05 || Date.now() - t0 < 2000) return ''; const s = Math.round((Date.now() - t0) / p * (1 - p) / 1000); return s > 0 ? ` · ~${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left` : ''; }
 async function open(file) {
   pause(); stopWorker(); $('#warn').textContent = '';
   view('prog'); $('#progTitle').textContent = file.name; STEPS.forEach(([k]) => step(k, '')); bar(0);
   try {
-    let info = null; const thumbs = [];
-    step('scan', 'on');
-    const { cuts } = await run('./scan-worker.js', { file }, d => {
+    let info = null, why = '', t0 = 0; const thumbs = [], pct = p => Math.round(p * 100) + '%';
+    step('load', 'on');
+    const { cuts, samples } = await run('./track-worker.js', { file, model: new URL('../models/ball-finder.onnx?v=1', import.meta.url).href, gpu: await hasGPU() }, d => {
       if (d.type === 'info') info = d; else if (d.type === 'thumb') thumbs.push(d);
-      else if (d.type === 'progress') { bar(d.done); step('scan', 'on', Math.round(d.done * 100) + '%'); }
+      else if (d.type === 'load') { bar(d.done); step('load', 'on', d.done < 1 ? pct(d.done) + ', first time only' : 'starting'); }
+      else if (d.type === 'ready') { why = d.track ? '' : 'nogpu'; step('load', d.track ? 'done' : 'err', d.track ? '' : 'not available here'); step('scan', 'on'); bar(0); t0 = Date.now(); }
+      else if (d.type === 'progress') { bar(d.done); step('scan', d.done < 1 ? 'on' : 'done', d.done < 1 ? pct(d.done) + eta(t0, d.done) : ''); if (d.done === 1 && !why) { step('fine', 'on'); bar(0); t0 = Date.now(); } }
+      else if (d.type === 'progress2') { bar(d.done); step('fine', 'on', pct(d.done) + eta(t0, d.done)); }
     });
-    step('scan', 'done');
-    const samples = []; // ball and player detections go here once the detector is in
+    step('fine', 'done');
     const framing = new C.Framing(info.W, info.H, info.duration, cuts, samples);
     framing.follow = framing.hasBall;
     S = { file, name: file.name.replace(/\.[^.]+$/, ''), W: info.W, H: info.H, duration: info.duration, thumbs, framing, clips: [C.newClip(0, info.duration)], undo: [] };
@@ -72,6 +76,7 @@ async function open(file) {
     if (vid.src) URL.revokeObjectURL(vid.src);
     vid.src = URL.createObjectURL(file);
     $('#edTitle').textContent = S.name; $('#zoom').value = 1;
+    S.note = framing.hasBall ? '' : why ? 'Ball tracking needs the graphics card. Open this page in Chrome on a computer. You can still frame by hand.' : 'The ball was not found in this video, so frame it by hand.';
     view('ed'); setMode(); setFmt(fmt); renderTimeline(); seek(0);
   } catch (e) { console.error(e); view('start'); $('#warn').textContent = e.message || String(e); }
 }
@@ -87,8 +92,9 @@ document.querySelectorAll('#fmt button').forEach(b => b.onclick = () => setFmt(b
 function setMode() {
   const f = S && S.framing, ball = !!(f && f.follow);
   document.querySelectorAll('#mode button').forEach(b => { const on = b.dataset.v === (ball ? 'ball' : 'manual'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = b.dataset.v === 'ball' && !!f && !f.hasBall; });
+  $('#edNote').textContent = S && S.note || '';
   $('#modeHint').textContent = ball ? 'The frame follows the ball. If it drifts, drag the white frame on the original at that moment.' : 'Drag the white frame on the original. Each drag adds a framing point, and the frame glides between points.';
-  $('#legend').innerHTML = (ball ? '<span><i style="background:var(--green)"></i>Ball found</span><span><i style="background:var(--orange)"></i>Ball hidden, check the framing</span>' : '') + '<span><i style="background:var(--gold);width:8px;height:8px;transform:rotate(45deg);border-radius:1px"></i>Your framing points</span>';
+  $('#legend').innerHTML = (ball ? '<span><i style="background:var(--green)"></i>Ball found</span><span><i style="background:var(--sky)"></i>Close-up, follows the player</span><span><i style="background:var(--orange)"></i>Ball not clear, check the framing</span>' : '') + '<span><i style="background:var(--gold);width:8px;height:8px;transform:rotate(45deg);border-radius:1px"></i>Your framing points</span>';
 }
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { if (!S) return; const f = b.dataset.v === 'ball'; if (f === S.framing.follow) return; pushUndo(); S.framing.follow = f; S.framing.keys = []; setMode(); renderTimeline(); draw(); });
 
@@ -188,7 +194,7 @@ function renderTimeline(keepScale) {
     box.append(el);
     if (S.framing.follow) {
       const tr = document.createElement('canvas'); tr.className = 'track'; tr.style.left = x + 1 + 'px'; tr.width = cv.width; tr.height = 6; const tg = tr.getContext('2d');
-      for (let q = 0; q < tr.width; q += 2) { tg.fillStyle = S.framing.seenAt(c.in + q / pps) ? '#72B52B' : '#F3972A'; tg.fillRect(q, 0, 2, 6); } box.append(tr);
+      for (let q = 0; q < tr.width; q += 2) { tg.fillStyle = { ball: '#72B52B', close: '#709BCE', lost: '#F3972A' }[S.framing.seenAt(c.in + q / pps)]; tg.fillRect(q, 0, 2, 6); } box.append(tr);
     }
     for (const k of S.framing.keys) if (k.t >= c.in && k.t < c.out) { const b = document.createElement('button'); b.className = 'keyd'; b.title = 'Framing point'; b.style.left = (off + k.t - c.in) * pps + 'px'; const T = off + k.t - c.in; b.onclick = () => { pause(); seek(T + 1e-4); }; box.append(b); }
     off += c.out - c.in;
