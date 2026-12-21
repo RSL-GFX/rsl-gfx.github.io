@@ -90,10 +90,11 @@ export function linkBall(samples, o = {}) {
     known.set(c, far > 0.08); return far > 0.08;
   };
   const flat = b => b.w * 16 > b.h * 9 * 1.9; // a painted dot is seen from the side: much wider than tall
-  const N = [], per = samples.map(() => []); let ppl = [], older = [];
+  const N = [], per = samples.map(() => []); let ppl = {}, older = {}; // the last people seen, and those before
+  const carry = (list, from, k) => from === k ? list : list.map(q => { const [x, y] = move(link(from, k, k), q.x, q.y); return { ...q, x, y }; }); // where they stand once the camera has moved on
   samples.forEach((s, k) => {
-    if (s.people && s.people.length) { older = ppl; ppl = s.people; } const add = n => { N.push(n); per[k].push(n); };
-    const lone = (s.spots || []).filter(b => !logo(b)), used = new Set(), crowd = [...ppl, ...older], body = c => crowd.some(q => Math.abs(c.x - q.x) < q.w * 0.6 + 0.004 && Math.abs(c.y - q.y) < q.h * 0.55 + 0.004);
+    if (s.people && s.people.length) { older = ppl; ppl = { k, list: s.people }; } const add = n => { N.push(n); per[k].push(n); };
+    const lone = (s.spots || []).filter(b => !logo(b)), used = new Set(), crowd = [ppl, older].flatMap(g => g.list ? carry(g.list, g.k, k) : []), body = c => crowd.some(q => Math.abs(c.x - q.x) < q.w * 0.6 + 0.004 && Math.abs(c.y - q.y) < q.h * 0.55 + 0.004);
     for (const b of s.balls) if (!logo(b)) {
       const q = lone.find(c => Math.hypot(c.x - b.x, (c.y - b.y) * 0.56) < 0.006); if (q) used.add(q);
       add({ k, t: s.t, x: b.x, y: b.y, p: b.p, r: b.w && b.h ? b.w * 16 / (b.h * 9) : 1, g: b.grass ?? 1, seen: true, spot: !!q, flat: !!q && flat(q), body: body(b) });

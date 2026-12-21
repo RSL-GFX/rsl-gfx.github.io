@@ -1,7 +1,7 @@
-import * as C from './core.js?v=1797896121';
-import { exportEdit, loadBug } from './export.js?v=1797896121';
-import { track, stop, warmUp } from './tracker.js?v=1797896121';
-import * as D from './drafts.js?v=1797896121';
+import * as C from './core.js?v=1797897334';
+import { exportEdit, loadBug } from './export.js?v=1797897334';
+import { track, stop, warmUp } from './tracker.js?v=1797897334';
+import * as D from './drafts.js?v=1797897334';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -41,7 +41,7 @@ $('#file').onchange = e => { const f = [...e.target.files]; e.target.value = '';
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); const f = [...e.dataTransfer.files].filter(isVideo); if (!f.length || exporting || $('#gate')) return; if (S && now === 'ed') add(f); else open(f); });
-$('#addBtn').onclick = () => { pause(); $('#file').click(); };
+$('#addBtn').onclick = $('#addTile').onclick = () => { pause(); $('#file').click(); };
 $('#newBtn').onclick = () => { pause(); close(); view('start'); };
 function close() { stop(); if (S) for (const v of S.videos) { v.el.pause(); URL.revokeObjectURL(v.el.src); v.el.removeAttribute('src'); v.el.load(); v.el.remove(); } S = null; busy(null); }
 function load(file, saved = null) { // every video gets its own player, so the next one is ready when the playhead reaches it
@@ -218,7 +218,7 @@ addEventListener('keydown', e => {
 
 // ---------- timeline ----------
 let pps = 50;
-function scale() { const w = $('#tl').clientWidth - 28; pps = Math.max(2, w / Math.max(1, C.totalLen(S.clips))) * +$('#zoom').value; }
+function scale() { const w = $('#tl').clientWidth - 28 - 90; pps = Math.max(2, w / Math.max(1, C.totalLen(S.clips))) * +$('#zoom').value; }
 function renderTimeline(keepScale) {
   if (!S) return; if (!keepScale) scale();
   const box = $('#tlIn'), total = C.totalLen(S.clips); box.style.width = total * pps + 'px';
@@ -279,7 +279,7 @@ addEventListener('resize', () => { if (S) { renderTimeline(); draw(); } });
 // ---------- download ----------
 async function download(list) {
   if (!S || exporting || waiting()) return; pause(); exporting = true; cancelExport = false;
-  const lock = ['#dl', '#dlAll', '#newBtn', '#addBtn', '#left', '#right', '#saveBtn', '#draftsBtn', '#split', '#del', '#undo', '#play', '#delKey']; lock.forEach(s => $(s).disabled = true); $('#stopDl').hidden = false;
+  const lock = ['#dl', '#dlAll', '#newBtn', '#addBtn', '#addTile', '#left', '#right', '#saveBtn', '#draftsBtn', '#split', '#del', '#undo', '#play', '#delKey']; lock.forEach(s => $(s).disabled = true); $('#stopDl').hidden = false;
   try {
     for (const f of list) {
       const L = C.FORMATS[f].label;

@@ -1,5 +1,5 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect } from './core.js?v=1797896121';
+import { FORMATS, cropRect } from './core.js?v=1797897334';
 const load = () => import('../../crop/js/vendor/mediabunny.min.mjs');
 
 // The SPL bug: one full-size transparent PNG per format, already in the right place.
