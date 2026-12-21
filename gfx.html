@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797767400">
+<meta name="rsl-build" content="1797893400">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 20 Dec 14:50</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 21 Dec 22:10</small>
 </header>
 
 <main>
@@ -334,6 +334,10 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
         <label class="f"><span>Box size</span><select id="o-hatsize"><option value="l">Large</option><option value="m">Medium (10% smaller)</option><option value="s">Small (20% smaller)</option></select></label>
         <div class="pc"><span class="pc-l">RSL logo position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-hatlogo-y" min="0" max="100" value="0" aria-label="Move the logo up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" id="o-hatlogo-x" min="0" max="100" value="100" aria-label="Move the logo left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
         <div id="o-hat-players"></div>
+      </div>
+      <div id="o-sc-wrap">
+        <label class="f"><span>Matches</span><select id="o-scn"><option value="2">2 matches</option><option value="3">3 matches</option><option value="4">4 matches</option></select></label>
+        <div id="o-sc-matches"></div>
       </div>
       <div id="o-gs-wrap">
         <label class="f"><span>Stat</span><select id="o-gsstat"><option value="goals">Top scorers (goals)</option><option value="assists">Top assists</option><option value="cs">Top clean sheets</option></select></label>
@@ -585,9 +589,9 @@ async function resizeImage(file,max,type,q){const src=await readFile(file);const
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL(type||'image/png',q||0.9);}
 const A={tableBg:'assets/table_bg.jpg',rsl:'assets/rsl_logo.png',panel:'assets/panel_day.jpg',panelMW:'assets/panel_mw.jpg',
  ftBox:'assets/ft_box.png',ftBoxTall:'assets/ft_box_tall.png',
- panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',gwBSF:'assets/gotw_bsf.png',gwOfWeek:'assets/gotw_ofweek.png',gwAr_goal:'assets/gw_ar_goal.png',gwAr_save:'assets/gw_ar_save.png',gwAr_assist:'assets/gw_ar_assist.png',bcare:'assets/bcare.png',tabMW:'assets/tab_mw.webp',
+ panelT4:'assets/panel_top4.jpg',boxAchA:'assets/box_achA.webp',boxAchB:'assets/box_achB.webp',panelCmp:'assets/panel_cmp.jpg',panelGS:'assets/panel_gs.webp',panelThumb:'assets/panel_thumb.jpg',panelStat:'assets/panel_stat.webp',boxHat:'assets/box_hat.webp',panelGW:'assets/panel_gotw.webp',bgGW:'assets/bg_gotw.jpg',gwFull:['assets/photo_gw1.jpg','assets/photo_gw2.jpg','assets/photo_gw3.jpg'],gwTitle:'assets/gotw_title.png',gwBSF:'assets/gotw_bsf.png',gwOfWeek:'assets/gotw_ofweek.png',gwAr_goal:'assets/gw_ar_goal.png',gwAr_save:'assets/gw_ar_save.png',gwAr_assist:'assets/gw_ar_assist.png',bcare:'assets/bcare.png',tabMW:'assets/tab_mw.webp',panelSc:'assets/panel_sc.webp',
  bigPatL:'assets/big_pat_l.png',bigPatR:'assets/big_pat_r.png',bigGrain:'assets/big_grain.png',panelLive45:'assets/panel_live45.webp',bqPat:'assets/bq_pat.png',qmL:'assets/qmark_l.png',qmR:'assets/qmark_r.png',panelLive169:'assets/panel_live169.webp',
- photo:{brk:'assets/photo_stat.jpg',quote:'assets/photo_stat.jpg',big:'assets/big_photo.jpg',bigP:'assets/big_cut.webp',gw1:'assets/cut_felix.webp',gw2:'assets/cut_felix.webp',gw3:'assets/cut_felix.webp',sv1:'assets/cut_felix.webp',sv2:'assets/cut_felix.webp',sv3:'assets/cut_felix.webp',as1:'assets/cut_felix.webp',as2:'assets/cut_felix.webp',as3:'assets/cut_felix.webp',stat:'assets/photo_stat.jpg',lu1:'assets/photo_lu.jpg',lu2:'assets/photo_lu.jpg',lu3:'assets/photo_lu.jpg',lu4:'assets/photo_lu.jpg',lu5:'assets/photo_lu.jpg',hat1:'assets/photo_hat1.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
+ photo:{brk:'assets/photo_stat.jpg',quote:'assets/photo_stat.jpg',big:'assets/big_photo.jpg',bigP:'assets/big_cut.webp',gw1:'assets/cut_felix.webp',gw2:'assets/cut_felix.webp',gw3:'assets/cut_felix.webp',sv1:'assets/cut_felix.webp',sv2:'assets/cut_felix.webp',sv3:'assets/cut_felix.webp',as1:'assets/cut_felix.webp',as2:'assets/cut_felix.webp',as3:'assets/cut_felix.webp',stat:'assets/photo_stat.jpg',lu1:'assets/photo_lu.jpg',lu2:'assets/photo_lu.jpg',lu3:'assets/photo_lu.jpg',lu4:'assets/photo_lu.jpg',lu5:'assets/photo_lu.jpg',hat1:'assets/photo_hat1.jpg',sc1:'assets/photo_sc1.jpg',sc2:'assets/photo_sc2.jpg',sc3:'assets/photo_hat1.jpg',sc4:'assets/photo_hat2.jpg',hat2:'assets/photo_hat2.jpg',hat3:'assets/photo_hat3.jpg',achA:'assets/photo_achA.jpg',achB:'assets/photo_achB.jpg',achP:'assets/photo_achP.webp',cmp1:'assets/photo_cmp1.jpg',cmp2:'assets/photo_cmp2.jpg',gs:'assets/photo_gs.jpg',gs1:'assets/photo_gs.jpg',gs2:'assets/photo_gs.jpg',gs3:'assets/photo_gs.jpg',gs4:'assets/photo_gs.jpg',gs5:'assets/photo_gs.jpg',top4:'assets/photo_top4.jpg',bot4:'assets/photo_top4.jpg',thumb:'assets/photo_thumb.jpg',ft:'assets/photo_ft.jpg',dayfix:'assets/photo_fixtures.jpg',dayres:'assets/photo_results.jpg',mwfix:'assets/photo_mw_fixtures.jpg',mwres:'assets/photo_mw_results.jpg'}};
 const ASSET_V='33'; // bump when crest or template art files change so browsers don't keep old copies
 // every template image gets the version too, so an updated file always replaces the browser's old copy
 (function vers(o){for(const k in o){if(typeof o[k]==='string'&&o[k].startsWith('assets/'))o[k]+='?v='+ASSET_V;else if(o[k]&&typeof o[k]==='object')vers(o[k]);}})(A);
@@ -1535,6 +1539,35 @@ function drawThumb(c,o){
    const g=c.createLinearGradient(-240,0,240,-520);g.addColorStop(0,'#ffffff');g.addColorStop(0.45,'#f6f8fd');g.addColorStop(1,'#d6e4ff'); // white bottom-left to pale blue top-right, as in the PSD
    txt(c,String(sc),0,0,FT.num,708,g,'center','alphabetic',760/1.066);c.restore();}});
 }
+/* ---- Scores (2match psd, 1080 x 1350 at 2x): one photo per match stacked top to bottom, each with the score bar at the bottom and a
+   corner tab at the top (left, right, left...). Scores are typed by hand. Bar coordinates are the PSD's at 2x, local to a 1350-tall frame ---- */
+function scTab(c,lab,right,y0,s){const W=2160,tab=img(A.tabMW),ar=O.lang==='ar';setF(c,ar?FT.arTitle:FT.title,50);const tw=Math.max(231,c.measureText(lab).width*(ar?1:1.066)+80);
+ c.save();c.translate(right?W:0,y0);c.scale(right?-s:s,-s); // the bottom-left MW tab, flipped so it hangs from the top edge
+ if(tab){c.drawImage(tab,0,0,170,87,1,-87,tw-60,87);c.drawImage(tab,170,0,61,87,tw-59,-87,61,87);}else{rr(c,1,-87,tw,87,[0,20,0,0]);c.fillStyle='#0d121c';c.fill();}
+ c.restore();c.save();c.translate(right?W:0,y0);c.scale(s,s);const g2=vgrad(c,16,52,'#ffffff','#dfe7f7'),x=right?-22:22,al=right?'right':'left';
+ if(ar){c.direction='rtl';txt(c,lab,x,52,FT.arTitle,46,g2,al,'alphabetic',tw-50);c.direction='ltr';}
+ else{c.translate(x,52);c.scale(1.066,1);txt(c,lab,0,0,FT.title,50,g2,al,'alphabetic',(tw-50)/1.066);}c.restore();}
+function drawSc(c,o){
+ const W=2160,H=2700,ar=o.lang==='ar',D=O.sc,N=Math.min(4,Math.max(2,+D.n||2)),k={2:1,3:0.86,4:0.74}[N];c.direction='ltr';
+ c.fillStyle='#05080e';c.fillRect(0,0,W,H);
+ const pn=img(A.panelSc),rl=img(A.rsl),PT=1060;
+ for(let i=0;i<N;i++){const y0=Math.round(i*H/N),y1=Math.round((i+1)*H/N),M=D.m[i]||{},ht=team(M.h),at=team(M.a);
+  const L=ar?at:ht,R=ar?ht:at,ls=ar?M.as:M.hs,rs=ar?M.hs:M.as; // Arabic: home club on the right
+  c.save();c.beginPath();c.rect(0,y0,W,y1-y0);c.clip();
+  phCover(c,'sc'+(i+1),0,y0,W,y1-y0);
+  c.translate(W/2,y1);c.scale(k,k);c.translate(-W/2,-1350);
+  if(pn)c.drawImage(pn,445.5,PT-74.4,1269,411.5);else{rr(c,520,PT,1120,420,[67,67,0,0]);c.fillStyle='#0b0f17';c.fill();}
+  rr(c,519,PT,173,150,[67,0,0,0]);c.fillStyle=(L&&L.color)||'#444';c.fill();
+  rr(c,1468,PT,173,150,[0,67,0,0]);c.fillStyle=(R&&R.color)||'#444';c.fill();
+  const cs=t=>isTile(t,'logo')?112/TILE:112;
+  contain(c,img(logoColor(L)),605.5,PT+75,cs(L),cs(L));contain(c,img(logoColor(R)),1554.5,PT+75,cs(R),cs(R));
+  // scores: Expanded Numbers 205 px, 106.6% wide (the PSD's text transform), centred on each half
+  [[ls,817],[rs,1335.5]].forEach(([v,x])=>{c.save();c.translate(x,PT+142);c.scale(1.066,1);const gr=vgrad(c,-146,0,'#ffffff','#e3eefc');
+   txt(c,String(v??''),0,0,FT.num,205,gr,'center','alphabetic',250/1.066);c.restore();});
+  if(rl)contain(c,rl,1080,PT+76,266,236);
+  c.restore();
+  const lab=hatTab(M,o.lang).trim();if(lab)scTab(c,lab,(i%2===1)!==ar,y0,1.5*k);}
+}
 const TEMPLATES={
  table:{name:'Table',desc:'League table',W:TB.W,H:TB.H,draw:drawTable,table:true},
  mwfix:{name:'Fixtures',desc:'Matchweek or day',W:3241,H:4201,draw:(c,o)=>drawMW(c,o,'fixtures'),fix:true,mw:true},
@@ -1542,6 +1575,7 @@ const TEMPLATES={
  dayfix:{hidden:true,name:'Day fixtures',desc:'One match day',W:CD.W,H:CD.H,draw:(c,o)=>drawDay(c,o,'fixtures'),fix:true,day:true},
  dayres:{hidden:true,name:'Day results',desc:'One match day',W:CD.W,H:CD.H,draw:(c,o)=>drawDay(c,o,'results'),day:true},
  ft:{name:'Full time',desc:'Post or thumbnail',W:2160,H:2700,draw:drawFT},
+ sc:{name:'Scores',desc:'2 to 4 matches',W:2160,H:2700,draw:drawSc},
  achA:{name:'Achievement',desc:'Standout moments',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,false)},
  achB:{hidden:true,name:'Achievement',desc:'Player in front',W:1080,H:1350,draw:(c,o)=>drawAch(c,o,true)},
  big:{name:'Big text',desc:'Word behind the player',W:2251,H:2813,draw:(c,o)=>drawBig(c,o,'45')},
@@ -1586,7 +1620,7 @@ function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.
 
 /* ============ studio UI ============ */
 const LANG={pref:lsGet('rsl-lang')==='ar'?'ar':'en'}; // graphics language chosen in the top bar
-const O={brk:{c:'nas',ts:100,en:{t:'BREAKING NEWS',h:'Type the headline here,\nup to three lines'},ar:{t:'خبر عاجل',h:'اكتب الخبر هنا\nحتى ثلاثة أسطر'}},quote:{c:'nas',ts:100,en:{q:'QUOTE GOES HERE',n:'PLAYER NAME',x:'ON THE TOPIC'},ar:{q:'اكتب الاقتباس هنا',n:'اسم اللاعب',x:'عن الموضوع'}},live:{m:'',lab:{}},lu:{n:5,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:13},ar:{t:'الأسطورة',ts:100,ty:11},ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
+const O={sc:{n:2,m:[{h:'ahl',a:'nas',hs:'2',as:'2',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'ahl',a:'nas',hs:'2',as:'2',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'hil',a:'itt',hs:'1',as:'0',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'qad',a:'ett',hs:'3',as:'1',tab:{en:'MW 12',ar:'الجولة 12'}}]},brk:{c:'nas',ts:100,en:{t:'BREAKING NEWS',h:'Type the headline here,\nup to three lines'},ar:{t:'خبر عاجل',h:'اكتب الخبر هنا\nحتى ثلاثة أسطر'}},quote:{c:'nas',ts:100,en:{q:'QUOTE GOES HERE',n:'PLAYER NAME',x:'ON THE TOPIC'},ar:{q:'اكتب الاقتباس هنا',n:'اسم اللاعب',x:'عن الموضوع'}},live:{m:'',lab:{}},lu:{n:5,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:13},ar:{t:'الأسطورة',ts:100,ty:11},ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
  rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 Object.defineProperty(O,'gotw',{get(){return O.gwSets[O.gwCat];},enumerable:true}); // the names, clubs and matchweek of the chosen category
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
@@ -1602,8 +1636,8 @@ function renderStudio(){
  $('#o-mw').innerHTML=`<option value="auto">Automatic (MW ${mw})</option>`+mwList().map(m=>`<option value="${m}" ${String(m)===String(O.mw)?'selected':''}>Matchweek ${m}</option>`).join('');
  const days=mwDays(mw);const rd=resolvedDay(mw);
  $('#o-day').innerHTML=`<option value="auto">Automatic (${esc(weekday(rd))} ${esc(rd||'')})</option>`+days.map(d=>{const n=mwMatches(mw).filter(m=>m.date===d).length;return `<option value="${d}" ${d===O.day?'selected':''}>${weekday(d)} ${d} · ${n} match${n>1?'es':''}</option>`}).join('');
- const isDay=!!TEMPLATES[O.tpl].day;$('#o-day-wrap').style.display=isDay?'':'none';$('#o-daylbl-wrap').style.display=(isTG||isThumb)?'none':'';$('#o-daylbl-wrap').querySelector('span').textContent=isDay?'Day label (leave empty for automatic)':'Right-hand label (leave empty for automatic)';$('#o-photo-wrap').style.display=(isT||O.tpl==='hat'||TEMPLATES[O.tpl].gw||(O.tpl==='gs'&&O.gsSplit))?'none':'';
- $('#o-lang').value=O.lang;$('#o-photo').closest('.btns').style.display='';renderGS();renderCmp();renderAch();renderBig();renderLU();renderStat();renderHat();renderGW();renderLive();renderNews();$('#o-lang-wrap').style.display=TEMPLATES[O.tpl].enOnly?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===(SZ45[O.tpl]||O.tpl)?'selected':''}>${esc(l)}</option>`).join('');}
+ const isDay=!!TEMPLATES[O.tpl].day;$('#o-day-wrap').style.display=isDay?'':'none';$('#o-daylbl-wrap').style.display=(isTG||isThumb)?'none':'';$('#o-daylbl-wrap').querySelector('span').textContent=isDay?'Day label (leave empty for automatic)':'Right-hand label (leave empty for automatic)';$('#o-photo-wrap').style.display=(isT||O.tpl==='hat'||O.tpl==='sc'||TEMPLATES[O.tpl].gw||(O.tpl==='gs'&&O.gsSplit))?'none':'';
+ $('#o-lang').value=O.lang;$('#o-photo').closest('.btns').style.display='';renderGS();renderCmp();renderAch();renderBig();renderLU();renderStat();renderHat();renderSc();renderGW();renderLive();renderNews();$('#o-lang-wrap').style.display=TEMPLATES[O.tpl].enOnly?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===(SZ45[O.tpl]||O.tpl)?'selected':''}>${esc(l)}</option>`).join('');}
  const b0=SZ45[O.tpl]||O.tpl;$('#o-ssize-wrap').style.display=SZ169[b0]?'':'none';$('#o-ssize').value=SZ45[O.tpl]?'169':'45';}$('#o-src-wrap').style.display=isTG?'':'none';$('#o-src').value=O.src;$('#o-photo-y').value=O.photoY;$('#o-photo-z').value=O.photoZ;$('#o-photo-x').value=O.photoX;syncPhotoX();
  $('#b-zip').style.display=isDay?'':'none';$('#b-gwzip').style.display=TEMPLATES[O.tpl].gw?'':'none';
  const AR=O.lang==='ar';
@@ -1613,6 +1647,7 @@ function renderStudio(){
  else if(!isDay){const ms=mwMatches(o.mw);hint=`${ms.length} matches in matchweek ${o.mw}${ms.some(m=>!isPlayed(m))&&O.tpl==='mwres'?' (unplayed matches show their kick-off time)':''}.`;}
  else{const n=dayMatches(o).length;hint=`${n} match${n===1?'':'es'} on ${weekday(o.day)} ${o.day||''}. Cards resize to fit the number of matches.`;}
  if(TEMPLATES[O.tpl].gw)hint='Fill everything once: names, clubs, opponents and photos are shared by all four sizes. Use "All 4 sizes (.zip)" to download them together.';
+ if(O.tpl==='sc')hint='One photo per match: pick the clubs, type the score and the corner text (empty hides it). The corner text switches sides on each photo, and each photo has its own size and position.';
  if(O.tpl==='hat')hint='One row per player: club, name, number, stat and the text under the box (empty hides it). Each box can be moved, and each photo has its own size and position.';
  if(O.tpl==='stat')hint='Pick the club, type the name and stats. Add or remove stats: the box grows or shrinks to fit.';
  if(O.tpl==='cmp')hint='Type the players and stats. Add or remove rows: the box grows or shrinks to fit.';
@@ -1644,7 +1679,7 @@ $('#o-big-t').oninput=e=>{const L=O.lang==='ar'?'ar':'en',v=e.target.value.split
 $('#o-big-auto').onclick=()=>runBigCutout();
 $('#o-big-cut').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const d=await resizeImage(f,3400,'image/png');PHOTO_MEM.bigP=d;e.target.value='';renderStudio();});
 $('#o-ach-cut').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const d=await resizeImage(f,2400,'image/png');PHOTO_MEM.achP=d;e.target.value='';renderStudio();});
-function renderCmp(){const on=O.tpl==='cmp';$('#o-cmp-wrap').style.display=on?'':'none';$('#o-mw').closest('label').style.display=(on||/^ach[AB]/.test(O.tpl)||O.tpl==='gs'||O.tpl==='stat'||O.tpl==='hat'||TEMPLATES[O.tpl].gw)?'none':'';if(!on)return;
+function renderCmp(){const on=O.tpl==='cmp';$('#o-cmp-wrap').style.display=on?'':'none';$('#o-mw').closest('label').style.display=(on||/^ach[AB]/.test(O.tpl)||O.tpl==='gs'||O.tpl==='stat'||O.tpl==='hat'||O.tpl==='sc'||TEMPLATES[O.tpl].gw)?'none':'';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-cmp-wrap').contains(ae))return;const L=O.lang,C=O.cmp; // don't rebuild while typing
  $('#o-cmp-players').innerHTML=C.p.map((p,j)=>`<div class="row"><label class="f" style="flex:0 0 42%"><span>Player ${j+1} club</span><select data-cp="${j}" data-f="team">${S.teams.map(t=>`<option value="${t.id}" ${t.id===p.team?'selected':''}>${esc(t.en)}</option>`).join('')}</select></label><label class="f"><span>Name${L==='ar'?' (Arabic)':''}</span><input type="text" data-cp="${j}" data-f="${L}" ${L==='ar'?'dir="rtl"':''} value="${esc(p[L]||'')}"></label></div>`).join('');
@@ -1763,6 +1798,21 @@ function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?''
   <label class="f"><span>Text under the box (empty hides it)</span><input type="text" data-hp="${i}" data-f="tab" ${ar?'dir="rtl"':''} value="${esc(hatTab(P,L))}" placeholder="${ar?'الجولة 1':'MW 1'}"></label>
   <div class="pc"><span class="pc-l">Box position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" data-hpos="${i}" data-f="y" min="0" max="100" value="${hatPos(i).y}" aria-label="Move the box up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" data-hpos="${i}" data-f="x" min="0" max="100" value="${hatPos(i).x}" aria-label="Move the box left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
   ${phCtl('hat'+(i+1),'Photo '+(i+1))}`).join('');}
+function renderSc(){const on=O.tpl==='sc';$('#o-sc-wrap').style.display=on?'':'none';if(!on)return;
+ $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
+ $('#o-scn').value=String(O.sc.n);
+ const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-sc-wrap').contains(ae))return; // don't rebuild while typing
+ const L=O.lang,ar=L==='ar';
+ $('#o-sc-matches').innerHTML=O.sc.m.slice(0,O.sc.n).map((M,i)=>`<label class="f" style="margin-top:10px"><span>Match ${i+1}</span></label>
+  <div class="row"><select data-sm="${i}" data-f="h" aria-label="Home club">${teamOptions(M.h)}</select><input type="text" inputmode="numeric" data-sm="${i}" data-f="hs" value="${esc(M.hs??'')}" placeholder="0" aria-label="Home goals" style="flex:0 0 20%;text-align:center"></div>
+  <div class="row" style="margin-top:6px"><select data-sm="${i}" data-f="a" aria-label="Away club">${teamOptions(M.a)}</select><input type="text" inputmode="numeric" data-sm="${i}" data-f="as" value="${esc(M.as??'')}" placeholder="0" aria-label="Away goals" style="flex:0 0 20%;text-align:center"></div>
+  <label class="f"><span>Corner text (empty hides it)</span><input type="text" data-sm="${i}" data-f="tab" ${ar?'dir="rtl"':''} value="${esc(hatTab(M,L))}" placeholder="${ar?'الجولة 12':'MW 12'}"></label>
+  ${phCtl('sc'+(i+1),'Photo '+(i+1))}`).join('');}
+$('#o-scn').onchange=e=>{O.sc.n=+e.target.value;renderStudio();};
+$('#o-sc-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.sm==null||e.target.tagName==='SELECT')return;const M=O.sc.m[+d.sm];
+ if(d.f==='tab'){M.tab=M.tab||{};M.tab[O.lang]=e.target.value;}else M[d.f]=e.target.value;scheduleDraw();});
+$('#o-sc-wrap').addEventListener('change',async e=>{const d=e.target.dataset;if(d.sm!=null&&e.target.tagName==='SELECT'){O.sc.m[+d.sm][d.f]=e.target.value;scheduleDraw();return;}
+ const f=e.target.files&&e.target.files[0],k=d.slot;if(!f||!k)return;PHOTO_MEM[k]=await resizeImage(f,3000,'image/jpeg',0.88);e.target.value='';renderStudio();});
 ['x','y'].forEach(a=>$('#o-hatlogo-'+a).oninput=e=>{O.hatLogo=O.hatLogo||{};const p={...hatLogo()};p[a]=+e.target.value;setSamePos(O.hatLogo,O.lang,p);scheduleDraw();});
 $('#o-hatn').onchange=e=>{O.hat.n=+e.target.value;renderStudio();};
 $('#o-lun').onchange=e=>{O.lu.n=+e.target.value;renderStudio();};
@@ -1868,7 +1918,7 @@ async function saveBlob(name,blob){
  if(SITE){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Downloaded '+name);return;}
  const url=URL.createObjectURL(blob);const isImg=blob.type.startsWith('image/');
  openDlg(`<h2>${esc(name)}</h2><p class="note" style="margin-top:0">${isImg?'Right-click the image (or long-press on a phone) and choose Save.':'Click the link to download.'}</p>${isImg?`<img src="${url}" alt="">`:`<p><a class="btn pri" href="${url}" download="${esc(name)}">Download ${esc(name)}</a></p>`}<div class="btns"><button class="btn" data-close>Close</button></div>`);}
-function collectImgs(o){const l=[A.bqPat,A.qmL,A.qmR,A.panelLive45,A.panelLive169,...liveSrcs(o),A.bigPatL,A.bigPatR,A.bigGrain,A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc),...[1,2,3,4,5].map(n=>PHOTO_MEM['lu'+n+'c'])];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
+function collectImgs(o){const l=[A.bqPat,A.qmL,A.qmR,A.panelLive45,A.panelLive169,...liveSrcs(o),A.bigPatL,A.bigPatR,A.bigGrain,A.tableBg,A.rsl,A.panel,A.panelMW,A.ftBox,A.ftBoxTall,A.panelT4,A.panelCmp,A.boxAchA,A.boxAchB,A.panelThumb,A.panelGS,A.panelStat,A.boxHat,A.tabMW,A.panelSc,A.panelGW,A.gwTitle,A.gwBSF,A.gwOfWeek,A.gwAr_goal,A.gwAr_save,A.gwAr_assist,A.bcare,A.bgGW,...A.gwFull,...Object.keys(A.photo).map(photoSrc),...[1,2,3,4,5].map(n=>PHOTO_MEM['lu'+n+'c'])];S.teams.forEach(t=>{l.push(logoColor(t),logoMono(t));});return l.filter(Boolean);}
 function exportScale(o){if(o.tpl==='live169')return 3840/4693;if(/169$/.test(o.tpl))return 1;return (o.tpl==='thumb'||TEMPLATES[o.tpl].gw)?1:2160/TEMPLATES[o.tpl].W;} // every export is 2160 px wide (2x of 1080); the video thumbnail exports at full 4K (3840 x 2160)
 function fileName(o){return fileName0(o)+(o.lang==='ar'?'_AR':'');}
 function fileName0(o){if(/^brk/.test(o.tpl))return 'RSL_BreakingNews'+(o.tpl==='brk169'?'_16x9':'');if(/^quote/.test(o.tpl))return 'RSL_Quote_'+((O.quote[o.lang==='ar'?'ar':'en']||{}).n||'').replace(/[^\w\u0600-\u06FF]+/g,'')+(o.tpl==='quote169'?'_16x9':'');if(o.tpl==='big169')return 'RSL_BigText_'+(bigLines(o).join('_').replace(/[^\w\u0600-\u06FF]+/g,'')||'post')+'_16x9';if(o.tpl==='lu')return `RSL_Collage_${O.lu.n}`;if(o.tpl==='big')return 'RSL_BigText_'+(bigLines(o).join('_').replace(/[^\w\u0600-\u06FF]+/g,'')||'post');if(o.tpl==='achA'||o.tpl==='achB')return `RSL_Achievement_${(O.ach.en.s||O.ach.en.t||'').replace(/\W+/g,'')}`;
@@ -1876,6 +1926,7 @@ function fileName0(o){if(/^brk/.test(o.tpl))return 'RSL_BreakingNews'+(o.tpl==='
  if(TEMPLATES[o.tpl].gw)return `RSL_${GW_CAT[O.gwCat].file}_${(O.gotw.mw||'').replace(/\s+/g,'')}_${{gw45:'4x5',gw11:'1x1',gw916:'9x16',gw169:'16x9'}[o.tpl]}`;
  if(TEMPLATES[o.tpl].live){const m=liveMatch(o);return `RSL_Live_${m?(team(m.home)?.short+'-'+team(m.away)?.short):''}_${o.tpl==='live169'?'16x9':'4x5'}`;}
  if(o.tpl==='hat')return `RSL_PlayerStats_${O.hat.n}Players`;
+ if(o.tpl==='sc')return `RSL_Scores_${O.sc.n}Matches`;
  if(o.tpl==='stat')return `RSL_PlayerStats_${(O.stat.en||'Player').replace(/[^A-Za-z0-9]+/g,'')}`;
  if(o.tpl==='gs')return `RSL_${GS_STAT[o.gsStat||'goals'].file}_Top${o.gsN}`;
  if(o.tpl==='thumb'){const m=ftMatch(o);return `RSL_Thumbnail_MW${pad2(o.mw)}_${m?(team(m.home)?.short+'-'+team(m.away)?.short):''}`;}
@@ -2010,7 +2061,7 @@ const UI_AR={
  'Layout':'التخطيط','Format':'الشكل','Size':'المقاس','Table size':'حجم الجدول','Full table (18 clubs)':'الجدول كاملًا (18 ناديًا)','Top 4':'أول 4','Bottom 4':'آخر 4',
  'Whole matchweek':'الجولة كاملة','One match day':'يوم مباريات واحد','Full time post':'منشور نهاية المباراة','Highlights thumbnail':'صورة مصغّرة للملخص',
  'Big text · word behind the player':'نص كبير · كلمة خلف اللاعب','Box at the bottom':'الصندوق في الأسفل','Box at the top · player in front':'الصندوق في الأعلى · اللاعب في المقدمة',
- 'One player':'لاعب واحد','2 or 3 players':'لاعبان أو 3','Players':'اللاعبون','2 players':'لاعبان','3 players':'3 لاعبين','4 players':'4 لاعبين','5 players':'5 لاعبين',
+ 'One player':'لاعب واحد','Scores':'النتائج','2 to 4 matches':'من 2 إلى 4 مباريات','Matches':'المباريات','2 matches':'مباراتان','3 matches':'3 مباريات','4 matches':'4 مباريات','Corner text (empty hides it)':'نص الزاوية (اتركه فارغًا لإخفائه)','2 or 3 players':'لاعبان أو 3','Players':'اللاعبون','2 players':'لاعبان','3 players':'3 لاعبين','4 players':'4 لاعبين','5 players':'5 لاعبين',
  'Arrangement':'الترتيب','Stacked (one under the other)':'فوق بعض','Side by side':'جنبًا إلى جنب',
  'Matchweek':'الجولة','Match day':'يوم المباراة','Table source':'مصدر الجدول','Official SAFF table (synced)':'جدول الاتحاد الرسمي (متزامن)','Calculated from results here':'محسوب من النتائج هنا',
  'Title (leave empty for automatic)':'العنوان (اتركه فارغًا ليُكتب تلقائيًا)','Day label (leave empty for automatic)':'عنوان اليوم (اتركه فارغًا ليُكتب تلقائيًا)','Right-hand label (leave empty for automatic)':'النص الجانبي (اتركه فارغًا ليُكتب تلقائيًا)',
