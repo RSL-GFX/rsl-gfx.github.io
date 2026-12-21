@@ -37,3 +37,8 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 - Test on a real ThinkPad in Chrome (auto model choice is untested there).
 - Arabic→English quality on noisy Saudi-dialect audio.
 - Long-video tab: apply the same VAD snapping (already used) and re-check.
+
+## Crop and Cut (`crop/`, https://rsl-gfx.github.io/crop/)
+- 16:9 in, 9:16 / 4:5 / 1:1 / 16:9 out, all in the browser (WebGPU, mediabunny). Same password gate. Bump `spl-build` and every `?v=` together on each push.
+- `js/track-worker.js` detects ball and players (RF-DETR Nano, `models/`), `js/motion.js` undoes the camera pan, `js/core.js` links the ball, plans the camera and holds the timeline logic, `js/export.js` renders.
+- SPL bug: one full-size transparent PNG per format in `bugs/`; replace a file and bump `?v=` in `loadBug` to change it.

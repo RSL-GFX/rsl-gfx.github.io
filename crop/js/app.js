@@ -1,5 +1,5 @@
-import * as C from './core.js?v=1797886361';
-import { exportEdit } from './export.js?v=1797886361';
+import * as C from './core.js?v=1797887211';
+import { exportEdit, loadBug } from './export.js?v=1797887211';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -7,6 +7,7 @@ const BUILD = document.querySelector('meta[name="spl-build"]').content;
 const vid = $('#vid'), out = $('#out'), octx = out.getContext('2d', { alpha: false });
 let S = null; // {file, name, W, H, duration, thumbs, framing, clips, sel, undo}
 let fmt = C.FORMATS[ls.get('crop-fmt')] ? ls.get('crop-fmt') : '9x16', worker = null, exporting = false, cancelExport = false;
+let bugOn = ls.get('crop-bug') !== '0', bugImg = null;
 let pos = 0, playing = false; // playhead, in timeline seconds
 
 // ---------- newest version (GitHub caches pages ~10 min) + password gate, same as Captions ----------
@@ -86,14 +87,21 @@ function setFmt(v) {
   fmt = v; ls.set('crop-fmt', v);
   document.querySelectorAll('#fmt button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
   const F = C.FORMATS[v]; out.width = F.w / 2; out.height = F.h / 2; $('#outTag').textContent = F.label; if (!exporting) $('#dl').textContent = `Download ${F.label}`;
+  document.body.classList.toggle('wide', v === '16x9'); setMode(); setBug(bugOn);
+}
+function setBug(on) {
+  bugOn = on; ls.set('crop-bug', on ? '1' : '0'); bugImg = null;
+  document.querySelectorAll('#bug button').forEach(b => { const s = (b.dataset.v === 'on') === on; b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); });
+  const f = fmt; if (on) loadBug(f).then(i => { if (bugOn && fmt === f) { bugImg = i; draw(); } }).catch(e => toast(e.message));
   draw();
 }
+document.querySelectorAll('#bug button').forEach(b => b.onclick = () => setBug(b.dataset.v === 'on'));
 document.querySelectorAll('#fmt button').forEach(b => b.onclick = () => setFmt(b.dataset.v));
 function setMode() {
   const f = S && S.framing, ball = !!(f && f.follow);
   document.querySelectorAll('#mode button').forEach(b => { const on = b.dataset.v === (ball ? 'ball' : 'manual'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = b.dataset.v === 'ball' && !!f && !f.hasBall; });
   $('#edNote').textContent = S && S.note || '';
-  $('#modeHint').textContent = ball ? 'The frame follows the ball. If it drifts, drag the white frame on the original at that moment.' : 'Drag the white frame on the original. Each drag adds a framing point, and the frame glides between points.';
+  $('#modeHint').textContent = fmt === '16x9' ? 'The whole picture is used in 16:9, so there is nothing to frame.' : ball ? 'The frame follows the ball. If it drifts, drag the white frame on the original at that moment.' : 'Drag the white frame on the original. Each drag adds a framing point, and the frame glides between points.';
   $('#legend').innerHTML = (ball ? '<span><i style="background:var(--green)"></i>Ball found</span><span><i style="background:var(--sky)"></i>Close-up, follows the player</span><span><i style="background:var(--orange)"></i>Ball not clear, check the framing</span>' : '') + '<span><i style="background:var(--gold);width:8px;height:8px;transform:rotate(45deg);border-radius:1px"></i>Your framing points</span>';
 }
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { if (!S) return; const f = b.dataset.v === 'ball'; if (f === S.framing.follow) return; pushUndo(); S.framing.follow = f; S.framing.keys = []; setMode(); renderTimeline(); draw(); });
@@ -136,7 +144,7 @@ function draw() {
   const p = srcNow(), t = playing ? vid.currentTime : p.src, x = dragX ?? S.framing.at(fmt, t), r = C.cropRect(S.W, S.H, fmt, x), w = $('#win').style;
   w.left = r.x / S.W * 100 + '%'; w.top = r.y / S.H * 100 + '%'; w.width = r.w / S.W * 100 + '%'; w.height = r.h / S.H * 100 + '%';
   const near = keyNear(t); $('#win').classList.toggle('key', !!near); $('#delKey').hidden = !near;
-  if (vid.readyState >= 2 && !vid.seeking) { const k = vid.videoWidth / S.W; octx.drawImage(vid, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, out.width, out.height); }
+  if (vid.readyState >= 2 && !vid.seeking) { const k = vid.videoWidth / S.W; octx.drawImage(vid, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, out.width, out.height); if (bugImg) octx.drawImage(bugImg, 0, 0, out.width, out.height); }
   $('#clock').innerHTML = `${C.fmtTime(pos)} <span>/ ${C.fmtTime(C.totalLen(S.clips))}</span>`;
   $('#ph').style.left = pos * pps + 'px';
 }
@@ -229,10 +237,10 @@ async function download(list) {
   try {
     for (const f of list) {
       const L = C.FORMATS[f].label;
-      const blob = await exportEdit({ file: S.file, clips: S.clips, fmt: f, framing: S.framing, isCancelled: () => cancelExport, onProgress: p => { $('#dl').textContent = `Rendering ${L} ${Math.round(p * 100)}%`; } });
+      const blob = await exportEdit({ file: S.file, clips: S.clips, fmt: f, framing: S.framing, bug: bugOn, isCancelled: () => cancelExport, onProgress: p => { $('#dl').textContent = `Rendering ${L} ${Math.round(p * 100)}%`; } });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${S.name}_${f}.mp4`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
-    toast(list.length > 1 ? 'All 3 videos are in your Downloads' : 'The video is in your Downloads');
+    toast(list.length > 1 ? 'All 4 videos are in your Downloads' : 'The video is in your Downloads');
   } catch (e) { if (e.cancelled) toast('Export cancelled'); else { console.error(e); toast('Export failed: ' + (e.message || e)); } }
   finally { exporting = false; lock.forEach(s => $(s).disabled = false); $('#stopDl').hidden = true; setFmt(fmt); renderTimeline(); }
 }

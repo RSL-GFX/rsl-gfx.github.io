@@ -1,9 +1,16 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect } from './core.js?v=1797886361';
+import { FORMATS, cropRect } from './core.js?v=1797887211';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
-export async function exportEdit({ file, clips, fmt, framing, onProgress, isCancelled }) {
-  const MB = await load(), F = FORMATS[fmt];
+// The SPL bug: one full-size transparent PNG per format, already in the right place.
+const bugs = {};
+export function loadBug(fmt) {
+  if (!bugs[fmt]) bugs[fmt] = (async () => { const r = await fetch(new URL(`../bugs/${fmt}.png?v=1`, import.meta.url)); if (!r.ok) throw new Error('The bug image could not be loaded. Check the connection and try again.'); return createImageBitmap(await r.blob()); })().catch(e => { delete bugs[fmt]; throw e; });
+  return bugs[fmt];
+}
+
+export async function exportEdit({ file, clips, fmt, framing, bug, onProgress, isCancelled }) {
+  const MB = await load(), F = FORMATS[fmt], mark = bug ? await loadBug(fmt) : null;
   const input = new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS });
   const vt = await input.getPrimaryVideoTrack(), at = await input.getPrimaryAudioTrack();
   if (!vt || !await vt.canDecode()) throw new Error('This browser cannot read the video. Export it from Premiere as H.264 MP4 and try again.');
@@ -38,6 +45,7 @@ export async function exportEdit({ file, clips, fmt, framing, onProgress, isCanc
             if (dur < 0.25 / fps || t <= last) continue; // sliver of a frame at a join
             const r = cropRect(W, H, fmt, framing.at(fmt, src));
             s.draw(ctx, r.x, r.y, r.w, r.h, 0, 0, F.w, F.h);
+            if (mark) ctx.drawImage(mark, 0, 0, F.w, F.h);
             await vs.add(t, dur); last = t;
             onProgress && onProgress(Math.min(1, t / total));
           } finally { s.close(); }

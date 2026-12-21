@@ -2,8 +2,8 @@
 // First pass looks for the ball about 8 times a second. Where that isn't enough (fast shots, ball hidden), a second pass checks 25 times a second.
 import * as MB from './vendor/mediabunny.min.mjs';
 import * as ort from './vendor/ort/ort.webgpu.bundle.min.mjs';
-import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1797886361';
-import { linkBall, shotsFromCuts, shotAt } from './core.js?v=1797886361';
+import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1797887211';
+import { linkBall, shotsFromCuts, shotAt } from './core.js?v=1797887211';
 ort.env.wasm.wasmPaths = new URL('./vendor/ort/', import.meta.url).href;
 ort.env.wasm.numThreads = 1;
 ort.env.logLevel = 'error';

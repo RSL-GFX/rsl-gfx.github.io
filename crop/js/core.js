@@ -3,6 +3,7 @@ export const FORMATS = {
   '9x16': { label: '9:16', name: 'Reels / Stories', w: 1080, h: 1920 },
   '4x5': { label: '4:5', name: 'Feed', w: 1080, h: 1350 },
   '1x1': { label: '1:1', name: 'Square', w: 1080, h: 1080 },
+  '16x9': { label: '16:9', name: 'Wide', w: 1920, h: 1080 },
 };
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
