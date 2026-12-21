@@ -104,6 +104,11 @@ dialog .btns{display:flex;flex-wrap:wrap;gap:8px}
 /* timeline */
 #tl{position:relative;overflow-x:auto;overflow-y:hidden;background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:0 14px;user-select:none;scrollbar-color:var(--line2) transparent}
 #tlIn{position:relative;height:118px}
+#addTile{position:absolute;top:28px;left:calc(100% + 8px);width:78px;height:62px;border-radius:8px;border:2px dashed var(--gold);background:rgba(219,165,31,.08);color:var(--gold);font:500 11px/1.2 var(--ui,inherit);cursor:pointer}
+#addTile b{display:block;font-size:20px;line-height:1}#addTile:hover{background:var(--gold);color:#000}#addTile:disabled{opacity:.4;pointer-events:none}
+.edHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.edHead h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.btn.add{background:var(--gold);border-color:var(--gold);color:#000}.btn.add:hover{background:#fff;border-color:#fff}
+.btn[hidden]{display:none}
 #ruler{position:absolute;left:0;top:0;height:24px;width:100%;cursor:pointer;touch-action:none}
 #ruler i{position:absolute;top:0;height:24px;padding:5px 0 0 5px;border-left:1px solid var(--line2);font:10px/1 var(--sans);color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}
 .clip{position:absolute;top:28px;height:62px;border-radius:8px;overflow:hidden;border:2px solid var(--line2);background:#1a1a1a;cursor:pointer;touch-action:none}
@@ -174,7 +179,7 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
       <div class="dr-grid" id="dr-page"></div>
     </div>
     <div class="panel" id="ed">
-      <h3 id="edTitle"></h3>
+      <div class="edHead"><h3 id="edTitle"></h3><button class="btn add" id="addBtn" type="button">+ Add clips</button></div>
       <div class="note" id="edNote" style="margin:0 0 14px"></div>
       <div id="busy" role="status"><i></i><span></span><div class="bar"><span id="bar"></span></div><small></small></div>
       <div class="views">
@@ -193,14 +198,13 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
         <span class="sp"></span>
         <label class="hint" style="margin:0" for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="40" step="0.1" value="1">
       </div>
-      <div id="tl"><div id="tlIn"><div id="ruler"></div><div id="ph"></div></div></div>
+      <div id="tl"><div id="tlIn"><div id="ruler"></div><div id="ph"></div><button id="addTile" type="button" title="Add clips to the timeline"><b>+</b>Add clips</button></div></div>
       <div class="legend" id="legend"></div>
       <div class="dl">
         <button class="btn big pri" id="dl" type="button"></button>
         <button class="btn big" id="dlAll" type="button">Download all sizes</button>
         <button class="btn sm" id="stopDl" type="button" hidden>Cancel</button>
         <span style="flex:1"></span>
-        <button class="btn sm" id="addBtn" type="button">+ Add videos</button>
         <button class="btn sm" id="saveBtn" type="button">Save draft</button>
         <button class="btn sm" id="newBtn" type="button">New edit</button>
       </div>
