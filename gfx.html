@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797894000">
+<meta name="rsl-build" content="1797894600">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 21 Dec 22:20</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 21 Dec 22:25</small>
 </header>
 
 <main>
@@ -254,6 +254,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
     <div class="panel">
       <h3>Options</h3>
       <label class="f" id="o-gwcat-wrap"><span>Category</span><select id="o-gwcat"><option value="goal">Goal of the week · هدف الأسبوع</option><option value="save">Save of the week · تصدي الأسبوع</option><option value="assist">Assist of the week · تمريرة الجولة</option></select></label>
+      <label class="f" id="o-newscat-wrap"><span>Category</span><select id="o-newscat"><option value="brk">Breaking news</option><option value="quote">Quote</option></select></label>
       <label class="f" id="o-tsize-wrap"><span id="o-tsize-l">Layout</span><select id="o-tsize"></select></label>
       <label class="f" id="o-ssize-wrap" style="display:none"><span>Size</span><select id="o-ssize"><option value="45">4:5</option><option value="169">16:9</option></select></label>
       <label class="f" id="o-lang-wrap"><span>Language</span><select id="o-lang"><option value="en">English</option><option value="ar">العربية (Arabic)</option></select></label>
@@ -1607,7 +1608,8 @@ const GROUPS=[{tile:'table',label:'Table size',items:[['table','Full table (18 c
  {tile:'gw45',label:'Size',items:[['gw45','4:5'],['gw11','1:1'],['gw916','9:16'],['gw169','16:9']]},
  {tile:'live45',label:'Size',items:[['live45','4:5'],['live169','16:9']]},
  {tile:'stat',label:'Layout',items:[['stat','One player'],['hat','2 or 3 players']]},
- {tile:'brk',label:'Type',items:[['brk','Breaking news · 4:5'],['brk169','Breaking news · 16:9'],['quote','Quote · 4:5'],['quote169','Quote · 16:9']]},
+ {tile:'brk',label:'Size',items:[['brk','4:5'],['brk169','16:9']]},
+ {tile:'quote',label:'Size',items:[['quote','4:5'],['quote169','16:9']]},
  {tile:'achA',label:'Layout',items:[['achA','Box at the bottom'],['achB','Box at the top · player in front']]},
  {tile:'big',label:'Size',items:[['big','4:5'],['big169','16:9']]},
  {tile:'ft',label:'Format',items:[['ft','Full time post'],['thumb','Highlights thumbnail']]}];
@@ -1630,7 +1632,7 @@ function opts(){const mw=resolvedMw();return{...O,achBoxS:O.achBoxS,achBoxY:O.ac
 let drawQueued=false;function scheduleDraw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;drawPreview();});}
 function drawPreview(){const cv=$('#cv'),T=TEMPLATES[O.tpl],w=(cv.clientWidth||540)*(window.devicePixelRatio||1);drawTo(cv,opts(),Math.min(1,Math.max(1080,w)/T.W));} // preview drawn at screen resolution so it stays sharp
 function renderStudio(){
- $('#tpls').innerHTML=Object.entries(TEMPLATES).filter(([k,v])=>!v.hidden).map(([k,v])=>`<button class="tpl ${k===O.tpl||(groupOf(O.tpl)&&groupOf(O.tpl).tile===k)?'on':''}" data-tpl="${k}"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('');
+ $('#tpls').innerHTML=Object.entries(TEMPLATES).filter(([k,v])=>!v.hidden).map(([k,v])=>`<button class="tpl ${k===O.tpl||(groupOf(O.tpl)&&groupOf(O.tpl).tile===k)||(k==='brk'&&TEMPLATES[O.tpl].news)?'on':''}" data-tpl="${k}"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('');
  const isT=O.tpl==='table',isTG=TABLE_GROUP.includes(O.tpl),isThumb=O.tpl==='thumb';O.lang=TEMPLATES[O.tpl].enOnly?'en':LANG.pref;syncPhotoKey();const mw=resolvedMw();renderOvr();
  $('#o-mw').innerHTML=`<option value="auto">Automatic (MW ${mw})</option>`+mwList().map(m=>`<option value="${m}" ${String(m)===String(O.mw)?'selected':''}>Matchweek ${m}</option>`).join('');
  const days=mwDays(mw);const rd=resolvedDay(mw);
@@ -1704,7 +1706,7 @@ $('#o-stat-wrap').addEventListener('change',e=>{if(e.target.dataset.sp==='team')
 $('#o-stat-wrap').addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(b){if(O.stat.rows.length>1){O.stat.rows.splice(+b.dataset.sdel,1);document.activeElement.blur();renderStudio();}else toast('Keep at least one stat.');}});
 $('#o-stat-y').oninput=e=>{O.statY=+e.target.value;scheduleDraw();};
 $('#o-stat-add').onclick=()=>{if(O.stat.rows.length>=4){toast('Up to 4 stats.');return;}O.stat.rows.push({n:'',en:'',ar:''});renderStudio();const ins=$$('#o-stat-rows input[data-f="n"]');ins[ins.length-1]?.focus();};
-function renderNews(){const T=TEMPLATES[O.tpl],on=!!T.news;$('#o-news-wrap').style.display=on?'':'none';if(!on)return;
+function renderNews(){const T=TEMPLATES[O.tpl],on=!!T.news;$('#o-news-wrap').style.display=on?'':'none';$('#o-newscat-wrap').style.display=on?'':'none';if(!on)return;$('#o-newscat').value=/^quote/.test(O.tpl)?'quote':'brk';
  const q=/^quote/.test(O.tpl),D=q?O.quote:O.brk,L=O.lang==='ar'?'ar':'en',V=D[L]=D[L]||{};
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-mw').closest('label').style.display='none';
  $('#o-brk-f').style.display=q?'none':'';$('#o-quote-f').style.display=q?'':'none';$('#o-news-c-l').textContent=q?'Quote marks colour':'Line colour';
@@ -1896,6 +1898,8 @@ function setLang(l,keep){LANG.pref=l==='ar'?'ar':'en';if(!keep){lsSet('rsl-lang'
 $$('.langsw button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $$('.langsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG.pref));
 $('#o-ssize').onchange=e=>{const b0=SZ45[O.tpl]||O.tpl;O.tpl=e.target.value==='169'?SZ169[b0]:b0;renderStudio();};
+// News: category first (Breaking news / Quote), then the Size menu; switching category keeps the size
+$('#o-newscat').onchange=e=>{const wide=/169$/.test(O.tpl);O.tpl=e.target.value+(wide?'169':'');renderStudio();};
 $('#o-tsize').onchange=e=>{O.tpl=(SZ45[O.tpl]&&SZ169[e.target.value])?SZ169[e.target.value]:e.target.value;O.day='auto';if(!TEMPLATES[O.tpl].enOnly)$('#o-title').closest('label').style.display='';renderStudio();};
 $('#o-src').onchange=e=>{O.src=e.target.value;renderStudio();};
 $('#o-title').oninput=e=>{O.title=e.target.value;scheduleDraw();};
@@ -2060,7 +2064,7 @@ const UI_AR={
  'Layout':'التخطيط','Format':'الشكل','Size':'المقاس','Table size':'حجم الجدول','Full table (18 clubs)':'الجدول كاملًا (18 ناديًا)','Top 4':'أول 4','Bottom 4':'آخر 4',
  'Whole matchweek':'الجولة كاملة','One match day':'يوم مباريات واحد','Full time post':'منشور نهاية المباراة','Highlights thumbnail':'صورة مصغّرة للملخص',
  'Big text · word behind the player':'نص كبير · كلمة خلف اللاعب','Box at the bottom':'الصندوق في الأسفل','Box at the top · player in front':'الصندوق في الأعلى · اللاعب في المقدمة',
- 'One player':'لاعب واحد','Scores':'النتائج','News':'أخبار','Breaking news or quote':'خبر عاجل أو اقتباس','Type':'النوع','Breaking news · 4:5':'خبر عاجل · 4:5','Breaking news · 16:9':'خبر عاجل · 16:9','Quote · 4:5':'اقتباس · 4:5','Quote · 16:9':'اقتباس · 16:9','2 to 4 matches':'من 2 إلى 4 مباريات','Matches':'المباريات','2 matches':'مباراتان','3 matches':'3 مباريات','4 matches':'4 مباريات','Corner text (empty hides it)':'نص الزاوية (اتركه فارغًا لإخفائه)','2 or 3 players':'لاعبان أو 3','Players':'اللاعبون','2 players':'لاعبان','3 players':'3 لاعبين','4 players':'4 لاعبين','5 players':'5 لاعبين',
+ 'One player':'لاعب واحد','Scores':'النتائج','News':'أخبار','Breaking news or quote':'خبر عاجل أو اقتباس','2 to 4 matches':'من 2 إلى 4 مباريات','Matches':'المباريات','2 matches':'مباراتان','3 matches':'3 مباريات','4 matches':'4 مباريات','Corner text (empty hides it)':'نص الزاوية (اتركه فارغًا لإخفائه)','2 or 3 players':'لاعبان أو 3','Players':'اللاعبون','2 players':'لاعبان','3 players':'3 لاعبين','4 players':'4 لاعبين','5 players':'5 لاعبين',
  'Arrangement':'الترتيب','Stacked (one under the other)':'فوق بعض','Side by side':'جنبًا إلى جنب',
  'Matchweek':'الجولة','Match day':'يوم المباراة','Table source':'مصدر الجدول','Official SAFF table (synced)':'جدول الاتحاد الرسمي (متزامن)','Calculated from results here':'محسوب من النتائج هنا',
  'Title (leave empty for automatic)':'العنوان (اتركه فارغًا ليُكتب تلقائيًا)','Day label (leave empty for automatic)':'عنوان اليوم (اتركه فارغًا ليُكتب تلقائيًا)','Right-hand label (leave empty for automatic)':'النص الجانبي (اتركه فارغًا ليُكتب تلقائيًا)',
