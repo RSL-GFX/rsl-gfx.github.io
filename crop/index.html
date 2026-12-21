@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crop and Cut · SPL Studio</title>
+<meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="spl-build" content="1797883962">
+<link rel="icon" href="../assets/spl_icon.png">
+<style>
+@font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Light.otf);font-weight:300}
+@font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Regular.ttf);font-weight:400}
+@font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Medium.otf);font-weight:500}
+@font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Bold.ttf);font-weight:700}
+@font-face{font-family:"UI Head";src:url(../assets/fonts/LamaSans-BlackExpandedItalic.ttf);font-weight:900}
+@font-face{font-family:"Lama Ar";src:url(../assets/fonts/LamaSans-Medium.otf)}
+@font-face{font-family:"UI HeadAr";src:url(../assets/fonts/LamaSans-BlackExpanded.otf);font-weight:900}
+:root{
+ --deep:#0A0A0A;--panel:#0D0D0D;--panel2:#161616;--line:#232323;--line2:#333333;
+ --mut:#9A9A9A;--red:#E52D2C;--orange:#F3972A;--gold:#DBA51F;--green:#72B52B;--sky:#709BCE;
+ --head:"UI Head","UI HeadAr",sans-serif;--sans:"UI Sans","Lama Ar",system-ui,sans-serif;--ar:"Lama Ar","UI Sans",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff;font:14px/1.5 var(--sans)}
+body{min-height:100vh}
+button,input{font:inherit;color:inherit}
+::selection{background:var(--gold);color:#000}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:14px 28px;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
+.brand img{width:44px;height:44px;object-fit:contain}
+.brand b{display:block;font:900 20px/1 var(--head);text-transform:uppercase}
+.brand small{display:block;margin-top:5px;color:var(--mut);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.18em}
+main{padding:28px;max-width:1500px;margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:linear-gradient(160deg,var(--panel2),var(--panel) 60%);border:1px solid var(--line);border-radius:22px;padding:20px}
+aside .panel+.panel{margin-top:16px}
+.panel h3{margin:0 0 14px;font:900 15px/1.1 var(--head);text-transform:uppercase;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.panel h3::before{content:"";flex:none;width:6px;height:16px;border-radius:3px;background:var(--gold);transform:skewX(-14deg)}
+.f{display:block;margin:16px 0 6px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
+h3+.f{margin-top:0}
+.hint{color:var(--mut);font-size:12px;margin:8px 0 0}
+.btn{background:var(--deep);border:1px solid var(--line2);padding:10px 16px;border-radius:999px;cursor:pointer;font:900 11px/1.2 var(--head);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:#fff}.btn.pri{background:#fff;color:#000;border-color:#fff}.btn.pri:hover{background:var(--gold);border-color:var(--gold)}
+.btn:disabled{opacity:.4;pointer-events:none}.btn.sm{padding:8px 12px;font-size:10px}
+.btn.big{padding:16px 28px;font-size:14px}
+.seg{display:flex;gap:4px;background:var(--deep);padding:4px;border-radius:12px;border:1px solid var(--line2)}
+.seg button{flex:1;background:none;border:0;padding:8px 6px;border-radius:9px;cursor:pointer;color:var(--mut);font-size:13px}
+.seg button.on{background:#fff;color:#000;font-weight:700}
+.seg button small{display:block;font-size:9px;opacity:.75;font-weight:500;margin-top:2px}
+#drop{border:2px dashed var(--line2);border-radius:22px;padding:72px 24px;text-align:center;cursor:pointer;transition:.15s;background:var(--deep)}
+#drop:hover,#drop.over{border-color:var(--gold);background:rgba(219,165,31,.06)}
+#drop b{display:block;font:900 26px/1.1 var(--head);text-transform:uppercase;margin-bottom:10px}
+#drop p{color:var(--mut);margin:0}
+#drop .ar{font-family:var(--ar);font-size:16px;color:#fff;margin-top:6px}
+#prog,#ed{display:none}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;color:var(--mut)}
+.step i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2)}
+.step.on{color:#fff}.step.on i{border-color:var(--gold);border-top-color:transparent;animation:spin 1s linear infinite}
+.step.done i{background:var(--green);border-color:var(--green)}
+.step.err{color:#ff8a87}.step.err i{background:var(--red);border-color:var(--red)}
+.step small{font-variant-numeric:tabular-nums}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;background:var(--deep);border-radius:9px;overflow:hidden;margin-top:14px}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--orange));transition:width .3s}
+.note{background:rgba(219,165,31,.08);border:1px solid rgba(219,165,31,.35);color:#f3d68a;border-radius:12px;padding:10px 12px;font-size:12px;margin-top:12px}
+.note.err{background:rgba(229,45,44,.08);border-color:rgba(229,45,44,.4);color:#ffb3b1}
+.note:empty{display:none}
+/* two views: the original with the crop window, and the result */
+.views{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.view{position:relative;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;line-height:0}
+.view>span{position:absolute;left:10px;top:10px;z-index:2;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.7);padding:6px 8px;border-radius:6px;pointer-events:none}
+#srcView{cursor:grab;touch-action:none}#srcView.drag{cursor:grabbing}
+#srcView video{width:100%;display:block;pointer-events:none}
+#win{position:absolute;border:2px solid #fff;box-shadow:0 0 0 2000px rgba(0,0,0,.62);pointer-events:none}
+#srcView.drag #win,#win.key{border-color:var(--gold)}
+#out{height:min(52vh,460px);display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 10px}
+.tools .sp{flex:1}
+#clock{font-variant-numeric:tabular-nums;font-size:13px;min-width:104px}#clock span{color:var(--mut)}
+#zoom{width:110px;accent-color:var(--gold)}
+/* timeline */
+#tl{position:relative;overflow-x:auto;overflow-y:hidden;background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:0 14px;user-select:none;scrollbar-color:var(--line2) transparent}
+#tlIn{position:relative;height:118px}
+#ruler{position:absolute;left:0;top:0;height:24px;width:100%;cursor:pointer;touch-action:none}
+#ruler i{position:absolute;top:0;height:24px;padding:5px 0 0 5px;border-left:1px solid var(--line2);font:10px/1 var(--sans);color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}
+.clip{position:absolute;top:28px;height:62px;border-radius:8px;overflow:hidden;border:2px solid var(--line2);background:#1a1a1a;cursor:pointer;touch-action:none}
+.clip.sel{border-color:var(--gold)}
+.clip canvas{position:absolute;left:0;top:0;pointer-events:none}
+.clip .h{position:absolute;top:0;bottom:0;width:12px;cursor:ew-resize;background:rgba(255,255,255,.14);touch-action:none}
+.clip .h::after{content:"";position:absolute;left:4px;top:35%;height:30%;width:2px;background:#fff;border-radius:2px}
+.clip .h.l{left:0}.clip .h.r{right:0}.clip.sel .h{background:var(--gold)}.clip.sel .h::after{background:#000}
+.track{position:absolute;top:96px;height:6px;border-radius:3px;overflow:hidden}
+.keyd{position:absolute;top:94px;width:10px;height:10px;margin-left:-5px;background:var(--gold);transform:rotate(45deg);border-radius:2px;border:0;padding:0;cursor:pointer}
+#ph{position:absolute;top:0;bottom:4px;width:2px;margin-left:-1px;background:#fff;pointer-events:none;z-index:3}
+#ph::before{content:"";position:absolute;left:-5px;top:0;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:11px;margin:8px 2px 0}
+.legend i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.dl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:18px 0 0}
+kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;padding:2px 6px;color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-weight:700;z-index:60;display:none}
+#gate{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;padding:20px}
+#gate form{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+#gate img{width:96px;height:96px;object-fit:contain;margin-bottom:6px}
+#gate b{font:900 26px/1 var(--head);text-transform:uppercase;margin-bottom:14px}
+#gate input{width:100%;text-align:center;font-size:18px;letter-spacing:.2em;padding:14px;background:var(--deep);border:1px solid var(--line2);border-radius:12px}
+#gate .btn{width:100%;padding:13px}
+#gate p{color:#ff8a87;min-height:1.2em;margin:4px 0 0;font-size:13px}
+@media (max-width:960px){main{grid-template-columns:minmax(0,1fr);padding:16px}main>section{order:-1}.top{padding:12px 16px}.views{grid-template-columns:minmax(0,1fr)}#outView{justify-self:center}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.step.on i{animation-duration:3s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" title="Back to SPL Studio"><img src="../assets/spl_logo.png" alt="SPL"><div><b>Crop and Cut</b><small>← SPL Studio</small></div></a>
+</header>
+<main>
+  <aside>
+    <div class="panel">
+      <h3>Settings</h3>
+      <span class="f">Size</span>
+      <div class="seg" id="fmt"><button data-v="9x16">9:16<small>Reels</small></button><button data-v="4x5">4:5<small>Feed</small></button><button data-v="1x1">1:1<small>Square</small></button></div>
+      <span class="f">Framing</span>
+      <div class="seg" id="mode"><button data-v="ball">Follow the ball</button><button data-v="manual">Manual</button></div>
+      <p class="hint" id="modeHint"></p>
+    </div>
+    <div class="panel">
+      <h3>Shortcuts</h3>
+      <p class="hint" style="margin:0;line-height:2.1"><kbd>Space</kbd> play or pause<br><kbd>S</kbd> split at the playhead<br><kbd>Delete</kbd> remove the selected clip<br><kbd>I</kbd> <kbd>O</kbd> trim start or end here<br><kbd>←</kbd> <kbd>→</kbd> one frame<br><kbd>Ctrl/⌘ Z</kbd> undo</p>
+    </div>
+    <div class="panel">
+      <h3>How it works</h3>
+      <p class="hint" style="margin:0">Everything runs on this computer: nothing is uploaded. Use Chrome or Edge on a computer.</p>
+    </div>
+  </aside>
+  <section>
+    <div class="panel" id="start">
+      <div id="drop" role="button" tabindex="0">
+        <b>Drop a 16:9 video</b>
+        <p>MP4 or MOV. You get it in 9:16, 4:5 and 1:1.</p>
+        <p class="ar">ارفع الفيديو ويطلع لك بكل المقاسات</p>
+        <input type="file" id="file" accept="video/*,.mp4,.mov,.mkv,.webm" hidden>
+      </div>
+      <div class="note err" id="warn"></div>
+    </div>
+    <div class="panel" id="prog">
+      <h3 id="progTitle">Working</h3>
+      <div class="steps" id="steps"></div>
+      <div class="bar"><span id="bar"></span></div>
+      <div style="margin-top:14px"><button class="btn sm" id="cancel" type="button">Cancel</button></div>
+    </div>
+    <div class="panel" id="ed">
+      <h3 id="edTitle"></h3>
+      <div class="views">
+        <div class="view" id="srcView"><span>Original · drag to reframe</span><video id="vid" playsinline preload="auto"></video><div id="win"></div></div>
+        <div class="view" id="outView"><span id="outTag"></span><canvas id="out"></canvas></div>
+      </div>
+      <div class="tools">
+        <button class="btn pri sm" id="play" type="button">Play</button>
+        <div id="clock"></div>
+        <button class="btn sm" id="split" type="button">Split</button>
+        <button class="btn sm" id="del" type="button">Delete clip</button>
+        <button class="btn sm" id="undo" type="button">Undo</button>
+        <button class="btn sm" id="delKey" type="button" hidden>Remove framing point</button>
+        <span class="sp"></span>
+        <label class="hint" style="margin:0" for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="12" step="0.1" value="1">
+      </div>
+      <div id="tl"><div id="tlIn"><div id="ruler"></div><div id="ph"></div></div></div>
+      <div class="legend" id="legend"></div>
+      <div class="dl">
+        <button class="btn big pri" id="dl" type="button"></button>
+        <button class="btn big" id="dlAll" type="button">Download all 3</button>
+        <button class="btn sm" id="stopDl" type="button" hidden>Cancel</button>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="newBtn" type="button">New video</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script type="module" src="js/app.js?v=1797883962"></script>
+</body>
+</html>
