@@ -7,10 +7,10 @@ export const FORMATS = {
 };
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// ---------- timeline: ordered clips {id, in, out} in source seconds ----------
+// ---------- timeline: ordered clips {id, v, in, out}; v = which video, in and out = seconds in that video ----------
 export const MIN_CLIP = 0.1;
 let uid = 1;
-export const newClip = (a, b) => ({ id: uid++, in: a, out: b });
+export const newClip = (a, b, v = 0) => ({ id: uid++, v, in: a, out: b });
 export const totalLen = clips => clips.reduce((s, c) => s + c.out - c.in, 0);
 export function locate(clips, t) { // timeline seconds -> {i, src}
   let off = 0;
@@ -26,9 +26,13 @@ export function splitAt(clips, t) {
   const p = locate(clips, t); if (!p) return clips;
   const c = clips[p.i];
   if (p.src - c.in < MIN_CLIP || c.out - p.src < MIN_CLIP) return clips;
-  return [...clips.slice(0, p.i), newClip(c.in, p.src), newClip(p.src, c.out), ...clips.slice(p.i + 1)];
+  return [...clips.slice(0, p.i), newClip(c.in, p.src, c.v), newClip(p.src, c.out, c.v), ...clips.slice(p.i + 1)];
 }
 export const removeClip = (clips, id) => clips.length > 1 ? clips.filter(c => c.id !== id) : clips;
+export function moveClip(clips, from, to) { // to = place in the list once the clip is taken out
+  if (from === to || !clips[from]) return clips;
+  const o = clips.slice(), [c] = o.splice(from, 1); o.splice(to, 0, c); return o;
+}
 export function trimClip(clips, id, side, src, duration) {
   return clips.map(c => c.id !== id ? c : side === 'in'
     ? { ...c, in: clamp(src, 0, c.out - MIN_CLIP) } : { ...c, out: clamp(src, c.in + MIN_CLIP, duration) });
@@ -68,7 +72,7 @@ const mul = (a, b) => { const o = new Array(9); for (let i = 0; i < 3; i++) for 
 const inv = m => { const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, D = a * A + b * B + c * C; return [A, c * h - b * i, b * f - c * e, B, a * i - c * g, c * d - a * f, C, b * g - a * h, a * e - b * d].map(v => v / D); };
 const move = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
 export function linkBall(samples, o = {}) {
-  const { maxGap = 1.6, maxSpeed = 1.3, missCost = 0.06, minScore = 1.1, spot = 0.3, foot = 0.12 } = o;
+  const { maxGap = 2.6, drift = 0.024, maxSpeed = 1.3, missCost = 0.035, minScore = 1.1, spot = 0.3, foot = 0.01, off = 0.6, weak = 0.45, edge = 0.2 } = o;
   let G = [1, 0, 0, 0, 1, 0, 0, 0, 1]; // first frame of the shot -> this frame
   const world = samples.map((s, k) => { if (k && s.cam) G = mul(s.cam.H || [s.cam.s, 0, s.cam.tx, 0, s.cam.s, s.cam.ty, 0, 0, 1], G); return { G, I: inv(G) }; });
   let rowOf = -1, row = new Map(); // frame a -> frame b, kept for the frame being worked on
@@ -76,35 +80,46 @@ export function linkBall(samples, o = {}) {
   // each sample counts for the time it covers, so a densely checked second is worth no more than a sparse one
   const spread = list => { const m = new Map(); list.forEach((s, i) => m.set(s, clamp(((list[i + 1] || s).t - (list[i - 1] || s).t) / 2 / 0.1, 0.2, 1.3))); return m; };
   const looked = spread(samples.filter(s => s.det !== false)), every = spread(samples);
-  // a channel logo sits still on the screen: same place in a third of the shot
-  const cell = b => Math.round(b.x * 400) + ',' + Math.round(b.y * 225), seenAt = new Map(), withSpots = samples.filter(s => s.spots && s.spots.length).length;
-  for (const s of samples) for (const b of s.spots || []) seenAt.set(cell(b), (seenAt.get(cell(b)) || 0) + 1);
-  const logo = b => { let n = 0; const X = Math.round(b.x * 400), Y = Math.round(b.y * 225); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) n += seenAt.get((X + i) + ',' + (Y + j)) || 0; return withSpots >= 25 && n > withSpots / 3; };
+  // a channel logo sits still on the screen: it keeps showing up in one place while the camera turns away
+  const cell = b => Math.round(b.x * 400) * 1000 + Math.round(b.y * 225), seenAt = new Map(), known = new Map(), full = samples.filter(s => s.spots && s.spots.length || s.balls.length).length;
+  samples.forEach((s, k) => { for (const b of new Set([...(s.spots || []), ...s.balls].map(cell))) { if (!seenAt.has(b)) seenAt.set(b, []); seenAt.get(b).push(k); } });
+  const logo = b => {
+    const c = cell(b); if (known.has(c)) return known.get(c);
+    const at = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) at.push(...(seenAt.get(c + i * 1000 + j) || [])); at.sort((p, q) => p - q);
+    const k0 = at[0]; let far = 0; if (at.length > Math.max(12, full * 0.08) && samples[at[at.length - 1]].t - samples[k0].t > 2.5) for (const k of at) { const [x, y] = move(mul(world[k].G, world[k0].I), b.x, b.y); far = Math.max(far, Math.hypot(x - b.x, (y - b.y) * 0.56)); }
+    known.set(c, far > 0.08); return far > 0.08;
+  };
+  const flat = b => b.w * 16 > b.h * 9 * 1.9; // a painted dot is seen from the side: much wider than tall
   const N = [], per = samples.map(() => []); let ppl = [], older = [];
   samples.forEach((s, k) => {
     if (s.people && s.people.length) { older = ppl; ppl = s.people; } const add = n => { N.push(n); per[k].push(n); };
     const lone = (s.spots || []).filter(b => !logo(b)), used = new Set(), crowd = [...ppl, ...older], body = c => crowd.some(q => Math.abs(c.x - q.x) < q.w * 0.6 + 0.004 && Math.abs(c.y - q.y) < q.h * 0.55 + 0.004);
-    for (const b of s.balls) {
+    for (const b of s.balls) if (!logo(b)) {
       const q = lone.find(c => Math.hypot(c.x - b.x, (c.y - b.y) * 0.56) < 0.006); if (q) used.add(q);
-      add({ k, t: s.t, x: b.x, y: b.y, p: b.p, g: b.grass ?? 1, seen: true, spot: !!q, body: body(b) });
+      add({ k, t: s.t, x: b.x, y: b.y, p: b.p, r: b.w && b.h ? b.w * 16 / (b.h * 9) : 1, g: b.grass ?? 1, seen: true, spot: !!q, flat: !!q && flat(q), body: body(b) });
     }
-    for (const c of lone) if (!used.has(c)) add({ k, t: s.t, x: c.x, y: c.y, p: 0, g: 1, seen: false, spot: true,
-      body: body(c) });
+    for (const c of lone) if (!used.has(c)) add({ k, t: s.t, x: c.x, y: c.y, p: 0, g: 1, seen: false, spot: true, flat: flat(c), body: body(c) });
   });
   for (const n of N) {
     // look at this place in the stadium for 3 s before and after: does something keep showing up there, standing still?
     const tally = [[0, 0, 0], [0, 0, 0]]; // hits, chances, samples: in all samples, and in those the ball finder looked at
-    for (const dir of [-1, 1]) for (let k = n.k + dir, ox = 0, oy = 0, at = n.t; k >= 0 && k < samples.length; k += dir) { // ox, oy: slow drift of the camera estimate
+    let sure = n.p, sures = n.seen ? 1 : 0, wide = n.seen ? n.r : 0, comes = false; // how much it looks like a ball, and whether it appears or disappears: paint stays
+    for (const dir of [-1, 1]) for (let k = n.k + dir, ox = 0, oy = 0, vx = 0, vy = 0, at = n.t, gone = 0; k >= 0 && k < samples.length; k += dir) { // o, v: slow drift of the camera estimate on this spot, and its speed
       const s = samples[k], gap = Math.abs(s.t - n.t); if (gap > 3) break; if (s.det === false && !s.spots) continue;
       const [x, y] = move(link(n.k, k, n.k), n.x, n.y); if (!(x > 0.01 && x < 0.99 && y > 0.01 && y < 0.99)) break;
-      let hit = null, best = 0.003 + 0.006 * Math.abs(s.t - at);
-      for (const m of per[k]) { const dx = m.x - x, dy = (m.y - y) * 0.56, d = Math.hypot(dx - ox, dy - oy); if (d < best && Math.hypot(dx, dy) < 0.004 + 0.009 * gap) { best = d; hit = [dx, dy]; } }
-      if (hit) { ox += (hit[0] - ox) * 0.3; oy += (hit[1] - oy) * 0.3; at = s.t; }
+      const dt = Math.abs(s.t - at), px = ox + vx * dt, py = oy + vy * dt; let hit = null, best = 0.003 + 0.006 * dt;
+      for (const m of per[k]) { const dx = m.x - x, dy = (m.y - y) * 0.56, d = Math.hypot(dx - px, dy - py); if (d < best && Math.hypot(dx, dy) < 0.004 + drift * gap) { best = d; hit = [dx, dy, m]; } }
+      if (hit) { const ex = hit[0] - px, ey = hit[1] - py; ox = px + ex * 0.4; oy = py + ey * 0.4; if (dt > 0) { const lim = v => clamp(v, -drift, drift), q = 0.08 / Math.max(dt, 0.04); vx = lim(vx + ex * q); vy = lim(vy + ey * q); } at = s.t; gone = 0; if (hit[2].seen) { sure += hit[2].p; wide += hit[2].r; sures++; } }
+      else if (++gone >= 8 && Math.abs(s.t - at) > 1) comes = true;
       [every, looked].forEach((m, i) => { const c = m.get(s); if (c) { if (hit) tally[i][0] += c; tally[i][1] += c; tally[i][2]++; } });
     }
     n.fixed = Math.max(...tally.map(([hit, vis, len]) => vis >= 8 && len >= 5 ? hit / vis : 0));
-    const s = samples[n.k], still = 1 - clamp((n.fixed - 0.35) / 0.25, 0, 1), grass = 0.3 + 0.7 * clamp((n.g - 0.45) / 0.35, 0, 1);
-    n.gain = still * ((n.seen ? n.p * grass * (looked.get(s) || 0) : 0) + (n.spot ? (n.body ? foot : spot) * every.get(s) : 0)) - 0.1 * (1 - still) * every.get(s);
+    const s = samples[n.k], grass = off + (1 - off) * clamp((n.g - 0.45) / 0.35, 0, 1);
+    // a ball waiting for a free kick, a corner or a penalty, or lying in the net, also stands still: but it looks like a ball, it is round, and it comes and goes
+    n.sure = sures > 2 ? sure / sures : 0; n.comes = comes; const round = 1 - clamp((wide / (sures || 1) - 1.08) / 0.1, 0, 1), rest = round * (comes ? clamp((n.sure - 0.4) / 0.15, 0, 1) : clamp((n.sure - 0.5) / 0.15, 0, 1));
+    const still = Math.max(rest, 1 - clamp((n.fixed - (n.flat ? 0.12 : 0.3)) / (n.flat ? 0.13 : 0.2), 0, 1));
+    const mid = edge + (1 - edge) * clamp(Math.min(n.x, 1 - n.x) / 0.08, 0, 1); // the cameraman keeps the ball away from the sides
+    n.gain = mid * still * ((n.seen ? n.p * (n.body && n.p < 0.35 ? weak : 1) * grass * (looked.get(s) || 0) : 0) + (n.spot ? (n.body ? foot : spot) * every.get(s) : 0)) - 0.1 * (1 - still) * every.get(s);
     n.best = n.gain; n.prev = -1;
   }
   let first = 0;
@@ -126,7 +141,7 @@ export function linkBall(samples, o = {}) {
     const ch = []; for (let i = e; i >= 0; i = N[i].prev) ch.push(N[i]);
     const a = ch[ch.length - 1].k, b = ch[0].k;
     if (used.some(u => a <= u.b && b >= u.a)) continue;
-    used.push({ a, b }); ch.forEach(n => { out[n.k] = { x: n.x, y: n.y, p: Math.max(n.p, n.spot && !n.body ? 0.4 : 0) }; });
+    used.push({ a, b }); ch.forEach(n => { out[n.k] = { x: n.x, y: n.y, p: Math.max(n.p, n.spot && !n.body ? 0.4 : 0), sure: n.p > 0.5, still: n.fixed > 0.5 }; });
   }
   return out;
 }
@@ -134,12 +149,16 @@ export function linkBall(samples, o = {}) {
 // Where to look when the ball can't be seen. Close-up: the biggest person. Wide shot: the densest group of players.
 const CLOSE = 0.45; // a person this tall (share of the frame height) means a close-up
 export const isClose = people => !!people && people.some(p => p.h > CLOSE);
-export function crowdX(people) {
+// `close`: the shot is a close-up, so stay with its player (last seen at `last`) even when they get smaller than the fans behind them.
+export function crowdX(people, close = isClose(people), last = null) {
   if (!people || !people.length) return null;
-  if (isClose(people)) {
-    const area = p => p.w * p.h, top = Math.max(...people.map(area)); let s = 0, m = 0;
-    for (const p of people) if (area(p) > top * 0.6) { s += area(p); m += area(p) * p.x; }
-    return m / s;
+  if (close) {
+    // big, clearly a person, near the middle (that is where the cameraman puts them) and near where we were looking
+    const near = (x, c, r) => Math.exp(-(((x - c) / r) ** 2)), size = p => (p.w * Math.min(p.h, 0.75)) ** 0.75 * (p.p ?? 1) ** 2 * (0.2 + 0.8 * near(p.x, 0.5, 0.3)) * (last == null ? 1 : 0.4 + 0.6 * near(p.x, last, 0.25));
+    const top = Math.max(...people.map(size)), big = people.filter(p => size(p) > top * 0.45);
+    let best = null, bs = -1; // the fullest frame: one player, or the middle of a group hug
+    for (const c of big) { let s = 0, m = 0; for (const q of big) { const g = size(q) * near(q.x, c.x, 0.15); s += g; m += g * q.x; } if (s > bs) { bs = s; best = m / s; } }
+    return best;
   }
   if (people.length < 2) return null;
   const xs = people.map(p => p.x); let best = null, bs = -1;
@@ -155,20 +174,29 @@ function gauss(a, sigma) {
   return a.map((_, i) => { let s = 0; for (let j = -r; j <= r; j++) s += a[clamp(i + j, 0, a.length - 1)] * k[j + r]; return s / sum; });
 }
 // Ball positions of a shot -> target x on a fine grid. `seen` says what the frame follows: 'ball', 'close' (a player) or 'lost'.
-export function targetPath(shot, samples, ball) {
+// Is this shot mostly a player seen from close by? A big player only fits in the whole picture, so those looks count when there are any.
+function lookClose(samples) {
+  const some = samples.filter(s => s.people && s.people.length), whole = some.filter(s => s.full), ran = whole.length ? whole : some;
+  return { ran, close: ran.length > 0 && ran.filter(s => isClose(s.people)).length > ran.length / 2 };
+}
+// `before`: the next shot is open play, so a ball lying still here is waiting for a free kick or a corner. After a goal it is just a spare ball.
+export function targetPath(shot, samples, ball, before = false) {
   const n = Math.max(2, Math.ceil((shot.b - shot.a) / STEP) + 1), x = new Array(n), seen = new Array(n).fill('lost');
   const pts = []; ball.forEach((b, i) => { if (b) pts.push({ t: samples[i].t, x: b.x }); });
   const sure = ball.map((b, i) => b && b.p > 0.3 ? samples[i].t : null).filter(t => t != null);
-  const some = samples.filter(s => s.people && s.people.length), whole = some.filter(s => s.full), ran = whole.length ? whole : some; // a big player only fits in the whole picture
-  const close = ran.length > 0 && ran.filter(s => isClose(s.people)).length > ran.length / 2;
-  if (close) pts.length = 0; // no ball to follow in a close-up
-  const crowd = (close ? ran : samples).map(s => ({ t: s.t, x: crowdX(s.people) })).filter(c => c.x != null);
+  const { ran, close } = lookClose(samples), sharp = ball.filter(b => b && b.sure), looks = samples.filter(s => s.det !== false).length;
+  // A close-up shows the player, unless the ball is clearly in it and in play: then the ball, leaning towards the player
+  const withBall = close && sharp.length > looks * 0.4 && (before || sharp.filter(b => b.still).length < sharp.length / 2);
+  if (close && !withBall) pts.length = 0;
+  let last = null;
+  const crowd = (close ? ran : samples).map(s => { const x = close ? crowdX(s.people, true, last) : crowdX(s.people); if (x != null) last = x; return { t: s.t, x }; }).filter(c => c.x != null);
   const lerpAt = (P, t) => {
     if (!P.length) return null;
     if (t <= P[0].t) return P[0].x; if (t >= P[P.length - 1].t) return P[P.length - 1].x;
     let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].t <= t) lo = m; else hi = m; }
     return P[lo].x + (P[hi].x - P[lo].x) * (t - P[lo].t) / (P[hi].t - P[lo].t);
   };
+  if (withBall) for (const p of pts) { const c = lerpAt(crowd, p.t); if (c != null) p.x += clamp(c - p.x, -0.07, 0.07); }
   let j = 0, q = 0;
   for (let i = 0; i < n; i++) {
     const t = shot.a + i * STEP;
@@ -177,14 +205,14 @@ export function targetPath(shot, samples, ball) {
     const near = Math.min(before, after), gap = before + after;
     const b = lerpAt(pts, t), c = lerpAt(crowd, t);
     while (q + 1 < sure.length && Math.abs(sure[q + 1] - t) <= Math.abs(sure[q] - t)) q++;
-    seen[i] = close ? 'close' : sure.length && Math.abs(sure[q] - t) < 0.4 ? 'ball' : 'lost';
+    seen[i] = close && !withBall ? 'close' : sure.length && Math.abs(sure[q] - t) < 0.4 ? 'ball' : 'lost';
     if (b == null) x[i] = c == null ? 0.5 : c;
     else { // long gap: drift from the last known ball position towards the players
       const w = c == null || gap < 1.6 ? 0 : clamp((near - 0.6) / 1.2, 0, 0.8);
       x[i] = b * (1 - w) + (c == null ? 0 : c * w);
     }
   }
-  return { x, seen, ball: close ? [] : ball.map((b, i) => b && [samples[i].t, b.x, b.y]).filter(Boolean) };
+  return { x, seen, ball: close && !withBall ? [] : ball.map((b, i) => b && [samples[i].t, b.x, b.y]).filter(Boolean) };
 }
 // Camera operator: ignores small moves inside a dead zone, pans smoothly, never lets the ball reach the frame edge.
 export function cameraPath(target, win, smooth = 1) {
@@ -201,10 +229,10 @@ export function cameraPath(target, win, smooth = 1) {
 }
 
 // What to follow in every shot, from everything the workers saw.
-export const findTargets = (duration, cuts, samples) => shotsFromCuts(cuts, duration).map(s => {
-  const S = samples.filter(q => q.t >= s.a - 1e-3 && q.t < s.b - 1e-3);
-  return targetPath(s, S, linkBall(S));
-});
+export function findTargets(duration, cuts, samples, o) {
+  const shots = shotsFromCuts(cuts, duration).map(s => { const S = samples.filter(q => q.t >= s.a - 1e-3 && q.t < s.b - 1e-3), ball = linkBall(S, o); return { s, S, ball, play: !lookClose(S).close && ball.filter(Boolean).length > 10 }; });
+  return shots.map(({ s, S, ball }, i) => targetPath(s, S, ball, !!shots[i + 1] && shots[i + 1].play));
+}
 
 // Everything the editor needs for one video: per-shot targets, plus cached camera paths per format.
 export class Framing {

@@ -38,6 +38,7 @@ function pieces(W, H, n, { top, all }) {
   const k = Math.min(W, H * 640 / 1080), nx = Math.max(1, Math.ceil(W / k - 0.05)), hi = Math.max(0, Math.min(H - k, (top - 0.05) * H)), lo = H - k, row = y => { for (let i = 0; i < nx; i++) out.push([nx > 1 ? i * (W - k) / (nx - 1) : (W - k) / 2, y, k, k]); };
   const two = lo - hi > 0.08 * H, m = n % 4;
   if (!two) row(hi); else { if (m !== 1) row(hi); if (m === 1 || m === 3) row(lo); }
+  if (m === 1 && hi > 0.12 * H) row(0); // a high ball flies in front of the crowd
   return out;
 }
 
@@ -54,16 +55,19 @@ self.onmessage = async ({ data: { file, from, to, every, look, port } }) => {
       cell = c;
       try {
         s.draw(big, 0, 0, SW, SH); const D = big.getImageData(0, 0, SW, SH).data, d = shrink(D);
+        const P = pyramid(toGray(d)); let cam = pyr && estimateMotion(pyr, P);
         const cur = small(s); let cut = -1;
-        if (prev) { // a cut is a single big jump compared with the motion just before it, or a picture that suddenly has nothing in common with the last
+        // A cut is a single big jump compared with the motion just before it, or a picture that suddenly has nothing in common with the last.
+        // From one grassy view to another the colours barely change: there, no camera movement can turn one picture into the other.
+        if (prev) {
           const z = diff(cur, prev), same = alike(cur, prev);
-          if (z > 0.1 && (z > avg * 3.5 + 0.03 || (calm > 0.7 && same < 0.3)) && t - lastCut > 0.3) {
+          const jump = z > 0.1 && (z > avg * 3.5 + 0.03 || (calm > 0.6 && same < 0.3)), swap = !cam && z > 0.05 && z > avg * 1.8 + 0.01 && calm > 0.6 && same < Math.min(0.75, calm - 0.15);
+          if ((jump || swap) && t - lastCut > 0.3) {
             cut = t; let a = prev, m = -1; for (const f of [...between, s]) { const b = f === s ? cur : small(f), q = diff(a, b); if (q > m) { m = q; cut = Math.max(0, f.timestamp); } a = b; }
             lastCut = cut; calm = null; if (cut >= from && cut < to) postMessage({ type: 'cut', t: cut });
           } else { avg = avg * 0.72 + z * 0.28; calm = calm == null ? same : calm * 0.72 + same * 0.28; }
         }
-        prev = cur; if (cut >= 0) { k = 0; n = 0; pyr = null; }
-        const P = pyramid(toGray(d)), cam = pyr && estimateMotion(pyr, P); pyr = P;
+        prev = cur; pyr = P; if (cut >= 0) { k = 0; n = 0; cam = null; }
         if (t < from) continue;
         if (t >= thumb) { s.draw(tc, 0, 0, 160, 90); const bmp = th.transferToImageBitmap(); postMessage({ type: 'thumb', t, bmp }, [bmp]); while (thumb <= t) thumb += every; }
         const q = { t, balls: [], people: [], spots: [], cam, det: false };

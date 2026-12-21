@@ -43,5 +43,9 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 - The editor opens at once and tracking runs behind it. `js/tracker.js` starts up to 4 `scan-worker.js` (each reads a stretch: cuts, camera movement, small white things on the grass at 25 Hz) and one `ball-worker.js` (RF-DETR Nano on picture pieces at about 8 Hz, `models/`).
 - `js/motion.js` undoes the camera pan with a full perspective match, `js/spots.js` finds ball-like spots, `js/core.js` links the ball, plans the camera and holds the timeline logic, `js/export.js` renders.
 - The frame always follows the ball; there is no Manual switch. Dragging the frame adds a framing point. The weights in `linkBall` were set on several real goals: re-check them all if you change one.
-- Drafts (`js/drafts.js`) live in the browser's IndexedDB, video included.
+- Several videos on one timeline: `S.videos[]` in `app.js`, each clip has `v` (which video). Each video is followed once, on its own. Export keeps one steady frame rate and one sound rate.
+- What is not the ball: paint and logos stand still in the stadium or on the screen (`fixed`, `flat`, `logo` in `linkBall`). A ball waiting for a free kick or corner also stands still, but it is round, looks like a ball, and comes and goes (`rest`). Every clip should be checked after the shot: the penalty spot is the classic trap.
+- Close-ups follow the player (`crowdX`), unless the ball is clearly in play or the next shot is open play (set pieces).
+- Cuts: a big picture change counts only if no camera movement explains it (`scan-worker.js`), so grass-to-grass cuts are found.
+- Drafts (`js/drafts.js`) live in the browser's IndexedDB, videos included. Older drafts with one video still open.
 - SPL bug: one full-size transparent PNG per format in `bugs/`; replace a file and bump `?v=` in `loadBug` to change it.
