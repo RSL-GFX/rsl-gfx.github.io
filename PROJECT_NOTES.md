@@ -38,7 +38,10 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 - Arabic→English quality on noisy Saudi-dialect audio.
 - Long-video tab: apply the same VAD snapping (already used) and re-check.
 
-## Crop and Cut (`crop/`, https://rsl-gfx.github.io/crop/)
+## Crop & Cut (`crop/`, https://rsl-gfx.github.io/crop/)
 - 16:9 in, 9:16 / 4:5 / 1:1 / 16:9 out, all in the browser (WebGPU, mediabunny). Same password gate. Bump `spl-build` and every `?v=` together on each push.
-- `js/track-worker.js` detects ball and players (RF-DETR Nano, `models/`), `js/motion.js` undoes the camera pan, `js/core.js` links the ball, plans the camera and holds the timeline logic, `js/export.js` renders.
+- The editor opens at once and tracking runs behind it. `js/tracker.js` starts up to 4 `scan-worker.js` (each reads a stretch: cuts, camera movement, small white things on the grass at 25 Hz) and one `ball-worker.js` (RF-DETR Nano on picture pieces at about 8 Hz, `models/`).
+- `js/motion.js` undoes the camera pan with a full perspective match, `js/spots.js` finds ball-like spots, `js/core.js` links the ball, plans the camera and holds the timeline logic, `js/export.js` renders.
+- Following the ball is always the default; Manual is only a small switch. The weights in `linkBall` were set on two real goals (Summerville, Ronaldo): re-check both if you change them.
+- Drafts (`js/drafts.js`) live in the browser's IndexedDB, video included.
 - SPL bug: one full-size transparent PNG per format in `bugs/`; replace a file and bump `?v=` in `loadBug` to change it.

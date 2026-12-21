@@ -10,6 +10,35 @@ function sad(a, b, w, h, x, y, dx, dy, best) {
   for (let j = -R; j <= R; j++) { let p = (y + j) * w + x - R, q = (Y + j) * w + X - R; for (let i = 0; i <= 2 * R; i++) s += Math.abs(a[p++] - b[q++]); if (s >= best) return Infinity; }
   return s;
 }
+export const applyH = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
+function fitPerspective(P, H0) { // least squares, held lightly to H0 where the points say little
+  const A = Array.from({ length: 8 }, () => new Float64Array(9)), add = (r, v, w) => { for (let i = 0; i < 8; i++) if (r[i]) { for (let j = 0; j < 8; j++) A[i][j] += w * r[i] * r[j]; A[i][8] += w * r[i] * v; } };
+  for (const [x, y, dx, dy] of P) { const u = x + dx, v = y + dy; add([x, y, 1, 0, 0, 0, -x * u, -y * u], u, 1); add([0, 0, 0, x, y, 1, -x * v, -y * v], v, 0.3); }
+  for (let i = 0; i < 8; i++) { const w = i > 5 ? 0.02 : 0.002; A[i][i] += w; A[i][8] += w * H0[i]; }
+  for (let i = 0; i < 8; i++) {
+    let p = i; for (let j = i + 1; j < 8; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j; [A[i], A[p]] = [A[p], A[i]]; if (Math.abs(A[i][i]) < 1e-12) return null;
+    for (let j = 0; j < 8; j++) if (j !== i) { const f = A[j][i] / A[i][i]; if (f) for (let k = i; k < 9; k++) A[j][k] -= f * A[i][k]; }
+  }
+  return [...A.map((r, i) => r[8] / r[i]), 1];
+}
+// Slides a patch to a fraction of a pixel (Lucas-Kanade), so small errors don't add up over seconds of panning.
+function refine(P, Q, x, y, dx, dy) {
+  let xx = 0, xy = 0, yy = 0; const X0 = dx, Y0 = dy;
+  if (x < R + 1 || y < R + 1 || x >= MW - R - 1 || y >= MH - R - 1) return null;
+  for (let j = -R; j <= R; j++) for (let i = -R, p = (y + j) * MW + x - R; i <= R; i++, p++) { const a = (P[p + 1] - P[p - 1]) / 2, b = (P[p + MW] - P[p - MW]) / 2; xx += a * a; xy += a * b; yy += b * b; }
+  const D = xx * yy - xy * xy; if (D < 1e3) return null;
+  for (let it = 0; it < 6; it++) {
+    const u = x + dx, v = y + dy, X = Math.floor(u), Y = Math.floor(v), f = u - X, g = v - Y; let ex = 0, ey = 0;
+    if (X < R + 1 || Y < R + 1 || X >= MW - R - 2 || Y >= MH - R - 2) return null;
+    for (let j = -R; j <= R; j++) for (let i = -R, p = (y + j) * MW + x - R, q = (Y + j) * MW + X - R; i <= R; i++, p++, q++) {
+      const e = P[p] - ((Q[q] * (1 - f) + Q[q + 1] * f) * (1 - g) + (Q[q + MW] * (1 - f) + Q[q + MW + 1] * f) * g);
+      ex += e * (P[p + 1] - P[p - 1]) / 2; ey += e * (P[p + MW] - P[p - MW]) / 2;
+    }
+    const mx = (yy * ex - xy * ey) / D, my = (xx * ey - xy * ex) / D; dx += mx; dy += my;
+    if (Math.abs(dx - X0) > 1.5 || Math.abs(dy - Y0) > 1.5) return null; if (Math.abs(mx) + Math.abs(my) < 0.01) break;
+  }
+  return [dx, dy];
+}
 const median = a => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
 export function pyramid(g) { const a = half(g, MW, MH), b = half(a, MW / 2, MH / 2); return [g, a, b]; }
 export function estimateMotion(P, Q) {
@@ -20,7 +49,7 @@ export function estimateMotion(P, Q) {
       const i = y * MW + x, a = Math.abs(P[0][i + 1] - P[0][i - 1]), b = Math.abs(P[0][i + MW] - P[0][i - MW]), s = Math.min(a, b);
       if (s > bs) { bs = s; bx = x; by = y; }
     }
-    if (bs > 8 && !(by < 30 && bx < 110)) pts.push([bx, by]); // skip the score bug, it moves with the screen
+    if (bs > 4 && !(by < 30 && bx < 110) && !(by > 150 && bx < 34)) pts.push([bx, by]); // skip the score bug and the league logo, they move with the screen
   }
   const M = [];
   for (const [x, y] of pts) {
@@ -32,8 +61,7 @@ export function estimateMotion(P, Q) {
       dx = bx; dy = by;
       if (l === 0) {
         if (b > 121 * 14) ok = false;
-        const f = (u, v) => sad(P[0], Q[0], w, h, px, py, u, v, Infinity), q = (a, c) => { const d = a - 2 * b + c; return isFinite(d) && d > 0 ? (a - c) / (2 * d) : 0; };
-        dx += q(f(bx - 1, by), f(bx + 1, by)); dy += q(f(bx, by - 1), f(bx, by + 1));
+        const f = ok && refine(P[0], Q[0], px, py, dx, dy); if (f) [dx, dy] = f; else ok = false;
       }
     }
     if (ok) M.push([x / MW, y / MH, dx / MW, dy / MH]);
@@ -51,6 +79,13 @@ export function estimateMotion(P, Q) {
   if (!best || bn < Math.max(6, M.length * 0.25)) return null;
   const I = M.filter(m => Math.abs(best.s * m[0] + best.tx - m[0] - m[2]) < 0.004 && Math.abs(best.s * m[1] + best.ty - m[1] - m[3]) < 0.006);
   best.tx = median(I.map(m => m[0] + m[2] - best.s * m[0])); best.ty = median(I.map(m => m[1] + m[3] - best.s * m[1])); best.n = bn / M.length;
+  // a turning camera also bends the picture a little: refine to a full perspective match, so far-apart moments still line up
+  let H = [best.s, 0, best.tx, 0, best.s, best.ty, 0, 0, 1], use = I;
+  for (let it = 0; it < 4 && use.length >= 12; it++) {
+    const N = fitPerspective(use, H); if (!N) break; H = N;
+    use = M.filter(m => { const [x, y] = applyH(H, m[0], m[1]); return Math.abs(x - m[0] - m[2]) < 0.0014 && Math.abs(y - m[1] - m[3]) < 0.0025; });
+  }
+  best.H = H;
   return best;
 }
 // How much of the area around a point is grass (0..1). d = RGBA of the small frame.
