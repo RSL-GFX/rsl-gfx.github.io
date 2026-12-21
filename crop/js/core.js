@@ -184,12 +184,12 @@ export function targetPath(shot, samples, ball) {
       x[i] = b * (1 - w) + (c == null ? 0 : c * w);
     }
   }
-  return { x, seen };
+  return { x, seen, ball: close ? [] : ball.map((b, i) => b && [samples[i].t, b.x, b.y]).filter(Boolean) };
 }
 // Camera operator: ignores small moves inside a dead zone, pans smoothly, never lets the ball reach the frame edge.
 export function cameraPath(target, win, smooth = 1) {
   if (win >= 1) return target.map(() => 0.5);
-  const lo = win / 2, hi = 1 - win / 2, dead = win * 0.14, keep = win * 0.36;
+  const lo = win / 2, hi = 1 - win / 2, dead = win * 0.09, keep = win * 0.25;
   const raw = gauss(target, 0.12 / STEP), cam = new Array(raw.length);
   // two-sided dead zone keeps the pan centred in time (no lag behind the ball)
   const pass = a => { const o = [a[0]]; for (let i = 1; i < a.length; i++) { const p = o[i - 1]; o[i] = a[i] > p + dead ? a[i] - dead : a[i] < p - dead ? a[i] + dead : p; } return o; };
@@ -243,6 +243,11 @@ export class Framing {
     return clamp(x, half, 1 - half);
   }
   setKey(t, x) { this.keys = this.keys.filter(k => Math.abs(k.t - t) > 0.15); this.keys.push({ t, x }); this.keys.sort((a, b) => a.t - b.t); }
+  ballAt(t) { // where the ball is on the original, or null when it is hidden
+    const B = this.targets[shotAt(this.shots, t)].ball || []; let i = 0; while (i < B.length && B[i][0] < t) i++;
+    const a = B[i - 1], b = B[i]; if (!a || !b) { const n = a || b; return n && Math.abs(n[0] - t) < 0.1 ? { x: n[1], y: n[2] } : null; }
+    if (b[0] - a[0] > 0.5) return null; const f = (t - a[0]) / (b[0] - a[0]); return { x: a[1] + (b[1] - a[1]) * f, y: a[2] + (b[2] - a[2]) * f };
+  }
   seenAt(t) { const s = shotAt(this.shots, t), a = this.targets[s].seen; return a[clamp(Math.round((t - this.shots[s].a) / STEP), 0, a.length - 1)]; }
 }
 
