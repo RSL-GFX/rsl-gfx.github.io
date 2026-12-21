@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797893400">
+<meta name="rsl-build" content="1797894000">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 21 Dec 22:10</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 21 Dec 22:20</small>
 </header>
 
 <main>
@@ -1584,9 +1584,9 @@ const TEMPLATES={
  gw11:{hidden:true,name:'Goal of the week',desc:'1:1',W:2160,H:2160,draw:(c,o)=>drawGW(c,o,'11'),gw:true},
  gw916:{hidden:true,name:'Goal of the week',desc:'9:16',W:2160,H:3840,draw:(c,o)=>drawGW(c,o,'916'),gw:true},
  gw169:{hidden:true,name:'Goal of the week',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawGW(c,o,'169'),gw:true},
- brk:{name:'Breaking news',desc:'Headline on a photo',W:2251,H:2813,draw:(c,o)=>drawBrk(c,o,'45'),news:true},
+ brk:{name:'News',desc:'Breaking news or quote',W:2251,H:2813,draw:(c,o)=>drawBrk(c,o,'45'),news:true},
  brk169:{hidden:true,name:'Breaking news',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawBrk(c,o,'169'),news:true},
- quote:{name:'Quote',desc:'Short or long quote',W:2251,H:2813,draw:(c,o)=>drawQuote(c,o,'45'),news:true},
+ quote:{hidden:true,name:'Quote',desc:'Short or long quote',W:2251,H:2813,draw:(c,o)=>drawQuote(c,o,'45'),news:true},
  quote169:{hidden:true,name:'Quote',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawQuote(c,o,'169'),news:true},
  big169:{hidden:true,name:'Big text',desc:'16:9',W:3840,H:2160,draw:(c,o)=>drawBig(c,o,'169')},
  live45:{name:'Live stream',desc:'Match poster',W:2112,H:2640,draw:(c,o)=>drawLive(c,o,'45'),live:true},
@@ -1607,8 +1607,7 @@ const GROUPS=[{tile:'table',label:'Table size',items:[['table','Full table (18 c
  {tile:'gw45',label:'Size',items:[['gw45','4:5'],['gw11','1:1'],['gw916','9:16'],['gw169','16:9']]},
  {tile:'live45',label:'Size',items:[['live45','4:5'],['live169','16:9']]},
  {tile:'stat',label:'Layout',items:[['stat','One player'],['hat','2 or 3 players']]},
- {tile:'brk',label:'Size',items:[['brk','4:5'],['brk169','16:9']]},
- {tile:'quote',label:'Size',items:[['quote','4:5'],['quote169','16:9']]},
+ {tile:'brk',label:'Type',items:[['brk','Breaking news · 4:5'],['brk169','Breaking news · 16:9'],['quote','Quote · 4:5'],['quote169','Quote · 16:9']]},
  {tile:'achA',label:'Layout',items:[['achA','Box at the bottom'],['achB','Box at the top · player in front']]},
  {tile:'big',label:'Size',items:[['big','4:5'],['big169','16:9']]},
  {tile:'ft',label:'Format',items:[['ft','Full time post'],['thumb','Highlights thumbnail']]}];
@@ -2061,7 +2060,7 @@ const UI_AR={
  'Layout':'التخطيط','Format':'الشكل','Size':'المقاس','Table size':'حجم الجدول','Full table (18 clubs)':'الجدول كاملًا (18 ناديًا)','Top 4':'أول 4','Bottom 4':'آخر 4',
  'Whole matchweek':'الجولة كاملة','One match day':'يوم مباريات واحد','Full time post':'منشور نهاية المباراة','Highlights thumbnail':'صورة مصغّرة للملخص',
  'Big text · word behind the player':'نص كبير · كلمة خلف اللاعب','Box at the bottom':'الصندوق في الأسفل','Box at the top · player in front':'الصندوق في الأعلى · اللاعب في المقدمة',
- 'One player':'لاعب واحد','Scores':'النتائج','2 to 4 matches':'من 2 إلى 4 مباريات','Matches':'المباريات','2 matches':'مباراتان','3 matches':'3 مباريات','4 matches':'4 مباريات','Corner text (empty hides it)':'نص الزاوية (اتركه فارغًا لإخفائه)','2 or 3 players':'لاعبان أو 3','Players':'اللاعبون','2 players':'لاعبان','3 players':'3 لاعبين','4 players':'4 لاعبين','5 players':'5 لاعبين',
+ 'One player':'لاعب واحد','Scores':'النتائج','News':'أخبار','Breaking news or quote':'خبر عاجل أو اقتباس','Type':'النوع','Breaking news · 4:5':'خبر عاجل · 4:5','Breaking news · 16:9':'خبر عاجل · 16:9','Quote · 4:5':'اقتباس · 4:5','Quote · 16:9':'اقتباس · 16:9','2 to 4 matches':'من 2 إلى 4 مباريات','Matches':'المباريات','2 matches':'مباراتان','3 matches':'3 مباريات','4 matches':'4 مباريات','Corner text (empty hides it)':'نص الزاوية (اتركه فارغًا لإخفائه)','2 or 3 players':'لاعبان أو 3','Players':'اللاعبون','2 players':'لاعبان','3 players':'3 لاعبين','4 players':'4 لاعبين','5 players':'5 لاعبين',
  'Arrangement':'الترتيب','Stacked (one under the other)':'فوق بعض','Side by side':'جنبًا إلى جنب',
  'Matchweek':'الجولة','Match day':'يوم المباراة','Table source':'مصدر الجدول','Official SAFF table (synced)':'جدول الاتحاد الرسمي (متزامن)','Calculated from results here':'محسوب من النتائج هنا',
  'Title (leave empty for automatic)':'العنوان (اتركه فارغًا ليُكتب تلقائيًا)','Day label (leave empty for automatic)':'عنوان اليوم (اتركه فارغًا ليُكتب تلقائيًا)','Right-hand label (leave empty for automatic)':'النص الجانبي (اتركه فارغًا ليُكتب تلقائيًا)',
