@@ -1,8 +1,8 @@
 // Motion graphics: the league's templates, redrawn live on every frame, so names and clubs can be edited and the movement is the original one at any frame rate.
 // A graphic on the timeline: {id, tpl, at, dur, v: {field: value}, size, pos: {fmt: {part: {x, y}}}}. at and dur are timeline seconds.
 // The original is 1080 x 1920; every part is drawn in those pixels and then scaled and placed for the size of the video.
-import { clamp, clipStart } from './core.js?v=1797974993';
-import { M, PLATE } from './graphics-data.js?v=1797974993';
+import { clamp, clipStart } from './core.js?v=1797975687';
+import { M, PLATE } from './graphics-data.js?v=1797975687';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
   ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
@@ -107,6 +107,7 @@ const PLACE = { // where each part goes: the card by its middle, the tag by its 
 const NAME_FIELD = { k: 'name', label: 'Player', type: 'text', def: '', hint: 'Player name' }, CLUB_FIELD = { k: 'club', label: 'Club', type: 'club', def: '' };
 export const TEMPLATES = {
   week: { label: 'Of the week', about: 'Title, then the name tag', fields: [{ k: 'award', label: 'Award', type: 'pick', pick: [['goal', 'Goal'], ['assist', 'Assist'], ['save', 'Save']], def: 'goal' }, NAME_FIELD, CLUB_FIELD], dur: (CARD + TAG) / FPS, min: (CARD + TAG - 24) / FPS, still: 4.1 },
+  // not offered on the page for now: m27 is sending another design. Kept so drafts that have one still open.
   name: { label: 'Name tag', about: 'Badge and name only', fields: [NAME_FIELD, CLUB_FIELD], dur: 4, min: 2.6, still: 1.5 },
 };
 export const minDur = g => TEMPLATES[g.tpl].min;
@@ -126,15 +127,19 @@ export const onAt = (g, t) => t >= g.at && t < endOf(g);
 // The parts of a graphic that are on screen at second t, with their place in a W x H frame.
 function parts(g, fmt, t, W, H) {
   const P = PLACE[fmt], k = P.k * g.size * Math.min(W, H) / 1080, f = (t - g.at) * FPS, own = g.pos[fmt] || {}, out = [];
-  const put = (part, w, h, ax, ay, ox, oy, draw) => { const p = own[part] || { x: P[part][0], y: P[part][1] }, x = clamp(p.x * W - ax * w * k, Math.min(0, W - w * k), Math.max(0, W - w * k)), y = clamp(p.y * H - ay * h * k, Math.min(0, H - h * k), Math.max(0, H - h * k)); out.push({ part, x, y, w: w * k, h: h * k, k, ax, ay, ox, oy, draw }); };
+  const edge = P.tag[0] * W; // the margin: nothing goes past it, and a long name makes the whole box smaller instead
+  const put = (part, w, h, ax, ay, ox, oy, draw) => {
+    const q = own[part] || { x: P[part][0], y: P[part][1] }, s = Math.min(k, (W - 2 * edge) / w, (H - 2 * edge) / h);
+    out.push({ part, x: clamp(q.x * W - ax * w * s, edge, W - edge - w * s), y: clamp(q.y * H - ay * h * s, edge, H - edge - h * s), w: w * s, h: h * s, k: s, ax, ay, ox, oy, draw });
+  };
   if (g.tpl === 'week' && f < 55) put('card', 534, 824, .5, .52, 273, 582, c => card(c, g.v.award, f));
-  const s = g.tpl === 'week' ? CARD : 0; if (f >= s) put('tag', tagWidth(g.v), g.tpl === 'week' ? 192 : 144, 0, 1, 77.9, g.tpl === 'week' ? 1277.8 : 1325.8, c => tag(c, g.tpl === 'week' ? g.v.award : null, g.v, f - s, g.dur * FPS - f, k));
+  const s = g.tpl === 'week' ? CARD : 0; if (f >= s) put('tag', tagWidth(g.v), g.tpl === 'week' ? 192 : 144, 0, 1, 77.9, g.tpl === 'week' ? 1277.8 : 1325.8, (c, z) => tag(c, g.tpl === 'week' ? g.v.award : null, g.v, f - s, g.dur * FPS - f, z));
   return out;
 }
 export const boxes = parts;
 export const share = (b, x, y, W, H) => ({ x: (x + b.ax * b.w) / W, y: (y + b.ay * b.h) / H }); // a place on screen, as it is kept in pos
 export function drawGraphics(ctx, list, fmt, W, H, t) {
-  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx); ctx.restore(); }
+  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx, b.k); ctx.restore(); }
 }
 
 // The clips changed: every graphic stays on the picture it was put on. If that part was cut away, it moves to what is left of the clip, or goes with it.

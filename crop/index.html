@@ -6,7 +6,7 @@
 <title>Crop &amp; Cut · SPL Studio</title>
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="spl-build" content="1797974993">
+<meta name="spl-build" content="1797975687">
 <link rel="icon" href="../assets/spl_icon.png">
 <style>
 @font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Light.otf);font-weight:300}
@@ -109,7 +109,7 @@ h3+.f{margin-top:0}
 /* timeline */
 #tl{position:relative;overflow-x:auto;overflow-y:hidden;background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:0 14px;user-select:none;scrollbar-color:var(--line2) transparent}
 #tlIn{position:relative;height:118px}
-#addTile{position:absolute;top:28px;left:calc(100% + 8px);width:78px;height:62px;border-radius:8px;border:2px dashed var(--gold);background:rgba(219,165,31,.08);color:var(--gold);font:500 11px/1.2 var(--ui,inherit);cursor:pointer}
+#addTile{position:absolute;top:calc(28px + var(--g,0px));left:calc(100% + 8px);width:78px;height:62px;border-radius:8px;border:2px dashed var(--gold);background:rgba(219,165,31,.08);color:var(--gold);font:500 11px/1.2 var(--ui,inherit);cursor:pointer}
 #addTile b{display:block;font-size:20px;line-height:1}#addTile:hover{background:var(--gold);color:#000}#addTile:disabled{opacity:.4;pointer-events:none}
 .btn[hidden]{display:none}
 .edHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.edHead h3{margin:0;flex:1;min-width:180px}
@@ -121,25 +121,25 @@ h3+.f{margin-top:0}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#000}.btn.gold:hover{background:#fff;border-color:#fff}
 #ruler{position:absolute;left:0;top:0;height:24px;width:100%;cursor:pointer;touch-action:none}
 #ruler i{position:absolute;top:0;height:24px;padding:5px 0 0 5px;border-left:1px solid var(--line2);font:10px/1 var(--sans);color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}
-.clip{position:absolute;top:28px;height:62px;border-radius:8px;overflow:hidden;border:2px solid var(--line2);background:#1a1a1a;cursor:pointer;touch-action:none}
+.clip{position:absolute;top:calc(28px + var(--g,0px));height:62px;border-radius:8px;overflow:hidden;border:2px solid var(--line2);background:#1a1a1a;cursor:pointer;touch-action:none}
 .clip.sel{border-color:var(--gold)}
 .clip span{position:absolute;left:16px;top:4px;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 7px;border-radius:5px;background:rgba(0,0,0,.72);font:500 10px/1.2 var(--sans);pointer-events:none}
-.clip.carry{opacity:.75;z-index:4;cursor:grabbing}#mark{position:absolute;top:24px;height:70px;width:4px;margin-left:-2px;border-radius:2px;background:var(--gold);z-index:3}
+.clip.carry{opacity:.75;z-index:4;cursor:grabbing}#mark{position:absolute;top:calc(24px + var(--g,0px));height:70px;width:4px;margin-left:-2px;border-radius:2px;background:var(--gold);z-index:3}
 .clip canvas{position:absolute;left:0;top:0;pointer-events:none}
 .clip .h{position:absolute;top:0;bottom:0;width:12px;cursor:ew-resize;background:rgba(255,255,255,.14);touch-action:none}
 .clip .h::after{content:"";position:absolute;left:4px;top:35%;height:30%;width:2px;background:#fff;border-radius:2px}
 .clip .h.l{left:0}.clip .h.r{right:0}.clip.sel .h{background:var(--gold)}.clip.sel .h::after{background:#000}
-.track{position:absolute;top:96px;height:6px;border-radius:3px;overflow:hidden}
-.keyd{position:absolute;top:94px;width:10px;height:10px;margin-left:-5px;background:var(--gold);transform:rotate(45deg);border-radius:2px;border:0;padding:0;cursor:pointer}
+.track{position:absolute;top:calc(96px + var(--g,0px));height:6px;border-radius:3px;overflow:hidden}
+.keyd{position:absolute;top:calc(94px + var(--g,0px));width:10px;height:10px;margin-left:-5px;background:var(--gold);transform:rotate(45deg);border-radius:2px;border:0;padding:0;cursor:pointer}
 /* motion graphics */
 .gfx{position:absolute;height:24px;border-radius:7px;background:#4b3d78;border:2px solid #7a68b3;font:500 11px/20px var(--sans);padding:0 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:grab;touch-action:none}
 .gfx.sel{border-color:var(--gold)}.gfx .h{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;background:rgba(255,255,255,.2);touch-action:none}.gfx .h.l{left:0}.gfx .h.r{right:0}.gfx.sel .h{background:var(--gold)}
 #gBox{position:absolute;display:none;border:2px solid var(--gold);border-radius:4px;pointer-events:none}
 #outView.grab{cursor:grab;touch-action:none}#outView.drag{cursor:grabbing}
-#gfxPanel{display:none;margin-bottom:16px}.editing #gfxPanel{display:block}
-.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gfxPanel{display:none}.editing #gfxPanel{display:block}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tpls button{padding:0 0 9px;background:var(--deep);border:1px solid var(--line2);border-radius:12px;overflow:hidden;cursor:pointer;font-size:12px;font-weight:500;text-align:center}
-.tpls button:hover{border-color:var(--gold)}.tpls canvas{display:block;width:100%;aspect-ratio:1/1;margin-bottom:7px;background:radial-gradient(#2f5f3a,#17301d)}
+.tpls button:hover{border-color:var(--gold)}.tpls canvas{display:block;width:100%;aspect-ratio:4/5;margin-bottom:7px;background:#3a3a3a}
 #gEdit{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}#gEdit[hidden]{display:none}
 #gEdit input[type=text],#gEdit select{width:100%;padding:10px 12px;font-size:15px;color:inherit;background:var(--deep);border:1px solid var(--line2);border-radius:10px}
 #gEdit select{font-family:inherit}#gEdit input[type=range]{width:100%;accent-color:var(--gold)}#gEdit .row{display:flex;gap:8px;margin-top:14px}
@@ -168,18 +168,18 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
 </header>
 <main>
   <aside>
-    <div class="panel" id="gfxPanel">
-      <h3>Motion graphics</h3>
-      <div class="tpls" id="tpls"></div>
-      <p class="hint" id="gHint">Click one to add it at the playhead.</p>
-      <div id="gEdit" hidden></div>
-    </div>
     <div class="panel">
       <h3>Settings</h3>
       <span class="f">Size</span>
       <div class="seg" id="fmt"><button data-v="9x16" title="Reels and Stories" aria-label="9:16, Reels and Stories"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="7.25" y="2" width="13.5" height="24" rx="2.5"/></svg>9:16</button><button data-v="4x5" title="Feed" aria-label="4:5, Feed"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5.2" y="3" width="17.6" height="22" rx="2.5"/></svg>4:5</button><button data-v="1x1" title="Square" aria-label="1:1, Square"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4" width="20" height="20" rx="2.5"/></svg>1:1</button><button data-v="16x9" title="Wide" aria-label="16:9, Wide"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="7" width="25" height="14" rx="2.5"/></svg>16:9</button></div>
       <button class="switch" id="bug" type="button" role="switch" aria-checked="true"><img src="bugs/icon.png?v=1" alt="">RSL bug<i></i></button>
       <p class="hint" id="modeHint" style="margin-top:16px"></p>
+    </div>
+    <div class="panel" id="gfxPanel">
+      <h3>Motion graphics</h3>
+      <div class="tpls" id="tpls"></div>
+      <p class="hint" id="gHint">Click one to add it at the playhead.</p>
+      <div id="gEdit" hidden></div>
     </div>
     <div class="panel">
       <h3>Shortcuts</h3>
@@ -236,6 +236,6 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=1797974993"></script>
+<script type="module" src="js/app.js?v=1797975687"></script>
 </body>
 </html>

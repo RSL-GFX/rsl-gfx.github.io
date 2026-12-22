@@ -1,8 +1,8 @@
-import * as C from './core.js?v=1797974993';
-import { exportEdit, loadBug } from './export.js?v=1797974993';
-import { track, stop, warmUp } from './tracker.js?v=1797974993';
-import * as G from './graphics.js?v=1797974993';
-import * as D from './drafts.js?v=1797974993';
+import * as C from './core.js?v=1797975687';
+import { exportEdit, loadBug } from './export.js?v=1797975687';
+import { track, stop, warmUp } from './tracker.js?v=1797975687';
+import * as G from './graphics.js?v=1797975687';
+import * as D from './drafts.js?v=1797975687';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -266,7 +266,7 @@ function renderTimeline(keepScale) {
     for (const k of F.keys) if (k.t >= c.in && k.t < c.out) { const b = document.createElement('button'); b.className = 'keyd'; b.title = 'Framing point'; b.style.left = (off + k.t - c.in) * pps + 'px'; const T = off + k.t - c.in; b.onclick = () => { pause(); seek(T + 1e-4); }; box.append(b); }
     off += c.out - c.in;
   });
-  const R = G.rows(S.gfx); box.style.height = 118 + R.n * 28 + (R.n ? 4 : 0) + 'px';
+  const R = G.rows(S.gfx); { const up = R.n ? R.n * 28 + 2 : 0; box.style.height = 118 + up + 'px'; box.style.setProperty('--g', up + 'px'); } // graphics lie above the clips
   for (const g of S.gfx) box.append(graphicBar(g, R.row.get(g.id)));
   buttons();
   $('#ph').style.left = pos * pps + 'px';
@@ -307,15 +307,15 @@ const picked = () => S ? S.gfx.find(g => g.id === S.sel) : null;
 function needGraphics() { const s = S; if (!s.gfx.length) return; G.prepare(s.gfx).then(() => { if (S === s) draw(); }).catch(e => toast(e.message)); }
 function change(g, to) { const n = { ...g, ...to }; S.gfx = S.gfx.map(q => q.id === g.id ? n : q); return n; }
 const known = () => { try { return JSON.parse(ls.get('crop-players')) || {}; } catch (e) { return {}; } }; // the club each player was given last time
-function addGraphic(tpl) {
-  if (!S || exporting) return; pause(); const total = C.totalLen(S.clips), v = G.guess(cur().v.name); v.club = v.name && known()[v.name.toLowerCase()] || '';
+function addGraphic(tpl, award) {
+  if (!S || exporting) return; pause(); const total = C.totalLen(S.clips), v = { ...G.guess(cur().v.name), award }; v.club = v.name && known()[v.name.toLowerCase()] || '';
   const g = G.newGraphic(tpl, pos > total - 0.1 ? 0 : pos, total, v); pushUndo(); S.gfx = [...S.gfx, g]; S.sel = g.id; renderTimeline(); showGraphic(); needGraphics(); seek(Math.min(g.at + G.TEMPLATES[tpl].still, total - 0.05)); follow();
 }
-$('#tpls').innerHTML = Object.entries(G.TEMPLATES).map(([k, T]) => `<button type="button" data-t="${k}" title="${T.about}"><canvas width="300" height="300"></canvas>+ ${T.label}</button>`).join('');
-$('#tpls').onclick = e => { const b = e.target.closest('button'); if (b) addGraphic(b.dataset.t); };
-{ // what the two look like
-  const show = [['week', { award: 'goal', name: 'Player', club: 'hil' }, 1.5], ['name', { name: 'Player', club: 'nas' }, 2]].map(([k, v, t]) => [G.newGraphic(k, 0, 99, v), t]);
-  G.prepare(show.map(q => q[0])).then(() => show.forEach(([g, t]) => { const c = $(`#tpls [data-t=${g.tpl}] canvas`).getContext('2d'); g.size = g.tpl === 'week' ? 1.1 : 1.7; g.pos = { '1x1': { tag: { x: 0.06, y: 0.68 } } }; G.drawGraphics(c, [g], '1x1', 300, 300, t); })).catch(() => {});
+$('#tpls').innerHTML = [['goal', 'Goal'], ['assist', 'Assist'], ['save', 'Save']].map(([k, l]) => `<button type="button" data-t="${k}" title="${l} of the week"><canvas width="240" height="300"></canvas>+ ${l}</button>`).join('');
+$('#tpls').onclick = e => { const b = e.target.closest('button'); if (b) addGraphic('week', b.dataset.t); };
+{ // what they look like
+  const show = ['goal', 'assist', 'save'].map(award => ({ ...G.newGraphic('week', 0, 99, { award }), size: 1.35 }));
+  G.prepare(show).then(() => show.forEach(g => G.drawGraphics($(`#tpls [data-t=${g.v.award}] canvas`).getContext('2d'), [g], '4x5', 240, 300, 1.5))).catch(() => {});
 }
 function showGraphic() { // the fields of the selected graphic
   const g = picked(), box = $('#gEdit'); box.hidden = !g; $('#gHint').hidden = !!g; if (!g) { box.innerHTML = ''; return; }
@@ -342,7 +342,7 @@ $('#gEdit').onclick = e => {
 };
 function graphicBar(g, row) { // on the timeline: drag to move it in time, drag an end to make it longer or shorter
   const el = document.createElement('div'), total = C.totalLen(S.clips), lone = G.titleOf(g); el.className = 'gfx' + (g.id === S.sel ? ' sel' : ''); el.textContent = lone; el.title = lone;
-  el.style.cssText = `top:${116 + row * 28}px;left:${g.at * pps + 1}px;width:${Math.max(20, (Math.min(G.endOf(g), total) - g.at) * pps - 2)}px`;
+  el.style.cssText = `top:${27 + row * 28}px;left:${g.at * pps + 1}px;width:${Math.max(20, (Math.min(G.endOf(g), total) - g.at) * pps - 2)}px`;
   const drag = (e, move) => {
     if (exporting) return; e.stopPropagation(); pause(); const before = snap(), x0 = e.clientX; let on = false; S.sel = g.id;
     dragLoop(e, v => { if (!on && Math.abs(v.clientX - x0) < 3) return; on = true; change(g, move((v.clientX - x0) / pps)); renderTimeline(true); draw(); },
@@ -363,7 +363,7 @@ $('#outView').onpointerdown = e => { // drag a graphic to its place
   if (!S || exporting) return; const { x, y, b } = under(e); if (!b) return; pause(); const before = snap(), g = S.gfx.find(q => q.id === b.g), W = out.width, H = out.height; let on = false;
   S.sel = g.id; renderTimeline(true); showGraphic(); draw(); $('#outView').classList.add('drag');
   dragLoop(e, v => {
-    const n = under(v); if (!on && Math.hypot(n.x - x, n.y - y) < 3) return; on = true; let X = C.clamp(b.x + n.x - x, 0, Math.max(0, W - b.w)), Y = C.clamp(b.y + n.y - y, 0, Math.max(0, H - b.h));
+    const n = under(v); if (!on && Math.hypot(n.x - x, n.y - y) < 3) return; on = true; let X = b.x + n.x - x, Y = b.y + n.y - y;
     if (Math.abs(X + b.w / 2 - W / 2) < W * 0.012) X = (W - b.w) / 2; // the middle holds on a little
     change(g, { pos: { ...g.pos, [fmt]: { ...g.pos[fmt], [b.part]: G.share(b, X, Y, W, H) } } }); draw();
   }, () => { $('#outView').classList.remove('drag'); if (on) pushUndo(before); buttons(); draw(); });
