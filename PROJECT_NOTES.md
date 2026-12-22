@@ -51,4 +51,4 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 - Drafts (`js/drafts.js`) live in the browser's IndexedDB, videos included. Older drafts with one video still open.
 - The title over the editor is an input: it names the edit, the draft and the downloads (`setName` in `app.js`).
 - RSL bug: one full-size transparent PNG per format in `bugs/`; replace a file and bump `?v=` in `loadBug` to change it. `bugs/icon.png` is the logo cut out of them, for the switch.
-- Standing balls: of two that lie still, the one nearer the middle wins (`main` in `linkBall`); the spare on its cone is further out. Corners with a ball too small to be sure of: `setPiece` in `core.js` stays on the taker while the picture rests, and lets go when the camera swings towards the players.
+- Standing balls: of two that lie still, the one nearer the middle wins (`main` in `linkBall`); the spare on its cone is further out. Corners with a ball too small to be sure of: `setPiece` in `core.js` stays on the taker while the picture rests, and lets go when the camera swings towards the players. The same wide picture before the close-up gets the same place.

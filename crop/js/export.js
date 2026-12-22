@@ -1,5 +1,5 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797899854';
+import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797900292';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
 // The RSL bug: one full-size transparent PNG per format, already in the right place.
