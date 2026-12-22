@@ -1,5 +1,5 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect } from './core.js?v=1797897721';
+import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797898162';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
 // The SPL bug: one full-size transparent PNG per format, already in the right place.
@@ -64,7 +64,7 @@ export async function exportEdit({ videos, clips, fmt, bug, onProgress, isCancel
     };
     async function* pieces(at, c) { // the sound of one clip: {buffer, from}, from = samples after the start of the clip
       const sink = new MB.AudioBufferSink(at);
-      if (at.sampleRate === sr && at.numberOfChannels === ch) { for await (const { buffer, timestamp } of sink.buffers(c.in, c.out)) yield { buffer, from: Math.round((timestamp - c.in) * sr) }; return; }
+      if (at.sampleRate === sr && at.numberOfChannels === ch) { for await (const { buffer, timestamp } of sink.buffers(c.in, c.out)) yield { buffer, from: Math.round(timestamp * sr) - Math.round(c.in * sr) }; return; }
       for (let a = c.in; a < c.out - 1e-6; a += 20) { // converted 20 s at a time, with a little extra on both sides so the joins stay clean
         const b = Math.min(a + 20, c.out), pad = 0.05, len = Math.round((b - c.in) * sr) - Math.round((a - c.in) * sr), P = Math.round(pad * sr), ctx = new OfflineAudioContext(ch, len + 2 * P, sr);
         for await (const { buffer, timestamp } of sink.buffers(Math.max(0, a - pad), b + pad)) { stop(); const n = ctx.createBufferSource(), at = timestamp - a + pad; n.buffer = buffer; n.connect(ctx.destination); n.start(Math.max(0, at), Math.max(0, -at)); }
@@ -73,28 +73,50 @@ export async function exportEdit({ videos, clips, fmt, bug, onProgress, isCancel
         yield { buffer: cut, from: Math.round((a - c.in) * sr) };
       }
     }
+    // `n` samples of sound from second `a` on. Where the video has no more sound, the last bit is played backwards: nobody hears that under a fade.
+    async function grab(at, a, n) {
+      const d = Array.from({ length: ch }, () => new Float32Array(n)); if (!at) return d;
+      let lo = n, hi = 0; const base = Math.round(a * sr), first = Math.max(0, -base);
+      for await (const { buffer, from } of pieces(at, { in: (base + first) / sr, out: (base + n) / sr })) {
+        const s = Math.max(0, from + first), skip = s - from - first, m = Math.min(buffer.length - skip, n - s); if (m <= 0) continue;
+        for (let k = 0; k < ch; k++) d[k].set(buffer.getChannelData(k).subarray(skip, skip + m), s);
+        lo = Math.min(lo, s); hi = Math.max(hi, s + m);
+      }
+      const have = hi - lo; if (have < sr * 0.02) return d;
+      for (const q of d) { for (let i = lo - 1; i >= 0; i--) q[i] = q[Math.min(hi - 1, 2 * lo - 1 - i)]; for (let i = hi; i < n; i++) q[i] = q[Math.max(lo, 2 * hi - 1 - i)]; }
+      return d;
+    }
     const audio = async () => {
       if (!as) return;
-      let off = 0, written = 0;
+      const S = clips.map(c => Math.round((c.out - c.in) * sr)), edge = Math.round(sr * 0.006);
+      // half of the crossover at the cut after clip i, in samples; 0 = no crossover there
+      const half = clips.map((c, i) => i + 1 < clips.length && !flows(c, clips[i + 1]) ? Math.min(Math.round(FADE * sr / 2), S[i] >> 1, S[i + 1] >> 1) : 0);
+      let start = 0, written = 0;
       const push = async (n, fill) => { while (n > 0) { const m = fill ? n : Math.min(n, sr), b = new AudioBuffer({ length: m, numberOfChannels: ch, sampleRate: sr }); fill && fill(b); await as.add(b); written += m; n -= m; } };
-      for (const c of clips) {
-        const begin = written, end = Math.round((off + c.out - c.in) * sr), len = end - begin, fade = Math.min(Math.round(sr * 0.006), len >> 1), { at } = V[c.v];
-        if (at) for await (const { buffer, from } of pieces(at, c)) {
+      for (let q = 0; q < clips.length; q++) {
+        const c = clips[q], len = S[q], { at } = V[c.v], h0 = q ? half[q - 1] : 0, h1 = half[q], end = start + len - h1;
+        // the middle of the clip, on its own
+        if (at) for await (const { buffer, from } of pieces(at, { in: c.in + h0 / sr, out: c.out - h1 / sr })) {
           stop();
-          await push(Math.min(begin + from, end) - written); // hole in the source audio -> silence
-          const skip = written - begin - from, n = Math.min(buffer.length - skip, end - written);
+          const at1 = start + h0 + from; await push(Math.min(at1, end) - written); // hole in the source audio -> silence
+          const skip = written - at1, n = Math.min(buffer.length - skip, end - written);
           if (skip < 0 || n <= 0) continue;
-          const at0 = written - begin;
+          const p0 = written - start;
           await push(n, b => {
             for (let k = 0; k < ch; k++) {
               const d = buffer.getChannelData(k).slice(skip, skip + n);
-              for (let i = 0; i < n; i++) { const p = at0 + i, g = Math.min(1, p / fade, (len - 1 - p) / fade); if (g < 1) d[i] *= Math.max(0, g); }
+              if (!q) for (let i = 0; i < n && p0 + i < edge; i++) d[i] *= (p0 + i) / edge;
+              if (q === clips.length - 1) for (let i = Math.max(0, len - edge - p0); i < n; i++) d[i] *= Math.max(0, (len - 1 - p0 - i) / edge);
               b.copyToChannel(d, k);
             }
           });
         }
         await push(end - written);
-        off += c.out - c.in;
+        if (h1) { // the cut: this clip goes down while the next one comes up, equally loud all the way
+          const n = 2 * h1, nx = clips[q + 1], A = await grab(at, c.out - h1 / sr, n), B = await grab(V[nx.v].at, nx.in - h1 / sr, n);
+          await push(n, b => { for (let k = 0; k < ch; k++) { const d = A[k], e = B[k]; for (let i = 0; i < n; i++) { const g = (i + 0.5) / n * Math.PI / 2; d[i] = Math.max(-1, Math.min(1, d[i] * Math.cos(g) + e[i] * Math.sin(g))); } b.copyToChannel(d, k); } });
+        }
+        start += len;
       }
       as.close();
     };

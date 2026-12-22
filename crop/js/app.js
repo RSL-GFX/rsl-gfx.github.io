@@ -1,7 +1,7 @@
-import * as C from './core.js?v=1797897721';
-import { exportEdit, loadBug } from './export.js?v=1797897721';
-import { track, stop, warmUp } from './tracker.js?v=1797897721';
-import * as D from './drafts.js?v=1797897721';
+import * as C from './core.js?v=1797898162';
+import { exportEdit, loadBug } from './export.js?v=1797898162';
+import { track, stop, warmUp } from './tracker.js?v=1797898162';
+import * as D from './drafts.js?v=1797898162';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -15,7 +15,7 @@ let pos = 0, playing = false; // playhead, in timeline seconds
 // ---------- newest version (GitHub caches pages ~10 min) + password gate, same as Captions ----------
 (async () => { try {
   const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/name="spl-build" content="([^"]+)"/);
-  if (m && m[1] !== BUILD && !S && sessionStorage.getItem('crop-reloaded') !== m[1]) { sessionStorage.setItem('crop-reloaded', m[1]); location.replace(location.pathname + '?v=' + m[1]); }
+  if (m && m[1] !== BUILD && !S && !taking && sessionStorage.getItem('crop-reloaded') !== m[1]) { sessionStorage.setItem('crop-reloaded', m[1]); location.replace(location.pathname + '?v=' + m[1]); }
 } catch (e) {} })();
 async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 (function gate() {
@@ -36,11 +36,13 @@ if (!('VideoEncoder' in window)) $('#warn').textContent = 'This browser cannot c
 const drop = $('#drop');
 drop.onclick = () => $('#file').click();
 drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } };
-const isVideo = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name);
-$('#file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) S ? add(f) : open(f); };
+const isVideo = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name) || (!f.type && !/\.\w+$/.test(f.name));
+$('#file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) take(f); };
+let line = Promise.resolve(), taking = 0; // files dropped quickly after each other are taken in one by one, so none replaces another
+function take(f) { taking++; if (!S) toast(f.length > 1 ? `Opening ${f.length} videos` : 'Opening the video'); line = line.then(() => S ? add(f) : open(f)).catch(console.error).finally(() => taking--); return line; }
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
-addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); const f = [...e.dataTransfer.files].filter(isVideo); if (!f.length || exporting || $('#gate')) return; if (S) add(f); else open(f); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); const f = [...e.dataTransfer.files].filter(isVideo); if ($('#gate')) return; if (exporting) { toast('Wait for the download to finish'); return; } if (!f.length) { toast(e.dataTransfer.files.length ? 'That is not a video. Use an MP4 or MOV file.' : 'No file arrived. Drag it from Finder or a folder on this computer.'); return; } take(f); });
 $('#addBtn').onclick = $('#addTile').onclick = () => { pause(); $('#file').click(); };
 $('#newBtn').onclick = () => { pause(); close(); view('start'); };
 function close() { stop(); if (S) for (const v of S.videos) { v.el.pause(); URL.revokeObjectURL(v.el.src); v.el.removeAttribute('src'); v.el.load(); v.el.remove(); } S = null; busy(null); }
@@ -138,11 +140,18 @@ function setMode() {
 const srcNow = () => C.locate(S.clips, pos);
 const cur = () => { const p = srcNow(); return { ...p, v: S.videos[S.clips[p.i].v] }; }; // the clip under the playhead, and its video
 const cue = (v, t) => { t = Math.min(t, v.duration - 0.001); if (Math.abs(v.el.currentTime - t) > 0.004) v.el.currentTime = t; };
-function show(v) { for (const q of S.videos) { q.el.classList.toggle('on', q === v); if (q !== v && !q.el.paused) q.el.pause(); } }
+function show(v) { for (const q of S.videos) { q.el.classList.toggle('on', q === v); if (q !== v && !q.el.paused && !(tail && tail.v === q)) q.el.pause(); } }
 function seek(t) { if (!S) return; pos = C.clamp(t, 0, C.totalLen(S.clips)); const { v, src } = cur(); show(v); cue(v, src); draw(); }
-function pause() { playing = false; if (S) for (const v of S.videos) v.el.pause(); $('#play').textContent = 'Play'; }
-let curI = 0;
-function ahead() { const n = S.clips[curI + 1]; if (n && n.v !== S.clips[curI].v) cue(S.videos[n.v], n.in); } // the next video waits at its first frame
+function pause() { playing = false; tail = null; if (S) for (const v of S.videos) { v.el.pause(); v.el.volume = 1; } $('#play').textContent = 'Play'; }
+let curI = 0, tail = null; // tail: the video before the cut, still heard while its sound goes down
+function ahead() { const n = S.clips[curI + 1]; if (n && n.v !== S.clips[curI].v && !(tail && tail.v === S.videos[n.v])) cue(S.videos[n.v], n.in); } // the next video waits at its first frame
+function sound(c, v) { // the same crossover you get in the download, as close as two players can do it
+  const t = v.el.currentTime, a = S.clips[curI - 1], b = S.clips[curI + 1], up = (x, d) => Math.sin(C.clamp(x / d, 0, 1) * Math.PI / 2);
+  let g = a && !C.flows(a, c) ? up(t - c.in, a.v === c.v ? C.FADE / 4 : C.FADE) : 1; if (b && b.v === c.v && !C.flows(c, b)) g *= up(c.out - t, C.FADE / 4);
+  else if (b && b.v !== c.v && c.out > v.duration - C.FADE) g *= up(c.out - t, C.FADE / 2); // nothing left to play after the cut: go down before it
+  v.el.volume = g;
+  if (tail) { const p = (performance.now() - tail.t0) / 1000 / C.FADE; if (p >= 1 || tail.v.el.ended) { tail.v.el.pause(); tail.v.el.volume = 1; tail = null; ahead(); } else tail.v.el.volume = Math.cos(p * Math.PI / 2); }
+}
 async function play() {
   if (!S || exporting) return;
   if (pos >= C.totalLen(S.clips) - 0.05) seek(0);
@@ -159,10 +168,10 @@ function tick() {
       const n = S.clips[curI + 1];
       if (!n) { pos = C.totalLen(S.clips); pause(); draw(); return; }
       curI++; pos = C.clipStart(S.clips, curI) + 1e-4; const w = S.videos[n.v];
-      if (w !== v) { show(w); cue(w, n.in); ahead(); } else if (Math.abs(n.in - c.out) > 0.02) w.el.currentTime = n.in; // jump over the removed part
+      if (w !== v) { if (tail) { tail.v.el.pause(); tail.v.el.volume = 1; } w.el.volume = 0; tail = tail && tail.v === w ? null : { v, t0: performance.now() }; show(w); cue(w, n.in); ahead(); } else if (Math.abs(n.in - c.out) > 0.02) w.el.currentTime = n.in; // jump over the removed part
       if (w.el.paused) w.el.play().catch(() => { if (playing) pause(); });
     } else pos = C.clipStart(S.clips, curI) + C.clamp(v.el.currentTime - c.in, 0, c.out - c.in - 1e-4);
-    draw(); follow();
+    sound(S.clips[curI], S.videos[S.clips[curI].v]); draw(); follow();
   }
   requestAnimationFrame(tick);
 }

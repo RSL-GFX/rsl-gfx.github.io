@@ -38,6 +38,10 @@ export function trimClip(clips, id, side, src, duration) {
     ? { ...c, in: clamp(src, 0, c.out - MIN_CLIP) } : { ...c, out: clamp(src, c.in + MIN_CLIP, duration) });
 }
 
+// Sound at a cut: the two clips always cross over for this long. A split with nothing taken out simply plays on.
+export const FADE = 0.5;
+export const flows = (a, b) => a.v === b.v && Math.abs(b.in - a.out) < 0.02;
+
 // ---------- crop window ----------
 // Share of the source width and height that the output frame covers.
 export function windowSize(W, H, fmt) {

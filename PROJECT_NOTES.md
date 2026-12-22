@@ -45,6 +45,7 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 - The frame always follows the ball; there is no Manual switch. Dragging the frame adds a framing point. The weights in `linkBall` were set on several real goals: re-check them all if you change one.
 - Several videos on one timeline: `S.videos[]` in `app.js`, each clip has `v` (which video). Each video is followed once, on its own. Export keeps one steady frame rate and one sound rate.
 - What is not the ball: paint and logos stand still in the stadium or on the screen (`fixed`, `flat`, `logo` in `linkBall`). A ball waiting for a free kick or corner also stands still, but it is round, looks like a ball, and comes and goes (`rest`). Every clip should be checked after the shot: the penalty spot is the classic trap.
+- Sound: every cut crosses over for `FADE` (0.5 s, `core.js`), equal power, using the sound beyond the trim, or the last bit mirrored where the video ends (`grab` in `export.js`). A split with nothing removed plays on untouched. The preview does nearly the same with player volumes.
 - Close-ups follow the player (`crowdX`), unless the ball is clearly in play or the next shot is open play (set pieces).
 - Cuts: a big picture change counts only if no camera movement explains it (`scan-worker.js`), so grass-to-grass cuts are found.
 - Drafts (`js/drafts.js`) live in the browser's IndexedDB, videos included. Older drafts with one video still open.
