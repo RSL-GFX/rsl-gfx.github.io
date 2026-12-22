@@ -1,7 +1,7 @@
-import * as C from './core.js?v=1797898162';
-import { exportEdit, loadBug } from './export.js?v=1797898162';
-import { track, stop, warmUp } from './tracker.js?v=1797898162';
-import * as D from './drafts.js?v=1797898162';
+import * as C from './core.js?v=1797898590';
+import { exportEdit, loadBug } from './export.js?v=1797898590';
+import { track, stop, warmUp } from './tracker.js?v=1797898590';
+import * as D from './drafts.js?v=1797898590';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -43,7 +43,7 @@ function take(f) { taking++; if (!S) toast(f.length > 1 ? `Opening ${f.length} v
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); const f = [...e.dataTransfer.files].filter(isVideo); if ($('#gate')) return; if (exporting) { toast('Wait for the download to finish'); return; } if (!f.length) { toast(e.dataTransfer.files.length ? 'That is not a video. Use an MP4 or MOV file.' : 'No file arrived. Drag it from Finder or a folder on this computer.'); return; } take(f); });
-$('#addBtn').onclick = $('#addTile').onclick = () => { pause(); $('#file').click(); };
+$('#addTile').onclick = () => { pause(); $('#file').click(); };
 $('#newBtn').onclick = () => { pause(); close(); view('start'); };
 function close() { stop(); if (S) for (const v of S.videos) { v.el.pause(); URL.revokeObjectURL(v.el.src); v.el.removeAttribute('src'); v.el.load(); v.el.remove(); } S = null; busy(null); }
 function load(file, saved = null) { // every video gets its own player, so the next one is ready when the playhead reaches it
@@ -288,7 +288,7 @@ addEventListener('resize', () => { if (S) { renderTimeline(); draw(); } });
 // ---------- download ----------
 async function download(list) {
   if (!S || exporting || waiting()) return; pause(); exporting = true; cancelExport = false;
-  const lock = ['#dl', '#dlAll', '#newBtn', '#addBtn', '#addTile', '#left', '#right', '#saveBtn', '#draftsBtn', '#split', '#del', '#undo', '#play', '#delKey']; lock.forEach(s => $(s).disabled = true); $('#stopDl').hidden = false;
+  const lock = ['#dl', '#dlAll', '#newBtn', '#addTile', '#left', '#right', '#saveBtn', '#draftsBtn', '#split', '#del', '#undo', '#play', '#delKey']; lock.forEach(s => $(s).disabled = true); $('#stopDl').hidden = false;
   try {
     for (const f of list) {
       const L = C.FORMATS[f].label;
