@@ -4,6 +4,7 @@
 import { clamp, clipStart } from './core.js?v=1797982592';
 import { M, PLATE } from './graphics-data.js?v=1797982592';
 import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1797982592';
+import * as B from './score.js?v=1797982592';
 import { FULL, LEAST } from './thousand.js?v=1797982592';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
@@ -28,6 +29,7 @@ let fonts = null;
 const loadFonts = () => fonts = fonts || Promise.all([document.fonts.load('90px "Lama Cond"', 'Aa'), document.fonts.load('90px "Lama Cond"', 'ا'), document.fonts.load('90px "Lama Num"', '1'), document.fonts.load('27px "Lama Exp"', 'A')]).then(forget).catch(e => { fonts = null; throw e; });
 const paths = g => { // everything a graphic is made of
   if (g.tpl === 'goals') return ['../gfx/ronaldo.webp', ...(isBig(g) ? ['../gfx/ronaldo_big.webp'] : [])];
+  if (g.tpl === 'score') return [...'abcd'].map(n => `../gfx/emblem_${n}.webp`).concat(crest(g.v.home), crest(g.v.away));
   const a = g.tpl === 'week' ? g.v.award : null;
   return ['../gfx/pattern.webp', crest(g.v.club), ...(a ? ['strip_' + a, `${a}_1`, `${a}_2`, `${a}_3`, 'emblem_a', 'emblem_b', 'emblem_c', 'emblem_d', ...(a === 'assist' ? [] : ['sponsor_' + a])].map(n => `../gfx/${n}.webp`) : [])];
 };
@@ -106,12 +108,13 @@ function tag(ctx, award, v, f, end, k) { // the name tag, f = frame, end = frame
 
 // ---------- templates ----------
 const PLACE = { // where each part goes: the card by its middle, the tag by its lower left corner, both as a share of the frame. k = scale
-  '9x16': { k: 1, goals: [541 / 1080, 1495 / 1920], card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, goals: [.5, .95], card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, goals: [.5, .944], card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, goals: [372 / 1920, 1052 / 1080], card: [.5, .5], tag: [52 / 1920, 1052 / 1080] } /* the club badge and the counter cover the RSL logo that is in the corner of the clips: x 62 to 145, y 961 to 1038 */,
+  '9x16': { k: 1, score: [.5, 268 / 1920], goals: [541 / 1080, 1495 / 1920], card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, score: [.5, 42 / 1350], goals: [.5, .95], card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, scoreK: .9, score: [.5, 40 / 1080], goals: [.5, .944], card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, scoreK: 1.1, score: [412 / 1920, 32 / 1080], goals: [372 / 1920, 1052 / 1080], card: [.5, .5], tag: [52 / 1920, 1052 / 1080] } /* the club badge and the counter cover the RSL logo that is in the corner of the clips: x 62 to 145, y 961 to 1038. The scoreboard covers the one of the broadcast: x 94 to 499, y 52 to 148 */,
 };
 const NAME_FIELD = { k: 'name', label: 'Player', type: 'text', def: '', hint: 'Player name' }, CLUB_FIELD = { k: 'club', label: 'Club', type: 'club', def: '' };
 export const TEMPLATES = {
   week: { label: 'Of the week', about: 'Title, then the name tag', fields: [{ k: 'award', label: 'Award', type: 'pick', pick: [['goal', 'Goal'], ['assist', 'Assist'], ['save', 'Save']], def: 'goal' }, NAME_FIELD, CLUB_FIELD], dur: (CARD + TAG) / FPS, min: (CARD + TAG - 24) / FPS, still: 4.1 },
   goals: { label: 'Career goals', about: 'The Ronaldo counter', fields: [{ k: 'start', label: 'Goals before this one', type: 'number', def: '991' }], dur: 7, min: (2 * IN + SETTLE + 6) / FPS, still: 1.6, hits: [3] },
+  score: { label: 'Scoreboard', about: 'Clubs, score and minute', fields: [{ k: 'home', label: 'Home club', type: 'club', def: '', half: 1 }, { k: 'away', label: 'Away club', type: 'club', def: '', half: 1 }, { k: 'h', label: 'Home goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'a', label: 'Away goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'clock', label: 'Minute', type: 'text', def: '00:00', hint: '31:45' }, { k: 'run', label: 'Clock', type: 'pick', pick: [['yes', 'Runs'], ['no', 'Stands still']], def: 'yes' }], dur: 8, min: (B.IN + B.OUT + 6) / FPS, still: 2.2, marks: true },
   // not offered on the page for now: m27 is sending another design. Kept so drafts that have one still open.
   name: { label: 'Name tag', about: 'Badge and name only', fields: [NAME_FIELD, CLUB_FIELD], dur: 4, min: 2.6, still: 1.5 },
 };
@@ -131,10 +134,25 @@ export function setHit(g, i, t, total) {
   const at = clamp(Math.min(g.at, t - IN / FPS), 0, g.at), hits = g.hits.map(h => h + g.at - at); hits[i] = t - at;
   return fit({ ...g, at, dur: endOf(g) - at, hits }, total);
 }
-export const titleOf = g => g.tpl === 'goals' ? 'Ronaldo goals' : (g.tpl === 'week' ? { goal: 'Goal', assist: 'Assist', save: 'Save' }[g.v.award] + ' of the week' : 'Name tag') + (g.v.name.trim() ? ` · ${g.v.name.trim()}` : '');
+// The scoreboard: g.marks = [{t, h, a, clock}], the moments the score or the minute changes, in seconds from the start of the graphic. clock '' = it just goes on.
+const whole = x => clamp(Math.round(+x) || 0, 0, 99);
+export const markRange = g => [B.IN / FPS, g.dur - (B.OUT + B.SETTLE) / FPS];
+const board = g => ({ h: whole(g.v.h), a: whole(g.v.a), clock: B.seconds(g.v.clock) ?? 0, run: g.v.run !== 'no', marks: marksOf(g).map(m => ({ f: m.t * FPS, h: whole(m.h), a: whole(m.a), clock: B.seconds(m.clock) })) });
+export const marksOf = g => (g.marks || []).map((m, i) => ({ ...m, i })).sort((p, q) => p.t - q.t).map(m => { const [a, b] = markRange(g); return { ...m, t: clamp(m.t, a, Math.max(a, b)) }; });
+export const boardAt = (g, t) => { const s = B.stateAt(board(g), (t - g.at) * FPS); return { h: String(s.h), a: String(s.a), clock: B.clockText(s.clock) }; };
+export const markName = (g, m) => { const s = B.stateAt(board(g), m.t * FPS + 1e-3); return s.was && s.was.h === s.h && s.was.a === s.a && B.seconds(m.clock) !== null ? `${Math.floor(s.clock / 60)}'` : `${s.h}-${s.a}`; };
+export const isTime = s => B.seconds(s) !== null;
+export function setMark(g, i, m, total) { // m.t is a second of the timeline
+  const at = clamp(Math.min(g.at, m.t - B.IN / FPS), 0, g.at), marks = g.marks.map(q => ({ ...q, t: q.t + g.at - at })); marks[i] = { ...marks[i], ...m, t: m.t - at };
+  return { ...g, at, marks, dur: Math.max(endOf(g) - at, Math.min(marks[i].t + (B.OUT + B.SETTLE) / FPS, total - at)) };
+}
+// The start of a graphic moved to second at: the moments in it stay on their picture.
+export const startAt = (g, at) => ({ at, dur: endOf(g) - at, ...(g.hits ? { hits: g.hits.map(h => h + g.at - at) } : {}), ...(g.marks ? { marks: g.marks.map(m => ({ ...m, t: m.t + g.at - at })) } : {}) });
+const short = c => c ? c.toUpperCase() : '?';
+export const titleOf = g => g.tpl === 'score' ? `${short(g.v.home)} ${whole(g.v.h)}-${whole(g.v.a)} ${short(g.v.away)}` : g.tpl === 'goals' ? 'Ronaldo goals' : (g.tpl === 'week' ? { goal: 'Goal', assist: 'Assist', save: 'Save' }[g.v.award] + ' of the week' : 'Name tag') + (g.v.name.trim() ? ` · ${g.v.name.trim()}` : '');
 export function newGraphic(tpl, t, total, v = {}) {
   const T = TEMPLATES[tpl];
-  return { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tpl, at: clamp(t, 0, Math.max(0, total - T.dur)), dur: T.dur, v: { ...Object.fromEntries(T.fields.map(f => [f.k, f.def])), ...Object.fromEntries(Object.entries(v).filter(([k]) => T.fields.some(f => f.k === k))) }, size: 1, pos: {}, ...(T.hits ? { hits: [...T.hits] } : {}) };
+  return { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tpl, at: clamp(t, 0, Math.max(0, total - T.dur)), dur: T.dur, v: { ...Object.fromEntries(T.fields.map(f => [f.k, f.def])), ...Object.fromEntries(Object.entries(v).filter(([k]) => T.fields.some(f => f.k === k))) }, size: 1, pos: {}, ...(T.hits ? { hits: [...T.hits] } : {}), ...(T.marks ? { marks: [] } : {}) };
 }
 // "Goal by Merih Demiral (1)" -> the award and the player, so there is less to type
 export function guess(clipName) {
@@ -144,15 +162,26 @@ export function guess(clipName) {
 export const endOf = g => g.at + g.dur;
 export const onAt = (g, t) => t >= g.at && t < endOf(g);
 
+const inks = new Map();
+function badgeSize(img) { // the badges fill their pictures differently: none gets taller or wider than 71 on the scoreboard
+  if (inks.has(img)) return inks.get(img); const n = 90, c = new OffscreenCanvas(n, n).getContext('2d'); c.drawImage(img, 0, 0, n, n); const d = c.getImageData(0, 0, n, n).data; let x0 = n, x1 = 0, y0 = n, y1 = 0;
+  for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 127) { const x = i % n, y = i / n | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+  const q = Math.min(104, 71 * n / Math.max(1, x1 - x0, y1 - y0)); inks.set(img, q); return q;
+}
+
 // The parts of a graphic that are on screen at second t, with their place in a W x H frame.
 function parts(g, fmt, t, W, H) {
-  const P = PLACE[fmt], k = P.k * g.size * Math.min(W, H) / 1080, f = (t - g.at) * FPS, own = g.pos[fmt] || {}, out = [];
+  const P = PLACE[fmt], k = (g.tpl === 'score' && P.scoreK || P.k) * g.size * Math.min(W, H) / 1080, f = (t - g.at) * FPS, own = g.pos[fmt] || {}, out = [];
   const edge = P.tag[0] * W; // the margin: nothing goes past it, and a long name makes the whole box smaller instead
   const put = (part, w, h, ax, ay, ox, oy, draw) => {
-    const low = Math.min(edge, H * (1 - (part === 'goals' ? P.goals : P.tag)[1])), q = own[part] || { x: P[part][0], y: P[part][1] }, s = Math.min(k, (W - 2 * edge) / w, (H - 2 * edge) / h);
-    out.push({ part, x: clamp(q.x * W - ax * w * s, edge, W - edge - w * s), y: clamp(q.y * H - ay * h * s, edge, H - low - h * s), w: w * s, h: h * s, k: s, ax, ay, ox, oy, draw });
+    const low = Math.min(edge, H * (1 - (part === 'card' ? P.tag : P[part])[1])), high = part === 'score' ? Math.min(edge, H * P.score[1]) : edge, q = own[part] || { x: P[part][0], y: P[part][1] }, s = Math.min(k, (W - 2 * edge) / w, (H - 2 * edge) / h);
+    out.push({ part, x: clamp(q.x * W - ax * w * s, edge, W - edge - w * s), y: clamp(q.y * H - ay * h * s, high, H - low - h * s), w: w * s, h: h * s, k: s, ax, ay, ox, oy, draw });
   };
   if (g.tpl === 'goals') { put('goals', 800, 198, .5, 1, 141, 1297, (c, z, b) => drawCounter(c, { n: goalsBefore(g), hits: hitsOf(g).map(h => h.t * FPS), f, end: g.dur * FPS - f, k: z, face: pic('ronaldo'), big: pic('ronaldo_big'), at, frame: { x: 141 - b.x / z, y: 1297 - b.y / z, w: W / z, h: H / z } })); return out; }
+  if (g.tpl === 'score') {
+    const side = c => { const club = CLUBS.find(q => q[0] === c), img = pics.get(crest(c)); return { color: club ? club[2] : '#3F5378', img, q: club ? badgeSize(img) : 62 }; };
+    put('score', B.BOX.w, B.BOX.h, .5, 0, B.BOX.x, B.BOX.y, c => B.drawScore(c, { state: board(g), f, end: g.dur * FPS - f, home: side(g.v.home), away: side(g.v.away), emblem: [...'abcd'].map(n => pic('emblem_' + n)), at })); return out;
+  }
   if (g.tpl === 'week' && f < 55) put('card', 534, 824, .5, .52, 273, 582, c => card(c, g.v.award, f));
   const s = g.tpl === 'week' ? CARD : 0; if (f >= s) put('tag', tagWidth(g.v), g.tpl === 'week' ? 192 : 144, 0, 1, 77.9, g.tpl === 'week' ? 1277.8 : 1325.8, (c, z) => tag(c, g.tpl === 'week' ? g.v.award : null, g.v, f - s, g.dur * FPS - f, z));
   return out;
