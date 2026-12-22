@@ -1,7 +1,7 @@
-import * as C from './core.js?v=1797899435';
-import { exportEdit, loadBug } from './export.js?v=1797899435';
-import { track, stop, warmUp } from './tracker.js?v=1797899435';
-import * as D from './drafts.js?v=1797899435';
+import * as C from './core.js?v=1797899528';
+import { exportEdit, loadBug } from './export.js?v=1797899528';
+import { track, stop, warmUp } from './tracker.js?v=1797899528';
+import * as D from './drafts.js?v=1797899528';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -133,7 +133,12 @@ function setBug(on) {
 function setName(s, name) { s.name = name; if (s === S) $('#edTitle').value = name; }
 $('#edTitle').oninput = e => { if (S && e.target.value.trim()) S.name = e.target.value.trim(); };
 $('#edTitle').onfocus = e => { e.target.dataset.was = S ? S.name : ''; e.target.select(); };
-$('#edTitle').onblur = e => { if (S) setName(S, e.target.value.trim() || e.target.dataset.was); };
+let renaming = null;
+$('#edTitle').onblur = e => {
+  if (!S) return; setName(S, e.target.value.trim() || e.target.dataset.was);
+  const k = S.draft, name = S.name; if (!k || k.name === name) return; // its draft goes by the same name
+  k.name = name; renaming = D.get(k.id).then(d => { if (d) { d.name = name; return D.put(d); } }).catch(console.error);
+};
 $('#edTitle').onkeydown = e => { if (e.key === 'Escape') e.target.value = S.name = e.target.dataset.was; if ((e.key === 'Enter' && !e.isComposing) || e.key === 'Escape') e.target.blur(); };
 $('#bug').onclick = () => setBug(!bugOn);
 document.querySelectorAll('#fmt button').forEach(b => b.onclick = () => setFmt(b.dataset.v));
@@ -219,7 +224,7 @@ function shift(d) { const i = S ? S.clips.findIndex(c => c.id === S.sel) : -1, t
 $('#left').onclick = () => shift(-1); $('#right').onclick = () => shift(1);
 $('#split').onclick = split; $('#del').onclick = del; $('#undo').onclick = undo;
 addEventListener('keydown', e => {
-  if (!S || exporting || now !== 'ed' || $('#dlg').open || $('#gate') || (e.target.tagName === 'INPUT' && e.target.type !== 'range')) return;
+  if (!S || exporting || now !== 'ed' || $('#gate') || (e.target.tagName === 'INPUT' && e.target.type !== 'range')) return;
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === 'z') undo(); else if (e.metaKey || e.ctrlKey || e.altKey) return;
   else if (e.code === 'Space') playing ? pause() : play();
@@ -319,19 +324,14 @@ async function saveDraft(s, id, name) {
   const k = 420 / Math.max(out.width, out.height), tc = document.createElement('canvas'); tc.width = out.width * k; tc.height = out.height * k; tc.getContext('2d').drawImage(out, 0, 0, tc.width, tc.height);
   const kept = s.draft && s.draft.id === id && s.draft.files.length === files.length && files.every((f, i) => f === s.draft.files[i]);
   await D.put({ id, name, at: Date.now(), videos, clips: s.clips.map(c => ({ v: used.indexOf(s.videos[c.v]), in: c.in, out: c.out })), fmt, bug: bugOn, thumb: tc.toDataURL('image/jpeg', 0.8) }, kept ? null : files);
-  s.draft = { id, name, files }; setName(s, name);
+  s.draft = { id, name, files };
 }
-$('#saveBtn').onclick = () => {
-  if (!S || exporting) return; pause(); const s = S, old = s.draft, dlg = $('#dlg');
-  dlg.innerHTML = `<h2>Save draft</h2><p class="hint" style="margin:0 0 8px">Saves the videos with your cuts and framing in this browser. You'll find it under Drafts at the top.</p><input class="dr-in" maxlength="80" value="${esc(s.name)}"><div class="btns">${old ? '<button class="btn pri" data-a="upd">Update</button><button class="btn" data-a="new">Save as new</button>' : '<button class="btn pri" data-a="new">Save</button>'}<button class="btn" data-a="x">Cancel</button></div>`;
-  const inp = dlg.querySelector('input'), go = async id => {
-    dlg.querySelectorAll('button').forEach(b => b.disabled = true);
-    try { await saveDraft(s, id, inp.value.trim() || s.name); dlg.close(); toast('Saved to Drafts'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
-    catch (e) { console.error(e); dlg.querySelectorAll('button').forEach(b => b.disabled = false); toast(/quota/i.test(String(e && e.name || e)) ? 'Not enough space in this browser. Delete some drafts and try again.' : 'Could not save the draft in this browser.'); }
-  };
-  dlg.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (a === 'x') dlg.close(); else if (a === 'upd') go(old.id); else if (a === 'new') go(D.newId()); };
-  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(old ? old.id : D.newId()); } };
-  dlg.showModal(); inp.select();
+// One click: a new edit becomes a draft with the same name, a saved one is updated.
+$('#saveBtn').onclick = async () => {
+  if (!S || exporting) return; pause(); const s = S, btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'Saving';
+  try { await renaming; await saveDraft(s, s.draft ? s.draft.id : D.newId(), s.name); toast(`Saved “${s.draft.name}” to Drafts`); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
+  catch (e) { console.error(e); toast(/quota/i.test(String(e && e.name || e)) ? 'Not enough space in this browser. Delete some drafts and try again.' : 'Could not save the draft in this browser.'); }
+  btn.disabled = false; btn.textContent = 'Save draft';
 };
 async function listDrafts() {
   let list; try { list = await D.all(); } catch (e) { $('#dr-note').textContent = 'This browser doesn’t allow saving drafts (private browsing can block it).'; $('#dr-page').innerHTML = ''; return; }

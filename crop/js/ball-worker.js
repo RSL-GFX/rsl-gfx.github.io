@@ -1,8 +1,8 @@
 // The ball finder (RF-DETR Nano), running on this computer's graphics card. Looks at pieces of the picture sent by the scan workers,
 // and works out the path to follow once everything has been seen.
 import * as ort from './vendor/ort/ort.webgpu.bundle.min.mjs';
-import { grassAt } from './motion.js?v=1797899435';
-import { findTargets } from './core.js?v=1797899435';
+import { grassAt } from './motion.js?v=1797899528';
+import { findTargets } from './core.js?v=1797899528';
 ort.env.wasm.wasmPaths = new URL('./vendor/ort/', import.meta.url).href;
 ort.env.wasm.numThreads = 1;
 ort.env.logLevel = 'error';
