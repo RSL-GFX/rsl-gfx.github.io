@@ -339,7 +339,7 @@ function setField(k, v) {
   const n = change(g, k === 'size' ? { size: v } : { v: { ...g.v, [k]: v } });
   if ((k === 'club' || k === 'name') && n.v.club && n.v.name.trim() && k === 'club') ls.set('crop-players', JSON.stringify({ ...known(), [n.v.name.trim().toLowerCase()]: n.v.club }));
   if (k === 'name' && !n.v.club) { const c = known()[v.trim().toLowerCase()]; if (c) { change(n, { v: { ...n.v, club: c } }); $('#g-club').value = c; } }
-  if (k === 'start') { const d = String(v).replace(/\D/g, ''); change(n, { v: { ...g.v, start: d } }); if (d !== v) $('#g-start').value = d; ls.set('crop-goals', d); showHits(); }
+  if (k === 'start') { const d = String(v).replace(/\D/g, ''); change(n, G.fit({ ...g, v: { ...g.v, start: d } }, C.totalLen(S.clips))); if (d !== v) $('#g-start').value = d; ls.set('crop-goals', d); showHits(); }
   renderTimeline(true); needGraphics(); if (!boxesNow.some(b => b.g === g.id && b.part !== 'card') && k !== 'size' && k !== 'award') seek(Math.min(n.at + G.TEMPLATES[n.tpl].still, C.totalLen(S.clips) - 0.05)); else draw();
 }
 $('#gEdit').oninput = e => { if (e.target.dataset.k) setField(e.target.dataset.k, e.target.value); else if (e.target.id === 'g-size') setField('size', +e.target.value); };
@@ -368,7 +368,7 @@ function graphicBar(g, row) { // on the timeline: drag to move it in time, drag 
   for (const side of ['l', 'r']) { const h = document.createElement('div'); h.className = 'h ' + side; h.onpointerdown = e => drag(e, d => { const min = G.minDur(g), end = G.endOf(g); if (side === 'r') return { dur: C.clamp(g.dur + d, min, Math.max(min, total - g.at)) }; const at = C.clamp(g.at + d, 0, end - min); return { at, dur: end - at, ...(g.hits ? { hits: g.hits.map(h => h + g.at - at) } : {}) }; }); el.append(h); }
   if (g.hits) for (const q of G.hitsOf(g)) { // the moment the number changes: drag it, the video follows
     const m = document.createElement('div'); m.className = 'hit'; m.textContent = q.n; m.title = 'The ball goes in here'; m.style.left = q.t * pps - 3 + 'px';
-    m.onpointerdown = e => { drag(e, d => { const [a, b] = G.hitRange(g), hits = [...g.hits]; hits[q.i] = C.clamp(q.t + d, a, Math.max(a, b)); pos = g.at + hits[q.i]; return { hits }; }, () => pos); }; el.append(m);
+    m.onpointerdown = e => { drag(e, d => { const [a, b] = G.hitRange(g, q.n), hits = [...g.hits]; hits[q.i] = C.clamp(q.t + d, a, Math.max(a, b)); pos = g.at + hits[q.i]; return { hits }; }, () => pos); }; el.append(m);
   }
   return el;
 }

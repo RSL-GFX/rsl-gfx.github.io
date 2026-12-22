@@ -4,6 +4,7 @@
 import { clamp, clipStart } from './core.js?v=1797980644';
 import { M, PLATE } from './graphics-data.js?v=1797980644';
 import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1797980644';
+import { FULL, LEAST } from './thousand.js?v=1797980644';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
   ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
@@ -26,7 +27,7 @@ const pic = n => pics.get(`../gfx/${n}.webp`), crest = c => c ? `../../assets/lo
 let fonts = null;
 const loadFonts = () => fonts = fonts || Promise.all([document.fonts.load('90px "Lama Cond"', 'Aa'), document.fonts.load('90px "Lama Cond"', 'ا'), document.fonts.load('90px "Lama Num"', '1'), document.fonts.load('27px "Lama Exp"', 'A')]).then(forget).catch(e => { fonts = null; throw e; });
 const paths = g => { // everything a graphic is made of
-  if (g.tpl === 'goals') return ['../gfx/ronaldo.webp'];
+  if (g.tpl === 'goals') return ['../gfx/ronaldo.webp', ...(isBig(g) ? ['../gfx/ronaldo_big.webp'] : [])];
   const a = g.tpl === 'week' ? g.v.award : null;
   return ['../gfx/pattern.webp', crest(g.v.club), ...(a ? ['strip_' + a, `${a}_1`, `${a}_2`, `${a}_3`, 'emblem_a', 'emblem_b', 'emblem_c', 'emblem_d', ...(a === 'assist' ? [] : ['sponsor_' + a])].map(n => `../gfx/${n}.webp`) : [])];
 };
@@ -114,15 +115,21 @@ export const TEMPLATES = {
   // not offered on the page for now: m27 is sending another design. Kept so drafts that have one still open.
   name: { label: 'Name tag', about: 'Badge and name only', fields: [NAME_FIELD, CLUB_FIELD], dur: 4, min: 2.6, still: 1.5 },
 };
-export const minDur = g => TEMPLATES[g.tpl].min;
+export const minDur = g => TEMPLATES[g.tpl].min + (g.hits && isBig(g) ? (LEAST - SETTLE) / FPS : 0);
 // The counter: g.hits are the moments a goal goes in, in seconds from the start of the graphic. They are kept as they were set; what is used stays clear of the way in and out.
 export const goalsBefore = g => clamp(Math.round(+g.v.start) || 0, 0, 9998);
-export const hitRange = g => [IN / FPS, g.dur - (IN + SETTLE) / FPS];
-export const hitsOf = g => { const [a, b] = hitRange(g); return (g.hits || []).map((t, i) => ({ i, t: clamp(t, a, Math.max(a, b)) })).sort((p, q) => p.t - q.t).map((h, n) => ({ ...h, n: goalsBefore(g) + n + 1 })); };
-// The goal goes in at second t of the timeline: the counter gets longer if it has to.
+export const isBig = g => goalsBefore(g) < 1000 && goalsBefore(g) + g.hits.length >= 1000; // goal 1000 is in it, which has its own full-screen moment
+export const hitRange = (g, n) => [IN / FPS, g.dur - (IN + (n === 1000 ? LEAST : SETTLE)) / FPS];
+export const hitsOf = g => (g.hits || []).map((t, i) => ({ i, t })).sort((p, q) => p.t - q.t).map((h, k) => { const n = goalsBefore(g) + k + 1, [a, b] = hitRange(g, n); return { ...h, n, t: clamp(h.t, a, Math.max(a, b)) }; });
+// The graphic gets longer where it has to, so that every change has the time it needs.
+export function fit(g, total) {
+  const end = Math.max(...g.hits.map(t => t).sort((p, q) => p - q).map((t, k) => t + (IN + (goalsBefore(g) + k + 1 === 1000 ? FULL : SETTLE)) / FPS));
+  return { ...g, dur: Math.max(g.dur, minDur(g), Math.min(end, total - g.at)) };
+}
+// The goal goes in at second t of the timeline.
 export function setHit(g, i, t, total) {
-  const at = clamp(Math.min(g.at, t - IN / FPS), 0, g.at), end = Math.min(total, Math.max(endOf(g), t + (IN + SETTLE) / FPS)), n = { ...g, at, dur: Math.max(end - at, TEMPLATES[g.tpl].min) }, hits = g.hits.map(h => h + g.at - at); hits[i] = t - at;
-  return { ...n, hits };
+  const at = clamp(Math.min(g.at, t - IN / FPS), 0, g.at), hits = g.hits.map(h => h + g.at - at); hits[i] = t - at;
+  return fit({ ...g, at, dur: endOf(g) - at, hits }, total);
 }
 export const titleOf = g => g.tpl === 'goals' ? 'Ronaldo goals' : (g.tpl === 'week' ? { goal: 'Goal', assist: 'Assist', save: 'Save' }[g.v.award] + ' of the week' : 'Name tag') + (g.v.name.trim() ? ` · ${g.v.name.trim()}` : '');
 export function newGraphic(tpl, t, total, v = {}) {
@@ -145,7 +152,7 @@ function parts(g, fmt, t, W, H) {
     const low = Math.min(edge, H * (1 - (part === 'goals' ? P.goals : P.tag)[1])), q = own[part] || { x: P[part][0], y: P[part][1] }, s = Math.min(k, (W - 2 * edge) / w, (H - 2 * edge) / h);
     out.push({ part, x: clamp(q.x * W - ax * w * s, edge, W - edge - w * s), y: clamp(q.y * H - ay * h * s, edge, H - low - h * s), w: w * s, h: h * s, k: s, ax, ay, ox, oy, draw });
   };
-  if (g.tpl === 'goals') { put('goals', 800, 198, .5, 1, 141, 1297, (c, z) => drawCounter(c, { n: goalsBefore(g), hits: hitsOf(g).map(h => h.t * FPS), f, end: g.dur * FPS - f, k: z, face: pic('ronaldo'), at })); return out; }
+  if (g.tpl === 'goals') { put('goals', 800, 198, .5, 1, 141, 1297, (c, z, b) => drawCounter(c, { n: goalsBefore(g), hits: hitsOf(g).map(h => h.t * FPS), f, end: g.dur * FPS - f, k: z, face: pic('ronaldo'), big: pic('ronaldo_big'), at, frame: { x: 141 - b.x / z, y: 1297 - b.y / z, w: W / z, h: H / z } })); return out; }
   if (g.tpl === 'week' && f < 55) put('card', 534, 824, .5, .52, 273, 582, c => card(c, g.v.award, f));
   const s = g.tpl === 'week' ? CARD : 0; if (f >= s) put('tag', tagWidth(g.v), g.tpl === 'week' ? 192 : 144, 0, 1, 77.9, g.tpl === 'week' ? 1277.8 : 1325.8, (c, z) => tag(c, g.tpl === 'week' ? g.v.award : null, g.v, f - s, g.dur * FPS - f, z));
   return out;
@@ -153,7 +160,7 @@ function parts(g, fmt, t, W, H) {
 export const boxes = parts;
 export const share = (b, x, y, W, H) => ({ x: (x + b.ax * b.w) / W, y: (y + b.ay * b.h) / H }); // a place on screen, as it is kept in pos
 export function drawGraphics(ctx, list, fmt, W, H, t) {
-  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx, b.k); ctx.restore(); }
+  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx, b.k, b); ctx.restore(); }
 }
 
 // The clips changed: every graphic stays on the picture it was put on. If that part was cut away, it moves to what is left of the clip, or goes with it.
