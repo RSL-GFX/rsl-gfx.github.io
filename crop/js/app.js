@@ -315,7 +315,7 @@ const OFFERED = ['week', 'goals']; // one tile per template: what kind it is (go
 $('#tpls').innerHTML = OFFERED.map(k => `<button type="button" data-t="${k}" title="Add ${G.TEMPLATES[k].label.toLowerCase()}"><canvas width="240" height="300"></canvas>${G.TEMPLATES[k].label}</button>`).join('');
 $('#tpls').onclick = e => { const b = e.target.closest('button'); if (b) addGraphic(b.dataset.t); };
 { // what they look like
-  const show = OFFERED.map(k => ({ ...G.newGraphic(k, 0, 99), size: 1.35, pos: k === 'goals' ? { '4x5': { goals: { x: .5, y: .6 } } } : {} }));
+  const show = OFFERED.map(k => ({ ...G.newGraphic(k, 0, 99), size: 1.35, pos: k === 'goals' ? { '4x5': { goals: { x: .5, y: .68 } } } : {} }));
   G.prepare(show).then(() => show.forEach(g => G.drawGraphics($(`#tpls [data-t=${g.tpl}] canvas`).getContext('2d'), [g], '4x5', 240, 300, 1.5))).catch(() => {});
 }
 function showGraphic() { // the fields of the selected graphic
