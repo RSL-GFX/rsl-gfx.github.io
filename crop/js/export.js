@@ -1,5 +1,6 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797904870';
+import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797974993';
+import { prepare, drawGraphics } from './graphics.js?v=1797974993';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
 // The RSL bug: one full-size transparent PNG per format, already in the right place.
@@ -18,8 +19,8 @@ async function openVideo(MB, { file, name, framing }) {
 }
 
 // videos: [{file, name, framing}], clips: [{v, in, out}] in timeline order
-export async function exportEdit({ videos, clips, fmt, bug, onProgress, isCancelled }) {
-  const MB = await load(), F = FORMATS[fmt], mark = bug ? await loadBug(fmt) : null;
+export async function exportEdit({ videos, clips, gfx = [], fmt, bug, onProgress, isCancelled }) {
+  const MB = await load(), F = FORMATS[fmt], mark = bug ? await loadBug(fmt) : null; if (gfx.length) await prepare(gfx);
   const V = []; for (const c of clips) if (!V[c.v]) V[c.v] = await openVideo(MB, videos[c.v]);
   const all = V.filter(Boolean), fps = Math.max(...all.map(v => v.fps)), mixed = all.some(v => Math.abs(v.fps - fps) > 0.5);
   const bitrate = Math.round(12e6 * Math.sqrt(F.w * F.h / (1080 * 1920)));
@@ -52,8 +53,10 @@ export async function exportEdit({ videos, clips, fmt, bug, onProgress, isCancel
             if (mixed ? n / fps >= t + dur - 1e-6 : dur < 0.25 / own || t <= last) continue; // sliver of a frame at a join
             const r = cropRect(W, H, fmt, framing.at(fmt, src));
             s.draw(ctx, r.x, r.y, r.w, r.h, 0, 0, F.w, F.h);
-            if (mark) ctx.drawImage(mark, 0, 0, F.w, F.h);
-            if (mixed) for (; n / fps < t + dur - 1e-6; n++) await vs.add(n / fps, 1 / fps); // videos with different frame rates: one steady rate
+            const still = gfx.some(g => t < g.at + g.dur && t + dur > g.at) && mixed && dur > 1.5 / fps ? await createImageBitmap(cv) : null; // this picture is shown for several frames, the graphics move on every one
+            const top = at => { if (gfx.length) drawGraphics(ctx, gfx, fmt, F.w, F.h, at); if (mark) ctx.drawImage(mark, 0, 0, F.w, F.h); };
+            if (!still) top(t);
+            if (mixed) { for (; n / fps < t + dur - 1e-6; n++) { if (still) { ctx.drawImage(still, 0, 0); top(n / fps); } await vs.add(n / fps, 1 / fps); } still && still.close(); } // videos with different frame rates: one steady rate
             else await vs.add(t, dur);
             last = t; onProgress && onProgress(Math.min(1, t / total));
           } finally { s.close(); }

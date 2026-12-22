@@ -6,7 +6,7 @@
 <title>Crop &amp; Cut · SPL Studio</title>
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="spl-build" content="1797904870">
+<meta name="spl-build" content="1797974993">
 <link rel="icon" href="../assets/spl_icon.png">
 <style>
 @font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Light.otf);font-weight:300}
@@ -16,6 +16,7 @@
 @font-face{font-family:"UI Head";src:url(../assets/fonts/LamaSans-BlackExpandedItalic.ttf);font-weight:900}
 @font-face{font-family:"Lama Ar";src:url(../assets/fonts/LamaSans-Medium.otf)}
 @font-face{font-family:"UI HeadAr";src:url(../assets/fonts/LamaSans-BlackExpanded.otf);font-weight:900}
+@font-face{font-family:"Lama Cond";src:url(../assets/fonts/LamaSans-BlackCondensed.otf)}
 :root{
  --deep:#0A0A0A;--panel:#0D0D0D;--panel2:#161616;--line:#232323;--line2:#333333;
  --mut:#9A9A9A;--red:#E52D2C;--orange:#F3972A;--gold:#DBA51F;--green:#72B52B;--sky:#709BCE;
@@ -130,6 +131,18 @@ h3+.f{margin-top:0}
 .clip .h.l{left:0}.clip .h.r{right:0}.clip.sel .h{background:var(--gold)}.clip.sel .h::after{background:#000}
 .track{position:absolute;top:96px;height:6px;border-radius:3px;overflow:hidden}
 .keyd{position:absolute;top:94px;width:10px;height:10px;margin-left:-5px;background:var(--gold);transform:rotate(45deg);border-radius:2px;border:0;padding:0;cursor:pointer}
+/* motion graphics */
+.gfx{position:absolute;height:24px;border-radius:7px;background:#4b3d78;border:2px solid #7a68b3;font:500 11px/20px var(--sans);padding:0 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:grab;touch-action:none}
+.gfx.sel{border-color:var(--gold)}.gfx .h{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;background:rgba(255,255,255,.2);touch-action:none}.gfx .h.l{left:0}.gfx .h.r{right:0}.gfx.sel .h{background:var(--gold)}
+#gBox{position:absolute;display:none;border:2px solid var(--gold);border-radius:4px;pointer-events:none}
+#outView.grab{cursor:grab;touch-action:none}#outView.drag{cursor:grabbing}
+#gfxPanel{display:none;margin-bottom:16px}.editing #gfxPanel{display:block}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpls button{padding:0 0 9px;background:var(--deep);border:1px solid var(--line2);border-radius:12px;overflow:hidden;cursor:pointer;font-size:12px;font-weight:500;text-align:center}
+.tpls button:hover{border-color:var(--gold)}.tpls canvas{display:block;width:100%;aspect-ratio:1/1;margin-bottom:7px;background:radial-gradient(#2f5f3a,#17301d)}
+#gEdit{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}#gEdit[hidden]{display:none}
+#gEdit input[type=text],#gEdit select{width:100%;padding:10px 12px;font-size:15px;color:inherit;background:var(--deep);border:1px solid var(--line2);border-radius:10px}
+#gEdit select{font-family:inherit}#gEdit input[type=range]{width:100%;accent-color:var(--gold)}#gEdit .row{display:flex;gap:8px;margin-top:14px}
 #ph{position:absolute;top:0;bottom:4px;width:2px;margin-left:-1px;background:#fff;pointer-events:none;z-index:3}
 #ph::before{content:"";position:absolute;left:-5px;top:0;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:11px;margin:8px 2px 0}
@@ -155,6 +168,12 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
 </header>
 <main>
   <aside>
+    <div class="panel" id="gfxPanel">
+      <h3>Motion graphics</h3>
+      <div class="tpls" id="tpls"></div>
+      <p class="hint" id="gHint">Click one to add it at the playhead.</p>
+      <div id="gEdit" hidden></div>
+    </div>
     <div class="panel">
       <h3>Settings</h3>
       <span class="f">Size</span>
@@ -164,7 +183,7 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
     </div>
     <div class="panel">
       <h3>Shortcuts</h3>
-      <p class="hint" style="margin:0;line-height:2.1"><kbd>Space</kbd> play or pause<br><kbd>S</kbd> split at the playhead<br><kbd>Delete</kbd> remove the selected clip<br><kbd>[</kbd> <kbd>]</kbd> move the clip, or drag it<br><kbd>I</kbd> <kbd>O</kbd> trim start or end here<br><kbd>←</kbd> <kbd>→</kbd> one frame<br><kbd>Ctrl/⌘ Z</kbd> undo</p>
+      <p class="hint" style="margin:0;line-height:2.1"><kbd>Space</kbd> play or pause<br><kbd>S</kbd> split at the playhead<br><kbd>Delete</kbd> remove the selected clip or graphic<br><kbd>[</kbd> <kbd>]</kbd> move the clip, or drag it<br><kbd>I</kbd> <kbd>O</kbd> trim start or end here<br><kbd>←</kbd> <kbd>→</kbd> one frame<br><kbd>Ctrl/⌘ Z</kbd> undo</p>
     </div>
     <div class="panel">
       <h3>How it works</h3>
@@ -192,13 +211,13 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
       <div id="busy" role="status"><i></i><span></span><div class="bar"><span id="bar"></span></div><small></small></div>
       <div class="views">
         <div class="side"><span class="lab">Original</span><div class="view" id="srcView"><div id="win"></div><div id="ballDot"></div></div></div>
-        <div class="stage"><header>Preview<small id="outTag"></small></header><div class="view" id="outView"><canvas id="out"></canvas><div id="veil"><b></b>Finding the ball<small>You can already cut and trim below</small></div></div></div>
+        <div class="stage"><header>Preview<small id="outTag"></small></header><div class="view" id="outView"><canvas id="out"></canvas><div id="gBox"></div><div id="veil"><b></b>Finding the ball<small>You can already cut and trim below</small></div></div></div>
       </div>
       <div class="tools">
         <button class="btn pri sm" id="play" type="button">Play</button>
         <div id="clock"></div>
         <button class="btn ico" id="split" type="button" title="Split here (S)" aria-label="Split here"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></button>
-        <button class="btn ico bin" id="del" type="button" title="Delete the selected clip (Delete)" aria-label="Delete the selected clip"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M5.5 6l1 14a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6"/></svg></button>
+        <button class="btn ico bin" id="del" type="button" title="Delete what is selected (Delete)" aria-label="Delete what is selected"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M5.5 6l1 14a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6"/></svg></button>
         <button class="btn ico" id="left" type="button" title="Move the clip earlier ([)" aria-label="Move the clip earlier" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button class="btn ico" id="right" type="button" title="Move the clip later (])" aria-label="Move the clip later" hidden><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         <button class="btn sm" id="undo" type="button">Undo</button>
@@ -217,6 +236,6 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=1797904870"></script>
+<script type="module" src="js/app.js?v=1797974993"></script>
 </body>
 </html>

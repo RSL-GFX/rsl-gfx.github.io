@@ -1,0 +1,155 @@
+// Motion graphics: the league's templates, redrawn live on every frame, so names and clubs can be edited and the movement is the original one at any frame rate.
+// A graphic on the timeline: {id, tpl, at, dur, v: {field: value}, size, pos: {fmt: {part: {x, y}}}}. at and dur are timeline seconds.
+// The original is 1080 x 1920; every part is drawn in those pixels and then scaled and placed for the size of the video.
+import { clamp, clipStart } from './core.js?v=1797974993';
+import { M, PLATE } from './graphics-data.js?v=1797974993';
+
+export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
+  ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
+  ['hil', 'Al Hilal', '#002CE5'], ['itt', 'Al Ittihad', '#FFF114'], ['kha', 'Al Khaleej', '#FCC805'], ['kho', 'Al Kholood', '#8B002A'], ['nas', 'Al Nassr', '#FFE400'], ['qad', 'Al Qadsiah', '#E21B1B'],
+  ['riy', 'Al Riyadh', '#FF0000'], ['sha', 'Al Shabab', '#F2F2F2'], ['taa', 'Al Taawoun', '#FBDD00'], ['abh', 'Abha', '#1B457A'], ['dir', 'Al Diriyah', '#012B2A'], ['neo', 'NEOM', '#00AAE5'],
+];
+const FPS = 25, CARD = 49, TAG = 119, HOLD = 60; // frames: the name tag starts at CARD, lasts TAG and can stay longer at HOLD
+const isAr = t => /[\u0600-\u06FF]/.test(t || '');
+const upper = t => (t || '').trim().toUpperCase();
+
+// ---------- pictures and fonts ----------
+const pics = new Map(), waiting = new Map();
+function need(path) {
+  if (pics.has(path)) return null;
+  if (!waiting.has(path)) waiting.set(path, (async () => { const r = await fetch(new URL(path + '?v=1', import.meta.url)); if (!r.ok) throw new Error('A motion graphic could not be loaded. Check the connection and try again.'); pics.set(path, await createImageBitmap(await r.blob())); })().finally(() => waiting.delete(path)));
+  return waiting.get(path);
+}
+const pic = n => pics.get(`../gfx/${n}.webp`), crest = c => c ? `../../assets/logos/${c}_c.png` : '../bugs/icon.png';
+let fonts = null;
+const loadFonts = () => fonts = fonts || Promise.all([document.fonts.load('90px "Lama Cond"', 'Aa'), document.fonts.load('90px "Lama Cond"', 'ا')]).catch(e => { fonts = null; throw e; });
+const paths = g => { // everything a graphic is made of
+  const a = g.tpl === 'week' ? g.v.award : null;
+  return ['../gfx/pattern.webp', crest(g.v.club), ...(a ? ['strip_' + a, `${a}_1`, `${a}_2`, `${a}_3`, 'emblem_a', 'emblem_b', 'emblem_c', 'emblem_d', ...(a === 'assist' ? [] : ['sponsor_' + a])].map(n => `../gfx/${n}.webp`) : [])];
+};
+let lettersIn = false;
+export const isReady = g => lettersIn && paths(g).every(p => pics.has(p));
+export const prepare = list => Promise.all([loadFonts().then(() => { lettersIn = true; }), ...list.flatMap(paths).map(need).filter(Boolean)]);
+
+// ---------- movement ----------
+// The value between two measured frames, on a smooth curve that never overshoots.
+function at(a, f) {
+  if (f <= 0) return a[0]; if (f >= a.length - 1) return a[a.length - 1];
+  const i = Math.floor(f), x = f - i; if (x < 1e-6) return a[i];
+  const d = k => k < 0 || k >= a.length - 1 ? null : a[k + 1] - a[k], d1 = d(i), d0 = d(i - 1) ?? d1, d2 = d(i + 1) ?? d1;
+  const m = (p, q) => p * q <= 0 ? 0 : 2 * p * q / (p + q), m0 = m(d0, d1), m1 = m(d1, d2);
+  return a[i] + x * (m0 + x * (3 * d1 - 2 * m0 - m1 + x * (m0 + m1 - 2 * d1)));
+}
+const LETTERS = [0, .05, .12, .28, .47, .56, .66, .72, .77, .82, .835, .85, .88, .92, .96, 1]; // share of the name that is typed in, frame by frame
+const rgb = (c, k = 1) => `rgb(${c.map(v => Math.min(255, Math.round(v * k))).join(',')})`;
+
+function card(ctx, award, f) { // the title that comes first, f = frame
+  const D = M[award], E = M.emblem; if (f <= 0 || f >= 55) return;
+  const w = at(D.w, f), top = at(D.top, f), h = at(D.h, f), mask = at(D.mask, f), L = 540 - w / 2;
+  if (f < 51 && w > .5 && top < mask) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, top - 2, 1080, mask - top + 2); ctx.clip();
+    ctx.beginPath(); ctx.roundRect(L, top, w, h, w * (award === 'assist' ? .045 : .07)); ctx.clip();
+    const o = award === 'assist' ? .17 : 0, q = w / 2.69, g = ctx.createLinearGradient(L - o * q, top - 1.3 * o * q, L + (2.3 - o) * q, top + 1.3 * (2.3 - o) * q);
+    [1, .845, .651, .489, .357, .252, .169, .107, .06, .034, .012, 0].forEach((t, i) => g.addColorStop(i ? (.2 * i) / 2.3 : .03, rgb([19 + 44 * t, 25 + 58 * t, 36 + 83 * t])));
+    ctx.fillStyle = g; ctx.fillRect(L, top, w, h);
+    const s = at(D.s, f);
+    D.words.forEach((b, i) => ctx.drawImage(pic(`${award}_${i + 1}`), 540 + b[0] * s, at(D['y' + (i + 1)], f) + b[1] * s, b[2] * s, b[3] * s));
+    if (D.sp) { const y = at(D.sp, f), b = D.spImg, k = w / b[4]; ctx.fillStyle = '#fff'; ctx.fillRect(L, y, w, 900); ctx.drawImage(pic('sponsor_' + award), 540 + b[0] * k, y + b[1] * k, b[2] * k, b[3] * k); }
+    ctx.restore();
+  }
+  const cy = at(D.cy, f), turn = at(E.rot, f);
+  for (const n of 'abcd') { const s = at(E[n], f); if (s < .003) continue; ctx.save(); ctx.translate(540, cy); if (n !== 'd') ctx.rotate(turn); ctx.scale(s, s); ctx.drawImage(pic('emblem_' + n), -E.w / 2, -E.h / 2); ctx.restore(); }
+}
+
+const NAME = 90, NAME_X = 271.2;
+const nameFont = () => `${NAME}px "Lama Cond",sans-serif`;
+let ruler = null;
+function nameWidth(name) { ruler = ruler || new OffscreenCanvas(8, 8).getContext('2d'); ruler.font = nameFont(); ruler.letterSpacing = isAr(name) ? '0px' : '-1.5px'; return ruler.measureText(name).width; }
+const written = new Map();
+function nameArt(name, n, k) { // the first n letters. The template uses a slightly lighter cut of the font than ours, so a hair is taken off the edge.
+  const key = `${name}|${n}|${k.toFixed(3)}`; if (written.has(key)) return written.get(key);
+  const cv = new OffscreenCanvas(Math.ceil((nameWidth(name) + 40) * k), Math.ceil(150 * k)), c = cv.getContext('2d'), ar = isAr(name), t = ar ? name : name.slice(0, n);
+  c.scale(k, k); c.font = nameFont(); c.letterSpacing = ar ? '0px' : '-1.5px'; c.direction = ar ? 'rtl' : 'ltr'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText(t, 10, 110);
+  if (!ar) { c.globalCompositeOperation = 'destination-out'; c.lineWidth = 1.7; c.miterLimit = 3; c.strokeText(t, 10, 110); }
+  if (written.size > 80) written.clear(); written.set(key, cv); return cv;
+}
+const tagWidth = v => Math.max(NAME_X + nameWidth(tagName(v)) + 55.4 - 77.9, 280);
+const tagName = v => upper(v.name) || 'PLAYER';
+let shade = null;
+function tag(ctx, award, v, f, end, k) { // the name tag, f = frame, end = frames until it is gone
+  const T = M[award || 'assist'].tag, into = f < HOLD, back = TAG - end; if (f <= 0 || end <= 0) return;
+  const pick = (a, b) => into && back < HOLD ? at(T[a], f) : at(T[b], Math.max(0, back - HOLD));
+  const full = 77.9 + tagWidth(v), bot = award ? pick('bin', 'bout') : 1437.8 + 32, top = bot - 144;
+  const size = Math.min(at(M.badge.in, f), back > 99 ? at(M.badge.out, back - 100) : 1), open = clamp(pick('win', 'wout'), 0, 1), right = 235 + (full - 235) * open;
+  if (award && open > .9 && f > 30 && back < 95) { const s = pick('sin', 'sout'), p = pic('strip_' + award); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1080, top + 40); ctx.clip(); ctx.drawImage(p, 75, s - 1.8); ctx.drawImage(p, 0, p.height - 1, p.width, 1, 75, s - 2.8 + p.height, p.width, 6); ctx.fillStyle = '#fff'; ctx.fillRect(award === 'goal' ? 78.9 : 77.2, s + 40, 60, 60); ctx.restore(); }
+  if (open > .0005) {
+    ctx.save(); ctx.beginPath(); ctx.roundRect(77.9, top, right - 77.9, 144, [29, 26, 26, 0]); ctx.clip();
+    const move = right - full, ramp = (c, dx, dy, m) => { const g = c.createLinearGradient(dx + (400 + move) / 1.64, dy - .8 * (400 + move) / 1.64, dx + (740 + move) / 1.64, dy - .8 * (740 + move) / 1.64); for (const [u, q] of PLATE) g.addColorStop((u - 400) / 340, rgb(q, m)); return g; };
+    ctx.fillStyle = ramp(ctx, 0, top, 1); ctx.fillRect(77.9, top, right - 77.9, 144);
+    shade = shade || new OffscreenCanvas(400, 288); const c = shade.getContext('2d'), px = 600 + (full - 866.15) / 2; // the league pattern, a little lighter than the plate
+    c.setTransform(2, 0, 0, 2, 0, 0); c.globalCompositeOperation = 'copy'; c.fillStyle = ramp(c, -px, 0, 1.3); c.fillRect(0, 0, 200, 144); c.globalCompositeOperation = 'destination-in'; c.drawImage(pic('pattern'), 0, 0, 200, 144);
+    ctx.drawImage(shade, px, top, 200, 144);
+    const name = tagName(v), n = into && back < HOLD ? Math.ceil(name.length * at(LETTERS, f - 16 - ((award === 'save' ? 1.25 : award === 'goal' ? .25 : 0))) - 1e-6) : name.length;
+    if (n > 0) { const a = nameArt(name, n, k); ctx.drawImage(a, NAME_X - 10, bot - 141.5, a.width / k, a.height / k); }
+    ctx.restore();
+  }
+  if (size > .004) {
+    const club = CLUBS.find(c => c[0] === v.club), img = pics.get(crest(v.club));
+    ctx.save(); ctx.translate(156.5, bot - 72); ctx.scale(size, size); ctx.beginPath(); ctx.roundRect(-78.6, -72, 157.2, 144, [28, 0, 28, 0]); ctx.fillStyle = club ? club[2] : '#3F5378'; ctx.fill();
+    const q = (club ? 157 : 112) / Math.max(img.width, img.height); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, -img.width * q / 2 - .5, -img.height * q / 2 - .75, img.width * q, img.height * q); ctx.restore();
+  }
+}
+
+// ---------- templates ----------
+const PLACE = { // where each part goes: the card by its middle, the tag by its lower left corner, both as a share of the frame. k = scale
+  '9x16': { k: 1, card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, card: [.5, .5], tag: [.0417, .926] },
+};
+const NAME_FIELD = { k: 'name', label: 'Player', type: 'text', def: '', hint: 'Player name' }, CLUB_FIELD = { k: 'club', label: 'Club', type: 'club', def: '' };
+export const TEMPLATES = {
+  week: { label: 'Of the week', about: 'Title, then the name tag', fields: [{ k: 'award', label: 'Award', type: 'pick', pick: [['goal', 'Goal'], ['assist', 'Assist'], ['save', 'Save']], def: 'goal' }, NAME_FIELD, CLUB_FIELD], dur: (CARD + TAG) / FPS, min: (CARD + TAG - 24) / FPS, still: 4.1 },
+  name: { label: 'Name tag', about: 'Badge and name only', fields: [NAME_FIELD, CLUB_FIELD], dur: 4, min: 2.6, still: 1.5 },
+};
+export const minDur = g => TEMPLATES[g.tpl].min;
+export const titleOf = g => (g.tpl === 'week' ? { goal: 'Goal', assist: 'Assist', save: 'Save' }[g.v.award] + ' of the week' : 'Name tag') + (g.v.name.trim() ? ` · ${g.v.name.trim()}` : '');
+export function newGraphic(tpl, t, total, v = {}) {
+  const T = TEMPLATES[tpl];
+  return { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tpl, at: clamp(t, 0, Math.max(0, total - T.dur)), dur: T.dur, v: { ...Object.fromEntries(T.fields.map(f => [f.k, f.def])), ...Object.fromEntries(Object.entries(v).filter(([k]) => T.fields.some(f => f.k === k))) }, size: 1, pos: {} };
+}
+// "Goal by Merih Demiral (1)" -> the award and the player, so there is less to type
+export function guess(clipName) {
+  const m = /^\s*(goal|assist|save)\w*\s+by\s+(.+?)\s*(?:\(\d+\))?\s*$/i.exec(clipName || ''); if (!m) return {};
+  const w = m[2].split(/\s+/), i = w.findIndex((x, n) => n && /^(al|el|ben|van|de|da|bin)$/i.test(x)); return { award: m[1].toLowerCase(), name: (i > 0 ? w.slice(i) : w.slice(-1)).join(' ') };
+}
+export const endOf = g => g.at + g.dur;
+export const onAt = (g, t) => t >= g.at && t < endOf(g);
+
+// The parts of a graphic that are on screen at second t, with their place in a W x H frame.
+function parts(g, fmt, t, W, H) {
+  const P = PLACE[fmt], k = P.k * g.size * Math.min(W, H) / 1080, f = (t - g.at) * FPS, own = g.pos[fmt] || {}, out = [];
+  const put = (part, w, h, ax, ay, ox, oy, draw) => { const p = own[part] || { x: P[part][0], y: P[part][1] }, x = clamp(p.x * W - ax * w * k, Math.min(0, W - w * k), Math.max(0, W - w * k)), y = clamp(p.y * H - ay * h * k, Math.min(0, H - h * k), Math.max(0, H - h * k)); out.push({ part, x, y, w: w * k, h: h * k, k, ax, ay, ox, oy, draw }); };
+  if (g.tpl === 'week' && f < 55) put('card', 534, 824, .5, .52, 273, 582, c => card(c, g.v.award, f));
+  const s = g.tpl === 'week' ? CARD : 0; if (f >= s) put('tag', tagWidth(g.v), g.tpl === 'week' ? 192 : 144, 0, 1, 77.9, g.tpl === 'week' ? 1277.8 : 1325.8, c => tag(c, g.tpl === 'week' ? g.v.award : null, g.v, f - s, g.dur * FPS - f, k));
+  return out;
+}
+export const boxes = parts;
+export const share = (b, x, y, W, H) => ({ x: (x + b.ax * b.w) / W, y: (y + b.ay * b.h) / H }); // a place on screen, as it is kept in pos
+export function drawGraphics(ctx, list, fmt, W, H, t) {
+  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx); ctx.restore(); }
+}
+
+// The clips changed: every graphic stays on the picture it was put on. If that part was cut away, it moves to what is left of the clip, or goes with it.
+export function carryAlong(list, before, after) {
+  return list.map(g => {
+    let off = 0, c = before[before.length - 1];
+    for (const q of before) { if (g.at < off + q.out - q.in - 1e-6) { c = q; break; } off += q.out - q.in; }
+    const src = c.in + g.at - clipStart(before, before.indexOf(c)); let i = after.findIndex(q => q.v === c.v && src >= q.in - 1e-6 && src < q.out - 1e-6), to;
+    if (i >= 0) to = clipStart(after, i) + src - after[i].in;
+    else { i = after.findIndex(q => q.id === c.id); if (i < 0) return null; to = clipStart(after, i) + (src < after[i].in ? 0 : Math.max(0, after[i].out - after[i].in - g.dur)); }
+    return Math.abs(to - g.at) < 1e-6 ? g : { ...g, at: to };
+  }).filter(Boolean);
+}
+export function rows(list) { // graphics that overlap in time get their own row on the timeline
+  const ends = [], row = new Map();
+  for (const g of [...list].sort((a, b) => a.at - b.at)) { let r = ends.findIndex(e => e <= g.at + 1e-6); if (r < 0) r = ends.length; ends[r] = endOf(g); row.set(g.id, r); }
+  return { row, n: ends.length };
+}
