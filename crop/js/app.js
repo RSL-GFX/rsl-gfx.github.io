@@ -1,8 +1,8 @@
-import * as C from './core.js?v=1797975687';
-import { exportEdit, loadBug } from './export.js?v=1797975687';
-import { track, stop, warmUp } from './tracker.js?v=1797975687';
-import * as G from './graphics.js?v=1797975687';
-import * as D from './drafts.js?v=1797975687';
+import * as C from './core.js?v=1797976334';
+import { exportEdit, loadBug } from './export.js?v=1797976334';
+import { track, stop, warmUp } from './tracker.js?v=1797976334';
+import * as G from './graphics.js?v=1797976334';
+import * as D from './drafts.js?v=1797976334';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -122,7 +122,7 @@ async function followBall(s, v, t0) {
 function setFmt(v) {
   fmt = v; ls.set('crop-fmt', v);
   document.querySelectorAll('#fmt button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
-  const F = C.FORMATS[v]; out.width = F.w / 2; out.height = F.h / 2; $('#outTag').textContent = F.label; lockDl();
+  const F = C.FORMATS[v]; out.width = F.w; out.height = F.h; octx.imageSmoothingQuality = 'high'; $('#outTag').textContent = F.label; lockDl();
   document.body.classList.toggle('wide', v === '16x9'); document.body.classList.toggle('square', v === '1x1' || v === '4x5'); setMode(); setBug(bugOn);
 }
 function setBug(on) {
@@ -307,15 +307,16 @@ const picked = () => S ? S.gfx.find(g => g.id === S.sel) : null;
 function needGraphics() { const s = S; if (!s.gfx.length) return; G.prepare(s.gfx).then(() => { if (S === s) draw(); }).catch(e => toast(e.message)); }
 function change(g, to) { const n = { ...g, ...to }; S.gfx = S.gfx.map(q => q.id === g.id ? n : q); return n; }
 const known = () => { try { return JSON.parse(ls.get('crop-players')) || {}; } catch (e) { return {}; } }; // the club each player was given last time
-function addGraphic(tpl, award) {
-  if (!S || exporting) return; pause(); const total = C.totalLen(S.clips), v = { ...G.guess(cur().v.name), award }; v.club = v.name && known()[v.name.toLowerCase()] || '';
+function addGraphic(tpl) {
+  if (!S || exporting) return; pause(); const total = C.totalLen(S.clips), v = G.guess(cur().v.name); v.club = v.name && known()[v.name.toLowerCase()] || '';
   const g = G.newGraphic(tpl, pos > total - 0.1 ? 0 : pos, total, v); pushUndo(); S.gfx = [...S.gfx, g]; S.sel = g.id; renderTimeline(); showGraphic(); needGraphics(); seek(Math.min(g.at + G.TEMPLATES[tpl].still, total - 0.05)); follow();
 }
-$('#tpls').innerHTML = [['goal', 'Goal'], ['assist', 'Assist'], ['save', 'Save']].map(([k, l]) => `<button type="button" data-t="${k}" title="${l} of the week"><canvas width="240" height="300"></canvas>+ ${l}</button>`).join('');
-$('#tpls').onclick = e => { const b = e.target.closest('button'); if (b) addGraphic('week', b.dataset.t); };
+const OFFERED = ['week']; // one tile per template: what kind it is (goal, assist, save) is picked below, after adding it
+$('#tpls').innerHTML = OFFERED.map(k => `<button type="button" data-t="${k}" title="Add ${G.TEMPLATES[k].label.toLowerCase()}"><canvas width="240" height="300"></canvas>${G.TEMPLATES[k].label}</button>`).join('');
+$('#tpls').onclick = e => { const b = e.target.closest('button'); if (b) addGraphic(b.dataset.t); };
 { // what they look like
-  const show = ['goal', 'assist', 'save'].map(award => ({ ...G.newGraphic('week', 0, 99, { award }), size: 1.35 }));
-  G.prepare(show).then(() => show.forEach(g => G.drawGraphics($(`#tpls [data-t=${g.v.award}] canvas`).getContext('2d'), [g], '4x5', 240, 300, 1.5))).catch(() => {});
+  const show = OFFERED.map(k => ({ ...G.newGraphic(k, 0, 99), size: 1.35 }));
+  G.prepare(show).then(() => show.forEach(g => G.drawGraphics($(`#tpls [data-t=${g.tpl}] canvas`).getContext('2d'), [g], '4x5', 240, 300, 1.5))).catch(() => {});
 }
 function showGraphic() { // the fields of the selected graphic
   const g = picked(), box = $('#gEdit'); box.hidden = !g; $('#gHint').hidden = !!g; if (!g) { box.innerHTML = ''; return; }

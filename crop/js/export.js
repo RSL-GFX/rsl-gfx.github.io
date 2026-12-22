@@ -1,6 +1,6 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797975687';
-import { prepare, drawGraphics } from './graphics.js?v=1797975687';
+import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797976334';
+import { prepare, drawGraphics } from './graphics.js?v=1797976334';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
 // The RSL bug: one full-size transparent PNG per format, already in the right place.
@@ -23,7 +23,7 @@ export async function exportEdit({ videos, clips, gfx = [], fmt, bug, onProgress
   const MB = await load(), F = FORMATS[fmt], mark = bug ? await loadBug(fmt) : null; if (gfx.length) await prepare(gfx);
   const V = []; for (const c of clips) if (!V[c.v]) V[c.v] = await openVideo(MB, videos[c.v]);
   const all = V.filter(Boolean), fps = Math.max(...all.map(v => v.fps)), mixed = all.some(v => Math.abs(v.fps - fps) > 0.5);
-  const bitrate = Math.round(12e6 * Math.sqrt(F.w * F.h / (1080 * 1920)));
+  const bitrate = Math.round(18e6 * Math.sqrt(F.w * F.h / (1080 * 1920)));
   let codec = null;
   for (const c of ['avc', 'hevc', 'vp9']) if (await MB.canEncodeVideo(c, { width: F.w, height: F.h, bitrate })) { codec = c; break; }
   if (!codec) throw new Error('This browser cannot create video files. Use Google Chrome on a computer.');

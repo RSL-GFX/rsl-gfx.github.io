@@ -1,8 +1,8 @@
 // Motion graphics: the league's templates, redrawn live on every frame, so names and clubs can be edited and the movement is the original one at any frame rate.
 // A graphic on the timeline: {id, tpl, at, dur, v: {field: value}, size, pos: {fmt: {part: {x, y}}}}. at and dur are timeline seconds.
 // The original is 1080 x 1920; every part is drawn in those pixels and then scaled and placed for the size of the video.
-import { clamp, clipStart } from './core.js?v=1797975687';
-import { M, PLATE } from './graphics-data.js?v=1797975687';
+import { clamp, clipStart } from './core.js?v=1797976334';
+import { M, PLATE } from './graphics-data.js?v=1797976334';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
   ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
@@ -14,10 +14,11 @@ const isAr = t => /[\u0600-\u06FF]/.test(t || '');
 const upper = t => (t || '').trim().toUpperCase();
 
 // ---------- pictures and fonts ----------
+// The pictures in gfx/ are three times the size they are shown at in the original, so they stay sharp when scaled.
 const pics = new Map(), waiting = new Map();
 function need(path) {
   if (pics.has(path)) return null;
-  if (!waiting.has(path)) waiting.set(path, (async () => { const r = await fetch(new URL(path + '?v=1', import.meta.url)); if (!r.ok) throw new Error('A motion graphic could not be loaded. Check the connection and try again.'); pics.set(path, await createImageBitmap(await r.blob())); })().finally(() => waiting.delete(path)));
+  if (!waiting.has(path)) waiting.set(path, (async () => { const r = await fetch(new URL(path + '?v=2', import.meta.url)); if (!r.ok) throw new Error('A motion graphic could not be loaded. Check the connection and try again.'); pics.set(path, await createImageBitmap(await r.blob())); })().finally(() => waiting.delete(path)));
   return waiting.get(path);
 }
 const pic = n => pics.get(`../gfx/${n}.webp`), crest = c => c ? `../../assets/logos/${c}_c.png` : '../bugs/icon.png';
@@ -58,7 +59,7 @@ function card(ctx, award, f) { // the title that comes first, f = frame
     ctx.restore();
   }
   const cy = at(D.cy, f), turn = at(E.rot, f);
-  for (const n of 'abcd') { const s = at(E[n], f); if (s < .003) continue; ctx.save(); ctx.translate(540, cy); if (n !== 'd') ctx.rotate(turn); ctx.scale(s, s); ctx.drawImage(pic('emblem_' + n), -E.w / 2, -E.h / 2); ctx.restore(); }
+  for (const n of 'abcd') { const s = at(E[n], f); if (s < .003) continue; ctx.save(); ctx.translate(540, cy); if (n !== 'd') ctx.rotate(turn); ctx.scale(s, s); ctx.drawImage(pic('emblem_' + n), -E.w / 2, -E.h / 2, E.w, E.h); ctx.restore(); }
 }
 
 const NAME = 90, NAME_X = 271.2;
@@ -66,7 +67,7 @@ const nameFont = () => `${NAME}px "Lama Cond",sans-serif`;
 let ruler = null;
 function nameWidth(name) { ruler = ruler || new OffscreenCanvas(8, 8).getContext('2d'); ruler.font = nameFont(); ruler.letterSpacing = isAr(name) ? '0px' : '-1.5px'; return ruler.measureText(name).width; }
 const written = new Map();
-function nameArt(name, n, k) { // the first n letters. The template uses a slightly lighter cut of the font than ours, so a hair is taken off the edge.
+function nameArt(name, n, k) { k = Math.max(1, k * 2); // the first n letters. The template uses a slightly lighter cut of the font than ours, so a hair is taken off the edge.
   const key = `${name}|${n}|${k.toFixed(3)}`; if (written.has(key)) return written.get(key);
   const cv = new OffscreenCanvas(Math.ceil((nameWidth(name) + 40) * k), Math.ceil(150 * k)), c = cv.getContext('2d'), ar = isAr(name), t = ar ? name : name.slice(0, n);
   c.scale(k, k); c.font = nameFont(); c.letterSpacing = ar ? '0px' : '-1.5px'; c.direction = ar ? 'rtl' : 'ltr'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText(t, 10, 110);
@@ -81,7 +82,7 @@ function tag(ctx, award, v, f, end, k) { // the name tag, f = frame, end = frame
   const pick = (a, b) => into && back < HOLD ? at(T[a], f) : at(T[b], Math.max(0, back - HOLD));
   const full = 77.9 + tagWidth(v), bot = award ? pick('bin', 'bout') : 1437.8 + 32, top = bot - 144;
   const size = Math.min(at(M.badge.in, f), back > 99 ? at(M.badge.out, back - 100) : 1), open = clamp(pick('win', 'wout'), 0, 1), right = 235 + (full - 235) * open;
-  if (award && open > .9 && f > 30 && back < 95) { const s = pick('sin', 'sout'), p = pic('strip_' + award); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1080, top + 40); ctx.clip(); ctx.drawImage(p, 75, s - 1.8); ctx.drawImage(p, 0, p.height - 1, p.width, 1, 75, s - 2.8 + p.height, p.width, 6); ctx.fillStyle = '#fff'; ctx.fillRect(award === 'goal' ? 78.9 : 77.2, s + 40, 60, 60); ctx.restore(); }
+  if (award && open > .9 && f > 30 && back < 95) { const s = pick('sin', 'sout'), p = pic('strip_' + award); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1080, top + 40); ctx.clip(); ctx.drawImage(p, 75, s - 1.8, p.width / 3, p.height / 3); ctx.drawImage(p, 0, p.height - 3, p.width, 1, 75, s - 2.8 + p.height / 3, p.width / 3, 6); ctx.fillStyle = '#fff'; ctx.fillRect(award === 'goal' ? 78.9 : 77.2, s + 40, 60, 60); ctx.restore(); }
   if (open > .0005) {
     ctx.save(); ctx.beginPath(); ctx.roundRect(77.9, top, right - 77.9, 144, [29, 26, 26, 0]); ctx.clip();
     const move = right - full, ramp = (c, dx, dy, m) => { const g = c.createLinearGradient(dx + (400 + move) / 1.64, dy - .8 * (400 + move) / 1.64, dx + (740 + move) / 1.64, dy - .8 * (740 + move) / 1.64); for (const [u, q] of PLATE) g.addColorStop((u - 400) / 340, rgb(q, m)); return g; };
@@ -90,7 +91,7 @@ function tag(ctx, award, v, f, end, k) { // the name tag, f = frame, end = frame
     c.setTransform(2, 0, 0, 2, 0, 0); c.globalCompositeOperation = 'copy'; c.fillStyle = ramp(c, -px, 0, 1.3); c.fillRect(0, 0, 200, 144); c.globalCompositeOperation = 'destination-in'; c.drawImage(pic('pattern'), 0, 0, 200, 144);
     ctx.drawImage(shade, px, top, 200, 144);
     const name = tagName(v), n = into && back < HOLD ? Math.ceil(name.length * at(LETTERS, f - 16 - ((award === 'save' ? 1.25 : award === 'goal' ? .25 : 0))) - 1e-6) : name.length;
-    if (n > 0) { const a = nameArt(name, n, k); ctx.drawImage(a, NAME_X - 10, bot - 141.5, a.width / k, a.height / k); }
+    if (n > 0) { const a = nameArt(name, n, k); const z = Math.max(1, k * 2); ctx.drawImage(a, NAME_X - 10, bot - 141.5, a.width / z, a.height / z); }
     ctx.restore();
   }
   if (size > .004) {
@@ -102,7 +103,7 @@ function tag(ctx, award, v, f, end, k) { // the name tag, f = frame, end = frame
 
 // ---------- templates ----------
 const PLACE = { // where each part goes: the card by its middle, the tag by its lower left corner, both as a share of the frame. k = scale
-  '9x16': { k: 1, card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, card: [.5, .5], tag: [.0417, .926] },
+  '9x16': { k: 1, card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, card: [.5, .5], tag: [52 / 1920, 1052 / 1080] } /* the club badge covers the RSL logo that is in the corner of the clips: x 62 to 145, y 961 to 1038 */,
 };
 const NAME_FIELD = { k: 'name', label: 'Player', type: 'text', def: '', hint: 'Player name' }, CLUB_FIELD = { k: 'club', label: 'Club', type: 'club', def: '' };
 export const TEMPLATES = {
@@ -127,10 +128,10 @@ export const onAt = (g, t) => t >= g.at && t < endOf(g);
 // The parts of a graphic that are on screen at second t, with their place in a W x H frame.
 function parts(g, fmt, t, W, H) {
   const P = PLACE[fmt], k = P.k * g.size * Math.min(W, H) / 1080, f = (t - g.at) * FPS, own = g.pos[fmt] || {}, out = [];
-  const edge = P.tag[0] * W; // the margin: nothing goes past it, and a long name makes the whole box smaller instead
+  const edge = P.tag[0] * W, low = Math.min(edge, H * (1 - P.tag[1])); // the margin: nothing goes past it, and a long name makes the whole box smaller instead
   const put = (part, w, h, ax, ay, ox, oy, draw) => {
     const q = own[part] || { x: P[part][0], y: P[part][1] }, s = Math.min(k, (W - 2 * edge) / w, (H - 2 * edge) / h);
-    out.push({ part, x: clamp(q.x * W - ax * w * s, edge, W - edge - w * s), y: clamp(q.y * H - ay * h * s, edge, H - edge - h * s), w: w * s, h: h * s, k: s, ax, ay, ox, oy, draw });
+    out.push({ part, x: clamp(q.x * W - ax * w * s, edge, W - edge - w * s), y: clamp(q.y * H - ay * h * s, edge, H - low - h * s), w: w * s, h: h * s, k: s, ax, ay, ox, oy, draw });
   };
   if (g.tpl === 'week' && f < 55) put('card', 534, 824, .5, .52, 273, 582, c => card(c, g.v.award, f));
   const s = g.tpl === 'week' ? CARD : 0; if (f >= s) put('tag', tagWidth(g.v), g.tpl === 'week' ? 192 : 144, 0, 1, 77.9, g.tpl === 'week' ? 1277.8 : 1325.8, (c, z) => tag(c, g.tpl === 'week' ? g.v.award : null, g.v, f - s, g.dur * FPS - f, z));
@@ -139,7 +140,7 @@ function parts(g, fmt, t, W, H) {
 export const boxes = parts;
 export const share = (b, x, y, W, H) => ({ x: (x + b.ax * b.w) / W, y: (y + b.ay * b.h) / H }); // a place on screen, as it is kept in pos
 export function drawGraphics(ctx, list, fmt, W, H, t) {
-  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx, b.k); ctx.restore(); }
+  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx, b.k); ctx.restore(); }
 }
 
 // The clips changed: every graphic stays on the picture it was put on. If that part was cut away, it moves to what is left of the clip, or goes with it.
