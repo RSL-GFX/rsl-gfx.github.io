@@ -1,10 +1,10 @@
 // Motion graphics: the league's templates, redrawn live on every frame, so names and clubs can be edited and the movement is the original one at any frame rate.
 // A graphic on the timeline: {id, tpl, at, dur, v: {field: value}, size, pos: {fmt: {part: {x, y}}}}. at and dur are timeline seconds.
 // The original is 1080 x 1920; every part is drawn in those pixels and then scaled and placed for the size of the video.
-import { clamp, clipStart } from './core.js?v=1797981760';
-import { M, PLATE } from './graphics-data.js?v=1797981760';
-import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1797981760';
-import { FULL, LEAST } from './thousand.js?v=1797981760';
+import { clamp, clipStart } from './core.js?v=1797982592';
+import { M, PLATE } from './graphics-data.js?v=1797982592';
+import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1797982592';
+import { FULL, LEAST } from './thousand.js?v=1797982592';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
   ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
