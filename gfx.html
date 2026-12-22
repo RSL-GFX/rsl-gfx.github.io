@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797984000">
+<meta name="rsl-build" content="1797985000">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 22 Dec 15:20</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 22 Dec 15:25</small>
 </header>
 
 <main>
@@ -1041,11 +1041,13 @@ function drawGS(c,o){
  // title: split into two balanced lines; shrinks to fit when it's long
  const tw=(o.title||GS_STAT[o.gsStat||'goals'][ar?'ar':'en']).trim().split(/\s+/);let t1=tw.join(' '),t2='';if(tw.length>1){setF(c,ar?FT.arTitle:FT.title,96);let best=1e9; // split into two lines of similar width
   for(let j=1;j<tw.length;j++){const a1=tw.slice(0,j).join(' '),a2=tw.slice(j).join(' ');const m=Math.max(c.measureText(ar?a1:a1.toUpperCase()).width,c.measureText(ar?a2:a2.toUpperCase()).width);if(m<best-1){best=m;t1=a1;t2=a2;}}}
- const TMAX=W-70-2392;
+ const TX=2392-(hc?(ar?57:32):(ar?9:0)),TMAX=W-70-TX; // title starts the same distance from the logo in both languages (a club crest is narrower than the RSL logo)
  if(ar){c.direction='rtl';const ts=Math.min(fitSize(c,FT.arTitle,t1,96,TMAX),t2?fitSize(c,FT.arTitle,t2,96,TMAX):96);
-  if(t2){gradText(c,t1,X(2392),205,FT.arTitle,ts,{align:'right',stops:GRAD});gradText(c,t2,X(2392),205+ts*1.18,FT.arTitle,ts,{align:'right',stops:GRAD});}
-  else gradText(c,t1,X(2392),262,FT.arTitle,ts,{align:'right',stops:GRAD});c.direction='ltr';}
- else{const T1=t1.toUpperCase(),T2=t2.toUpperCase();c.save();c.translate(2392,0);c.scale(1.066,1);
+  // centre the letters (not the line boxes) on the logo, so dots and tails don't push the title down
+  setF(c,FT.arTitle,ts);const m1=c.measureText(t1),m2=t2?c.measureText(t2):m1,y2=t2?ts*1.18:0;
+  const B=214+(m1.actualBoundingBoxAscent-(y2+m2.actualBoundingBoxDescent))/2;
+  gradText(c,t1,X(TX),B,FT.arTitle,ts,{align:'right',stops:GRAD});if(t2)gradText(c,t2,X(TX),B+y2,FT.arTitle,ts,{align:'right',stops:GRAD});c.direction='ltr';}
+ else{const T1=t1.toUpperCase(),T2=t2.toUpperCase();c.save();c.translate(TX,0);c.scale(1.066,1);
   const ts=Math.min(fitSize(c,FT.title,T1,96.4,TMAX/1.066),T2?fitSize(c,FT.title,T2,96.4,TMAX/1.066):96.4);
   if(T2){gradText(c,T1,0,205,FT.title,ts,{stops:GRAD});gradText(c,T2,0,205+ts*0.985,FT.title,ts,{stops:GRAD});}else gradText(c,T1,0,255,FT.title,ts,{stops:GRAD});c.restore();}
  const L=gsRows(o,N);
@@ -1057,7 +1059,8 @@ function drawGS(c,o){
   if(i>0){c.fillStyle='rgba(130,160,220,0.30)';c.fillRect(ar?0:1971,rowTop(i)-2,W-1971,4);}
   const g=L[i];if(!g)continue;const t=team(g.team);
   const top=rowTop(i),bot=Math.min(rowBot(i),H-20);const nm=g.name;
-  if(showLogo){c.save();c.translate(X(1971),top);c.scale(ar?-k:k,k); // club tile at the top of the row, flush with the panel edge
+  if(showLogo){c.save();if(i===0){c.beginPath();rr(c,ar?0:1971,TOP+1,W-1971,pitch,ar?[0,72,0,0]:[72,0,0,0]);c.clip();} // first tile follows the panel's curved corner
+  c.translate(X(1971),top);c.scale(ar?-k:k,k); // club tile at the top of the row, flush with the panel edge
   rr(c,0,10,234,178,[0,30,30,0]);c.fillStyle=(t&&t.color)||'#444';c.fill();
   if(t){c.save();if(ar){c.scale(-1,1);}const cs=isTile(t,'logo')?130/TILE:130;contain(c,img(logoColor(t)),ar?-117:117,99,cs,cs);c.restore();}
   c.restore();}
