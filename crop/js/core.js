@@ -192,7 +192,7 @@ function setPiece(shot, samples, ball) {
   const V = [0]; let kick = -1; // V: how far the picture has swung so far, to the right is positive
   for (let k = 1; k < samples.length; k++) { const c = samples[k].cam; V.push(V[k - 1] + (c ? 0.5 - move(c.H || [c.s, 0, c.tx, 0, c.s, c.ty, 0, 0, 1], 0.5, 0.5)[0] : 0)); }
   for (let k = 0, i = 0; k < V.length && kick < 0; k++) {
-    if (Math.abs(V[k]) > 0.03) return null; // it was already moving
+    if (Math.abs(V[k]) > 0.05) return null; // it was already moving
     while (i < V.length - 1 && samples[i].t < samples[k].t + 0.8) i++;
     if (Math.abs(V[i] - V[k]) > 0.07) { kick = k; while (kick < i && Math.abs(V[kick] - V[k]) < 0.01) kick++; }
   }
@@ -201,9 +201,9 @@ function setPiece(shot, samples, ball) {
   if (ball.slice(0, kick).filter(b => b && b.sure).length > 1) return null; // the ball itself is clear to see
   const at = rest.map(s => crowdX(s.people)).filter(x => x != null).sort((a, b) => a - b), group = at[at.length >> 1];
   if (group == null || (group - 0.5) * way < 0.1) return null;
-  const looks = rest.filter(s => s.det !== false), far = looks.flatMap(s => s.balls.filter(b => b.p > 0.12 && b.y > 0.3 && (group - b.x) * way > 0.4 && Math.min(b.x, 1 - b.x) > 0.03));
+  const looks = rest.filter(s => s.det !== false), far = looks.flatMap(s => s.balls.filter(b => b.p > 0.12 && b.y > 0.3 && (group - b.x) * way > 0.28 && Math.min(b.x, 1 - b.x) > 0.03));
   let best = 0, x = null; for (const c of far) { let m = 0, v = 0; for (const b of far) { const g = b.p * Math.exp(-(((b.x - c.x) / 0.07) ** 2)); m += g; v += g * b.x; } if (m > best) { best = m; x = v / m; } }
-  return best / looks.length > 0.35 ? { x, t: samples[kick].t } : null;
+  return best / looks.length > 0.06 ? { x, t: samples[kick].t } : null;
 }
 // `before`: the next shot is open play, so a ball lying still here is waiting for a free kick or a corner. After a goal it is just a spare ball.
 export function targetPath(shot, samples, ball, before = false) {
