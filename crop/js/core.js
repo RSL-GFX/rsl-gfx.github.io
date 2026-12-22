@@ -213,10 +213,24 @@ export function crowdX(people, close = isClose(people), last = null) {
 }
 
 // Open play with the goal in the picture: the players fighting for the ball are the ones in front of it, so look at them and at the goal.
-function boxX(people, g) {
+function boxX(people, g, { near: r = 0.3, net = 0.2 } = {}) {
   const x = crowdX(people); if (x == null || !g || g.x < -0.08 || g.x > 1.08) return x;
-  let s = 0, m = 0; for (const p of people) { const w = Math.exp(-(((p.x - g.x) / 0.22) ** 2)) * (p.h < 0.4 ? 1 : 0); s += w; m += w * p.x; }
-  return s < 1.5 ? x : (m / s) * 0.65 + clamp(g.x, 0, 1) * 0.35;
+  let s = 0, m = 0; for (const p of people) { const w = Math.exp(-(((p.x - g.x) / r) ** 2)) * (p.h < 0.4 ? 1 : 0); s += w; m += w * p.x; }
+  return s < 1.5 ? x : (m / s) * (1 - net) + clamp(g.x, 0, 1) * net;
+}
+
+// The last wide shot before a celebration: was the ball last clearly seen flying at the goal, and hardly seen since? Then it went in,
+// also when nobody can see it in the net. Returns the sample where it gets there. After a save the ball is clearly back in play.
+function shotIn(samples, ball, goal, { fast = 0.22, range = 0.35, back = 2 } = {}) {
+  const S = ball.map((b, k) => b && b.sure && b.q > 0.5 && goal[k] ? { k, t: samples[k].t, x: b.x, d: Math.abs(b.x - goal[k].x) } : null).filter(Boolean);
+  for (let i = S.length - 1; i > 0; i--) {
+    const n = S[i]; if (n.d > range || n.d < 0.03) continue;
+    const m = S.slice(0, i).reverse().find(m => n.t - m.t > 0.1); if (!m || n.t - m.t > 0.8) continue;
+    const v = (m.d - n.d) / (n.t - m.t); if (v < fast) continue;
+    const t = n.t + Math.min(0.9, n.d / v); if (S.filter(q => q.t > n.t && q.d > 0.2).length > back) return null;
+    const k = samples.findIndex(s => s.t >= t); return k < 0 ? null : k;
+  }
+  return null;
 }
 
 // ---------- camera ----------
@@ -265,13 +279,18 @@ export function targetPath(shot, samples, ball, before = false, taker = null, go
   if (close && !withBall) pts.length = 0;
   if (taker) { while (pts.length && pts[0].t < taker.t + 0.5) pts.shift(); for (let t = taker.t; t > shot.a - 0.2; t -= 0.2) pts.unshift({ t, x: taker.x }); }
   let last = null;
-  const crowd = (close ? ran : samples).map((s, k) => { const x = close ? crowdX(s.people, true, last) : boxX(s.people, goal && goal[k]); if (x != null) last = x; return { t: s.t, x }; }).filter(c => c.x != null);
+  const crowd = (close ? ran : samples).map((s, k) => { const x = close ? crowdX(s.people, true, last) : boxX(s.people, goal && goal[k], o.box); if (x != null) last = x; return { t: s.t, x }; }).filter(c => c.x != null);
   // With the goal in the picture and no clear sight of the ball for a while, what looks a bit like a ball is mostly a boot:
   // the players in front of the goal and the goal itself say more. Not in the last moments before the ball goes in: that is the shot.
   if (goal) {
-    const { wait = 1.5, lead = 0.8 } = o, S = ball.map((b, i) => b && b.q > 0.5 ? samples[i].t : null).filter(t => t != null), blind = (k, t) => { const g = goal[k]; return !!g && g.x > -0.05 && g.x < 1.05 && !(ball.home != null && t > samples[ball.home].t - lead) && !(taker && t < taker.t + 0.5) && !S.some(q => Math.abs(q - t) < wait); };
+    const { wait = 1, lead = 0.8, fair = 0.27, some = 0.25, same = 0.12 } = o, L = samples.map((s, i) => s.det === false ? null : { t: s.t, q: ball[i] ? ball[i].q : 0 }).filter(Boolean), C = ball.map((b, i) => b && b.q > some ? { t: samples[i].t, x: b.x, q: b.q } : null).filter(Boolean),
+      soon = t => { const b = C.find(c => c.t >= t && c.q > 0.4); return !!b && b.t - t < 1.5 && ball.every((p, i) => !p || samples[i].t < t || samples[i].t > b.t || Math.abs(p.x - b.x) < same); }, // about to be seen, and every hint until then says the same place
+      held = t => { let a = null, b = null; for (const c of C) if (c.t <= t) a = c; else { b = c; break; } return !!a && !!b && b.t - a.t < 3 && Math.abs(a.x - b.x) < same; }, // clearly seen before and after, in about the same place: it was there in between too
+     
+      mean = t => { let s = 0, n = 0; for (const q of L) if (Math.abs(q.t - t) < 0.7) { s += q.q; n++; } return n ? s / n : 0; }, // seen again and again, even if never perfectly clear: that is the ball
+      S = ball.map((b, i) => b && b.q > 0.5 ? samples[i].t : null).filter(t => t != null), blind = (k, t) => { const g = goal[k]; return !!g && g.x > -0.05 && g.x < 1.05 && !(ball.home != null && t > samples[ball.home].t - lead) && !(taker && t < taker.t + 0.5) && !S.some(q => Math.abs(q - t) < wait) && mean(t) < fair && !held(t) && !soon(t); };
     const keep = pts.filter(p => !blind(samples.findIndex(s => s.t >= p.t - 1e-3), p.t)); let ppl = null;
-    samples.forEach((s, k) => { if (s.people.length) ppl = s.people; if (ppl && k % 4 === 0 && blind(k, s.t)) { const x = boxX(ppl, goal[k]); if (x != null) keep.push({ t: s.t, x }); } });
+    samples.forEach((s, k) => { if (s.people.length) ppl = s.people; if (ppl && k % 4 === 0 && blind(k, s.t)) { const x = boxX(ppl, goal[k], o.box); if (x != null) keep.push({ t: s.t, x }); } });
     pts.length = 0; pts.push(...keep.sort((p, q) => p.t - q.t));
   }
   const lerpAt = (P, t) => {
@@ -280,7 +299,13 @@ export function targetPath(shot, samples, ball, before = false, taker = null, go
     let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].t <= t) lo = m; else hi = m; }
     return P[lo].x + (P[hi].x - P[lo].x) * (t - P[lo].t) / (P[hi].t - P[lo].t);
   };
-  if (ball.home != null && goal) for (let k = ball.home + 5; k < samples.length; k += 5) { const c = lerpAt(crowd, samples[k].t), g = goal[k]; if (g) pts.push({ t: samples[k].t, x: clamp(g.x, 0, 1) * 0.6 + (c ?? g.x) * 0.4 }); }
+  if (ball.home != null && goal) {
+    const { early = 0.6, lean = 0.05, net = 0.75 } = o.goalIn || {}, at = samples[ball.home].t, xAt = t => { const k = samples.findIndex(s => s.t >= t - 1e-3); return k < 0 || !goal[k] ? null : goal[k].x; };
+    // the shot itself: the ball and the goal together in the frame, as far as they fit
+    const grid = []; for (let t = at - early; t < at; t += 0.08) { const b = lerpAt(pts, t), g = xAt(t); if (b != null && g != null && t >= shot.a) grid.push({ t, x: b + (Math.abs(g - b) < 0.4 ? clamp(g - b, -lean, lean) * clamp((t - at + early) / 0.3, 0, 1) : 0) }); }
+    const rest = pts.filter(p => p.t < at - early); pts.length = 0; pts.push(...rest, ...grid);
+    for (let k = ball.home; k < samples.length; k += 5) { const c = lerpAt(crowd, samples[k].t), g = goal[k]; if (g) { const x = clamp(g.x, 0, 1); pts.push({ t: samples[k].t, x: x + clamp(((c ?? x) - x) * (1 - net), -0.1, 0.1) }); } }
+  }
   if (withBall) for (const p of pts) { const c = lerpAt(crowd, p.t); if (c != null) p.x += clamp(c - p.x, -0.07, 0.07); }
   let j = 0, q = 0;
   for (let i = 0; i < n; i++) {
@@ -317,8 +342,11 @@ export function cameraPath(target, win, smooth = 1) {
 export function findTargets(duration, cuts, samples, o = {}) {
   const list = shotsFromCuts(cuts, duration).map(s => ({ s, S: samples.filter(q => q.t >= s.a - 1e-3 && q.t < s.b - 1e-3) })), logos = findLogos(list.map(q => q.S));
   const near = list.map(({ S }) => lookClose(S).close);
+  // A goal is followed by a celebration: a few seconds of close-ups. A single short close-up is just a player on the ball.
+  const { party = 2.5 } = o, ends = i => { let t = 0, k = i + 1; while (k < list.length && near[k]) { t += list[k].s.b - list[k].s.a; k++; } return k === list.length || t > party; };
   const shots = list.map(({ s, S }, i) => {
-    const close = near[i], goal = close ? null : findGoal(S), ending = i === list.length - 1 || near[i + 1], ball = linkBall(S, { logos, goal, ending, ...o });
+    const close = near[i], goal = close ? null : findGoal(S), ending = ends(i), ball = linkBall(S, { logos, goal, ending, ...o });
+    if (goal && ending) { const k = shotIn(S, ball, goal, o.shotIn); if (k != null && (ball.home == null || k < ball.home)) { ball.home = k; for (let i = k; i < ball.length; i++) ball[i] = null; } }
     return { s, S, ball, close, goal, taker: close ? null : setPiece(s, S, ball, near[i - 1] ? goal : null), play: !close && ball.filter(Boolean).length > 10 };
   });
   // Before the kick there is often a close-up, and before that the same wide picture, waiting: the taker is in the same place
