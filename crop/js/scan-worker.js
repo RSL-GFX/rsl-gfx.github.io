@@ -1,8 +1,9 @@
 // Reads one stretch of the video on this computer: scene cuts, timeline thumbnails, camera movement and ball-like spots,
 // 25 times a second. Eight times a second it also cuts out the pieces of the picture that the ball finder looks at.
 import * as MB from './vendor/mediabunny.min.mjs';
-import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1797900292';
-import { SW, SH, findSpots } from './spots.js?v=1797900292';
+import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1797902170';
+import { SW, SH, findSpots } from './spots.js?v=1797902170';
+import { findGoals } from './goal.js?v=1797902170';
 
 const GRID = 0.04, LOOK = 3, SIZE = 384, CW = 64, CH = 36, LEAD = 0.4;
 const canvas = (w, h) => { const c = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true, alpha: false }); c.imageSmoothingQuality = 'medium'; return c; };
@@ -61,7 +62,7 @@ self.onmessage = async ({ data: { file, from, to, every, look, port } }) => {
         // From one grassy view to another the colours barely change: there, no camera movement can turn one picture into the other.
         if (prev) {
           const z = diff(cur, prev), same = alike(cur, prev);
-          const jump = z > 0.1 && (z > avg * 3.5 + 0.03 || (calm > 0.6 && same < 0.3)), swap = !cam && z > 0.05 && z > avg * 1.8 + 0.01 && calm > 0.6 && same < Math.min(0.75, calm - 0.15);
+          const jump = z > 0.1 && (z > avg * 3.5 + 0.03 || (calm - same > 0.3 && same < 0.3)), swap = !cam && z > 0.05 && z > avg * 1.4 + 0.01 && calm > 0.6 && same < Math.min(0.75, calm - 0.15);
           if ((jump || swap) && t - lastCut > 0.3) {
             cut = t; let a = prev, m = -1; for (const f of [...between, s]) { const b = f === s ? cur : small(f), q = diff(a, b); if (q > m) { m = q; cut = Math.max(0, f.timestamp); } a = b; }
             lastCut = cut; calm = null; if (cut >= from && cut < to) postMessage({ type: 'cut', t: cut });
@@ -71,7 +72,7 @@ self.onmessage = async ({ data: { file, from, to, every, look, port } }) => {
         if (t < from) continue;
         if (t >= thumb) { s.draw(tc, 0, 0, 160, 90); const bmp = th.transferToImageBitmap(); postMessage({ type: 'thumb', t, bmp }, [bmp]); while (thumb <= t) thumb += every; }
         const q = { t, balls: [], people: [], spots: [], cam, det: false };
-        const grass = pitch(d); if (grass.all >= 0.2) q.spots = findSpots(D);
+        const grass = pitch(d); if (grass.all >= 0.2) { q.spots = findSpots(D); if (Math.round(t / GRID) % 5 === 0) q.goals = findGoals(D); }
         if (look && k++ % LOOK === 0) {
           const list = pieces(W, H, n++, grass);
           if (list.length) {
