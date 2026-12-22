@@ -61,7 +61,7 @@ export function drawCounter(ctx, { n, hits, f, end, k, face, at }) {
   if (yellow > L) {
     g = ctx.createLinearGradient(yellow - 762, 0, yellow, 0); g.addColorStop(0, '#ffd200'); g.addColorStop(1, '#ffe300'); ctx.fillStyle = g; box(ctx, yellow - 900, TOP - 1, 900, H + 2, RADIUS); ctx.fill();
     ctx.save(); box(ctx, yellow - 900, TOP, 900, H, RADIUS); ctx.clip();
-    const mid = 541 - (1 - fill) * w, pop = d < 0 ? 1 : 1 + .05 * soft(d / 5) * (1 - soft((d - 40) / 10)) + .3 * wave(d - 17, 4.2, .5); // the number rests in the middle of the box, and comes in with the yellow
+    const mid = 566 - (1 - fill) * w, pop = d < 0 ? 1 : 1 + .05 * soft(d / 5) * (1 - soft((d - 40) / 10)) + .3 * wave(d - 17, 4.2, .5); // the number rests in the middle between him and the small 1000, and comes in with the yellow
     ctx.translate(mid, 1420); ctx.scale(pop, pop); ctx.translate(-mid, -1420);
     if (b === null) number(ctx, mid, f <= end && f < IN ? Math.round(a * at(COUNT, f)) : a, null, 0); else number(ctx, mid, a, b, d);
     ctx.restore();
