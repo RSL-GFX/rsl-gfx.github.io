@@ -1,7 +1,7 @@
-import * as C from './core.js?v=1797897334';
-import { exportEdit, loadBug } from './export.js?v=1797897334';
-import { track, stop, warmUp } from './tracker.js?v=1797897334';
-import * as D from './drafts.js?v=1797897334';
+import * as C from './core.js?v=1797897614';
+import { exportEdit, loadBug } from './export.js?v=1797897614';
+import { track, stop, warmUp } from './tracker.js?v=1797897614';
+import * as D from './drafts.js?v=1797897614';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -37,10 +37,10 @@ const drop = $('#drop');
 drop.onclick = () => $('#file').click();
 drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } };
 const isVideo = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name);
-$('#file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) S && now === 'ed' ? add(f) : open(f); };
+$('#file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) S ? add(f) : open(f); };
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
-addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); const f = [...e.dataTransfer.files].filter(isVideo); if (!f.length || exporting || $('#gate')) return; if (S && now === 'ed') add(f); else open(f); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); const f = [...e.dataTransfer.files].filter(isVideo); if (!f.length || exporting || $('#gate')) return; if (S) add(f); else open(f); });
 $('#addBtn').onclick = $('#addTile').onclick = () => { pause(); $('#file').click(); };
 $('#newBtn').onclick = () => { pause(); close(); view('start'); };
 function close() { stop(); if (S) for (const v of S.videos) { v.el.pause(); URL.revokeObjectURL(v.el.src); v.el.removeAttribute('src'); v.el.load(); v.el.remove(); } S = null; busy(null); }
@@ -78,7 +78,7 @@ async function open(files, d = null) { // d: a draft to pick up again
   } catch (e) { console.error(e); close(); view('start'); $('#warn').textContent = e.message || String(e); }
 }
 async function add(files) { // more videos, at the end of the timeline
-  if (!S || exporting) return; const s = S; pause(); toast(files.length > 1 ? `Adding ${files.length} videos` : 'Adding the video');
+  if (!S || exporting) return; const s = S; pause(); if (now !== 'ed') view('ed'); toast(files.length > 1 ? `Adding ${files.length} videos` : 'Adding the video');
   const { ok, bad } = await loadAll(files); if (S !== s) { ok.forEach(v => { URL.revokeObjectURL(v.el.src); v.el.remove(); }); return; }
   if (bad.length) toast(bad[0]); if (!ok.length) return;
   pushUndo(); const at = C.totalLen(S.clips), n = S.videos.length; S.videos.push(...ok); S.clips = [...S.clips, ...ok.map((v, i) => C.newClip(0, v.duration, n + i))]; S.sel = S.clips[S.clips.length - ok.length].id;
