@@ -1036,7 +1036,7 @@ function drawGS(c,o){
  else for(let i=0;i<N;i++){const y0=i===0?0:rowTop(i)+3,y1=rowBot(i)-3;phCover(c,'gs'+(i+1),PX,y0,PW,y1-y0);}
  const pn=img(A.panelGS);if(pn){c.save();if(ar){c.translate(W,0);c.scale(-1,1);}c.drawImage(pn,1736,0,1432,H);c.restore();}
  const rl=img(A.rsl),hc=o.gsHead&&team(o.gsHead); // top logo: RSL, or a club with the RSL logo moved to the opposite bottom corner
- if(hc){const cs=isTile(hc,'logo')?245/TILE:245;contain(c,img(logoColor(hc)),X(2173),214,cs,cs);if(rl)contain(c,rl,X(250),H-215,300,265);}
+ if(hc){rr(c,X(2173)-125,214-125,250,250,40);c.fillStyle=hc.color||'#444';c.fill();const cs=isTile(hc,'logo')?175/TILE:175;contain(c,img(logoColor(hc)),X(2173),214,cs,cs);if(rl)contain(c,rl,X(250),H-215,300,265);}
  else if(rl)contain(c,rl,X(2173),214,285,252);
  // title: split into two balanced lines; shrinks to fit when it's long
  const tw=(o.title||GS_STAT[o.gsStat||'goals'][ar?'ar':'en']).trim().split(/\s+/);let t1=tw.join(' '),t2='';if(tw.length>1){setF(c,ar?FT.arTitle:FT.title,96);let best=1e9; // split into two lines of similar width
@@ -1051,7 +1051,7 @@ function drawGS(c,o){
  const L=gsRows(o,N);
  const k=Math.min(1.3,pitch/686),showLogo=o.gsLogos!==false,hi=+(o.gsHi??-1);
  if(hi>=0&&hi<N&&L[hi]){const y0=rowTop(hi)+2,y1=rowBot(hi)-(hi===N-1?0:2),x0=ar?0:1971,x1=ar?W-1971:W; // highlighted player: a lighter box
-  const hg=c.createLinearGradient(X(1971),0,X(W),0);hg.addColorStop(0,'rgba(160,190,250,0.36)');hg.addColorStop(1,'rgba(160,190,250,0.18)');
+  const hg=c.createLinearGradient(X(1971),0,X(W),0);hg.addColorStop(0,'rgba(160,190,250,0.20)');hg.addColorStop(1,'rgba(160,190,250,0.09)');
   c.save();if(hi===N-1){c.beginPath();rr(c,x0,y0,x1-x0,y1-y0,ar?[0,0,0,46]:[0,0,46,0]);c.clip();}c.fillStyle=hg;c.fillRect(x0,y0,x1-x0,y1-y0);c.restore();}
  for(let i=0;i<N;i++){
   if(i>0){c.fillStyle='rgba(130,160,220,0.30)';c.fillRect(ar?0:1971,rowTop(i)-2,W-1971,4);}
