@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797897000">
+<meta name="rsl-build" content="1797981000">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 21 Dec 22:45</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 22 Dec 15:15</small>
 </header>
 
 <main>
@@ -344,6 +344,9 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
         <label class="f"><span>Stat</span><select id="o-gsstat"><option value="goals">Top scorers (goals)</option><option value="assists">Top assists</option><option value="cs">Top clean sheets</option></select></label>
         <div class="row"><label class="f"><span>Players</span><select id="o-gsn"><option value="5">Top 5</option><option value="4">Top 4</option><option value="3">Top 3</option><option value="2">Top 2</option></select></label>
         <label class="f"><span>Photos</span><select id="o-gssplit"><option value="0">One photo</option><option value="1">One per player</option></select></label></div>
+        <div class="row"><label class="f"><span>Club logos</span><select id="o-gslogos"><option value="1">Show</option><option value="0">Hide</option></select></label>
+        <label class="f"><span>Highlight</span><select id="o-gshi"></select></label></div>
+        <label class="f"><span>Top logo</span><select id="o-gshead"></select></label>
         <div id="o-gs-names"></div>
         <div id="o-gs-uploads"></div>
       </div>
@@ -1032,8 +1035,9 @@ function drawGS(c,o){
  if(!o.gsSplit)cover(c,img(photoSrc('gs')),PX,0,PW,H,o.photoY,o.photoZ,o.photoX);
  else for(let i=0;i<N;i++){const y0=i===0?0:rowTop(i)+3,y1=rowBot(i)-3;phCover(c,'gs'+(i+1),PX,y0,PW,y1-y0);}
  const pn=img(A.panelGS);if(pn){c.save();if(ar){c.translate(W,0);c.scale(-1,1);}c.drawImage(pn,1736,0,1432,H);c.restore();}
- const rl=img(A.rsl);if(rl)contain(c,rl,X(2173),214,285,252);
- // title
+ const rl=img(A.rsl),hc=o.gsHead&&team(o.gsHead); // top logo: RSL, or a club with the RSL logo moved to the opposite bottom corner
+ if(hc){const cs=isTile(hc,'logo')?245/TILE:245;contain(c,img(logoColor(hc)),X(2173),214,cs,cs);if(rl)contain(c,rl,X(250),H-215,300,265);}
+ else if(rl)contain(c,rl,X(2173),214,285,252);
  // title: split into two balanced lines; shrinks to fit when it's long
  const tw=(o.title||GS_STAT[o.gsStat||'goals'][ar?'ar':'en']).trim().split(/\s+/);let t1=tw.join(' '),t2='';if(tw.length>1){setF(c,ar?FT.arTitle:FT.title,96);let best=1e9; // split into two lines of similar width
   for(let j=1;j<tw.length;j++){const a1=tw.slice(0,j).join(' '),a2=tw.slice(j).join(' ');const m=Math.max(c.measureText(ar?a1:a1.toUpperCase()).width,c.measureText(ar?a2:a2.toUpperCase()).width);if(m<best-1){best=m;t1=a1;t2=a2;}}}
@@ -1045,16 +1049,19 @@ function drawGS(c,o){
   const ts=Math.min(fitSize(c,FT.title,T1,96.4,TMAX/1.066),T2?fitSize(c,FT.title,T2,96.4,TMAX/1.066):96.4);
   if(T2){gradText(c,T1,0,205,FT.title,ts,{stops:GRAD});gradText(c,T2,0,205+ts*0.985,FT.title,ts,{stops:GRAD});}else gradText(c,T1,0,255,FT.title,ts,{stops:GRAD});c.restore();}
  const L=gsRows(o,N);
- const k=Math.min(1.3,pitch/686);
+ const k=Math.min(1.3,pitch/686),showLogo=o.gsLogos!==false,hi=+(o.gsHi??-1);
+ if(hi>=0&&hi<N&&L[hi]){const y0=rowTop(hi)+2,y1=rowBot(hi)-(hi===N-1?0:2),x0=ar?0:1971,x1=ar?W-1971:W; // highlighted player: a lighter box
+  const hg=c.createLinearGradient(X(1971),0,X(W),0);hg.addColorStop(0,'rgba(160,190,250,0.36)');hg.addColorStop(1,'rgba(160,190,250,0.18)');
+  c.save();if(hi===N-1){c.beginPath();rr(c,x0,y0,x1-x0,y1-y0,ar?[0,0,0,46]:[0,0,46,0]);c.clip();}c.fillStyle=hg;c.fillRect(x0,y0,x1-x0,y1-y0);c.restore();}
  for(let i=0;i<N;i++){
   if(i>0){c.fillStyle='rgba(130,160,220,0.30)';c.fillRect(ar?0:1971,rowTop(i)-2,W-1971,4);}
   const g=L[i];if(!g)continue;const t=team(g.team);
   const top=rowTop(i),bot=Math.min(rowBot(i),H-20);const nm=g.name;
-  c.save();c.translate(X(1971),top);c.scale(ar?-k:k,k); // club tile at the top of the row, flush with the panel edge
+  if(showLogo){c.save();c.translate(X(1971),top);c.scale(ar?-k:k,k); // club tile at the top of the row, flush with the panel edge
   rr(c,0,10,234,178,[0,30,30,0]);c.fillStyle=(t&&t.color)||'#444';c.fill();
   if(t){c.save();if(ar){c.scale(-1,1);}const cs=isTile(t,'logo')?130/TILE:130;contain(c,img(logoColor(t)),ar?-117:117,99,cs,cs);c.restore();}
-  c.restore();
-  const nx=X(1971+287*k),maxW=(W-60)-(1971+287*k);
+  c.restore();}
+  const NX=showLogo?1971+287*k:2040,nx=X(NX),maxW=(W-60)-NX; // no logos: the name moves back to the panel edge
   if(ar){c.direction='rtl';txt(c,nm,nx,top+131*k,FT.boldAr,98*k,'#ffffff','right','alphabetic',maxW);c.direction='ltr';}
   else{c.save();try{c.letterSpacing=(-0.025*106.6*k).toFixed(1)+'px';}catch(e){}txt(c,nm.toUpperCase(),nx,top+131*k,FT.bold,106.6*k,'#ffffff','left','alphabetic',maxW);c.restore();}
   const NS=492*Math.min(k,1.05),capH=NS*0.72; // number size stays close to Top 5, right under the name
@@ -1636,7 +1643,7 @@ function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.
 /* ============ studio UI ============ */
 const LANG={pref:lsGet('rsl-lang')==='ar'?'ar':'en'}; // graphics language chosen in the top bar
 const O={sc:{n:2,m:[{h:'ahl',a:'nas',hs:'2',as:'2',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'ahl',a:'nas',hs:'2',as:'2',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'hil',a:'itt',hs:'1',as:'0',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'qad',a:'ett',hs:'3',as:'1',tab:{en:'MW 12',ar:'الجولة 12'}}]},brk:{c:'nas',ts:100,en:{t:'BREAKING NEWS',h:'Type the headline here,\nup to three lines'},ar:{t:'خبر عاجل',h:'اكتب الخبر هنا\nحتى ثلاثة أسطر'}},quote:{c:'nas',ts:100,en:{q:'QUOTE GOES HERE',n:'PLAYER NAME',x:'ON THE TOPIC'},ar:{q:'اكتب الاقتباس هنا',n:'اسم اللاعب',x:'عن الموضوع'}},live:{m:'',lab:{}},lu:{n:5,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:13},ar:{t:'الأسطورة',ts:100,ty:11},ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
- rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
+ rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,gsLogos:true,gsHi:-1,gsHead:'',lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 Object.defineProperty(O,'gotw',{get(){return O.gwSets[O.gwCat];},enumerable:true}); // the names, clubs and matchweek of the chosen category
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
 function resolvedDay(mw){const days=mwDays(mw);if(O.day!=='auto'&&days.includes(O.day))return O.day;const ms=mwMatches(mw);
@@ -1869,7 +1876,9 @@ $('#o-hat-wrap').addEventListener('change',async e=>{const d=e.target.dataset;if
 function renderGS(){const on=O.tpl==='gs';$('#o-gs-wrap').style.display=on?'':'none';if(!on)return;$('#o-mw').closest('label').style.display='none';
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='';$('#o-title').placeholder=GS_STAT[O.gsStat][O.lang==='ar'?'ar':'en'];$('#o-gsstat').value=O.gsStat;
  renderGSNames();
- $('#o-gsn').value=String(O.gsN);$('#o-gssplit').value=O.gsSplit?'1':'0';
+ $('#o-gsn').value=String(O.gsN);$('#o-gssplit').value=O.gsSplit?'1':'0';$('#o-gslogos').value=O.gsLogos===false?'0':'1';
+ const hi=+(O.gsHi??-1);$('#o-gshi').innerHTML='<option value="-1">None</option>'+Array.from({length:O.gsN},(_,i)=>`<option value="${i}" ${i===hi?'selected':''}>Player ${i+1}</option>`).join('');if(hi>=O.gsN)O.gsHi=-1;
+ $('#o-gshead').innerHTML='<option value="">RSL logo</option>'+teamOptions(O.gsHead||'');
  $('#o-photo').closest('.btns').style.display=O.gsSplit?'none':'';
  const L=gsSynced(O.gsStat);$('#o-gs-uploads').innerHTML=O.gsSplit?Array.from({length:O.gsN},(_,i)=>phCtl('gs'+(i+1),`Photo ${i+1}${L[i]?' · '+L[i].en:''}`)).join(''):'';}
 function renderGSNames(){const st=O.gsStat,L=gsSynced(st),ar=O.lang==='ar',D=O.gsD[st],U=GS_STAT[st].unit;
@@ -1884,6 +1893,9 @@ $('#o-gs-names').addEventListener('change',e=>{const d=e.target.dataset,i=+d.gsi
 $('#o-gsstat').onchange=e=>{O.gsStat=e.target.value;O.title='';$('#o-title').value='';renderStudio();};
 $('#o-gsn').onchange=e=>{O.gsN=+e.target.value;renderStudio();};
 $('#o-gssplit').onchange=e=>{O.gsSplit=e.target.value==='1';renderStudio();};
+$('#o-gslogos').onchange=e=>{O.gsLogos=e.target.value==='1';scheduleDraw();};
+$('#o-gshi').onchange=e=>{O.gsHi=+e.target.value;scheduleDraw();};
+$('#o-gshead').onchange=e=>{O.gsHead=e.target.value;scheduleDraw();};
 $('#o-gs-uploads').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],k=e.target.dataset.slot;if(!f||!k)return;const d=await resizeImage(f,3400,'image/jpeg',0.86);PHOTO_MEM[k]=d;e.target.value='';renderStudio();});
 function scF(){return O.lang==='ar'?'Ar':'';}
 $('#o-ftmatch').onchange=e=>{O.ftMatch=e.target.value;renderStudio();};
@@ -2086,7 +2098,7 @@ const UI_AR={
  // photo controls
  'Photo. Uploads reset to the default photo when you refresh.':'الصورة. الصور المرفوعة تعود للصورة الافتراضية عند تحديث الصفحة.','Upload photo':'رفع صورة','Photo size':'حجم الصورة','Photo position':'موضع الصورة',
  'Reset photo size and position':'إعادة حجم الصورة وموضعها','Reset':'إعادة ضبط','Make the photo bigger to move it left or right':'كبّر الصورة لتحريكها يمينًا أو يسارًا',
- 'Make preview smaller':'تصغير المعاينة','Make preview bigger':'تكبير المعاينة','Size':'الحجم','Photos':'الصور','One photo':'صورة واحدة','One per player':'صورة لكل لاعب',
+ 'Make preview smaller':'تصغير المعاينة','Make preview bigger':'تكبير المعاينة','Size':'الحجم','Photos':'الصور','One photo':'صورة واحدة','One per player':'صورة لكل لاعب','Club logos':'شعارات الأندية','Show':'إظهار','Hide':'إخفاء','Highlight':'تمييز','None':'بدون','Top logo':'الشعار العلوي','RSL logo':'شعار الدوري',
  'Box size':'حجم الصندوق','Box position':'موضع الصندوق','RSL logo position':'موضع شعار الدوري','Text size':'حجم النص','Text position':'موضع النص',
  'Drag up or down to move the box':'اسحب للأعلى أو للأسفل لتحريك الصندوق','Drag up or down to move the text':'اسحب للأعلى أو للأسفل لتحريك النص',
  'Move up or down':'تحريك للأعلى أو للأسفل','Move left or right':'تحريك يمينًا أو يسارًا','Move the photo up or down':'تحريك الصورة للأعلى أو للأسفل','Move the photo left or right':'تحريك الصورة يمينًا أو يسارًا',
