@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1797985000">
+<meta name="rsl-build" content="1798013000">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 22 Dec 15:25</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 22 Dec 22:55</small>
 </header>
 
 <main>
@@ -289,7 +289,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
         <div id="o-cmp-players"></div>
         <label class="f"><span>Stats</span></label><div id="o-cmp-rows"></div>
         <div class="btns" style="margin-top:8px"><button class="btn sm" id="o-cmp-add" type="button">+ Add row</button></div>
-        <div class="btns"><label class="btn sm">Photo · player 1<input type="file" accept="image/*" data-slot="cmp1" hidden></label><label class="btn sm">Photo · player 2<input type="file" accept="image/*" data-slot="cmp2" hidden></label></div>
+        <div id="o-cmp-photos"></div>
       </div>
       <div id="o-stat-wrap">
         <div id="o-stat-player"></div>
@@ -336,6 +336,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
         <div class="pc"><span class="pc-l">RSL logo position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" id="o-hatlogo-y" min="0" max="100" value="0" aria-label="Move the logo up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" id="o-hatlogo-x" min="0" max="100" value="100" aria-label="Move the logo left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
         <div id="o-hat-players"></div>
       </div>
+      <div id="o-t4n-wrap"><label class="f"><span>Clubs</span><select id="o-t4n"><option value="4">4 clubs</option><option value="3">3 clubs</option><option value="2">2 clubs</option></select></label></div>
       <div id="o-sc-wrap">
         <label class="f"><span>Matches</span><select id="o-scn"><option value="2">2 matches</option><option value="3">3 matches</option><option value="4">4 matches</option></select></label>
         <div id="o-sc-matches"></div>
@@ -991,13 +992,14 @@ function drawFT(c,o){
 /* ---- Short table: top 4 / bottom 4 (TOP4 psd, 2160 x 2700). Arabic is the PSD layout; English is its mirror. ---- */
 const T4={W:2160,H:2700,panelY:1890,cols:[1017,856,688,531,356,191],hdrY:2034,base:[2178.6,2322.4,2449.4,2572.3],posX:1980,logoX:1854,nameR:1776};
 function drawShort(c,o,bottom){
- const {W,H}=T4,ar=o.lang==='ar',X=v=>ar?v:W-v;c.direction='ltr';
+ const {W,H}=T4,ar=o.lang==='ar',X=v=>ar?v:W-v,N=Math.max(2,Math.min(4,+o.t4n||4)),DY=T4.base[3]-T4.base[N-1];c.direction='ltr';
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  cover(c,img(photoSrc(o.tpl)),0,0,W,H,o.photoY,o.photoZ,o.photoX);
+ c.save();c.translate(0,DY); // fewer clubs: the panel is shorter, so it starts lower and the photo shows more
  const pn=img(A.panelT4);c.save();rr(c,0,T4.panelY,W,H-T4.panelY+300,[143,143,0,0]);c.clip();
  if(pn){if(!ar){c.translate(W,0);c.scale(-1,1);}c.drawImage(pn,0,T4.panelY,W,810);}else{c.fillStyle='#0b0f17';c.fillRect(0,T4.panelY,W,H);}c.restore();
  const rl=img(A.rsl);if(rl)contain(c,rl,X(1934.5),1948.5,209,185);
- const T=tableRows(o);const all=T.rows.slice(0,18);const start=bottom?Math.max(0,all.length-4):0;const rows=all.slice(start,start+4);
+ const T=tableRows(o);const all=T.rows.slice(0,18);const start=bottom?Math.max(0,all.length-N):0;const rows=all.slice(start,start+N);
  // title
  const title=o.title||(ar?`الجولة ${T.mw}`:`MW ${T.mw}`);
  if(ar){c.direction='rtl';gradText(c,title,1795,1987,FT.arTitle,82,{align:'right',stops:[[0,'#b9c9f2'],[0.55,'#ffffff'],[1,'#ffffff']]});c.direction='ltr';}
@@ -1006,7 +1008,7 @@ function drawShort(c,o,bottom){
  const hdr=ar?['لعب','فاز','خسر','تعادل','+/-','نقاط']:['P','W','D','L','GD','PTS'];
  hdr.forEach((l,i)=>{c.direction=(ar&&l!=='+/-')?'rtl':'ltr';txt(c,l,X(T4.cols[i]),T4.hdrY,FT.arLight,ar?51.5:46,'#cfd5e1','center');});
  // divider lines (the same positions as the full table, when they fall inside these four rows)
- (S.settings.separators||[]).forEach(p=>{const i=p-start-1;if(i<0||i>2)return;const y=(T4.base[i]+T4.base[i+1])/2-36;c.fillStyle='rgba(95,125,190,0.45)';c.fillRect(140,y-1.5,W-280,3);});
+ (S.settings.separators||[]).forEach(p=>{const i=p-start-1;if(i<0||i>N-2)return;const y=(T4.base[i]+T4.base[i+1])/2-36;c.fillStyle='rgba(95,125,190,0.45)';c.fillRect(140,y-1.5,W-280,3);});
  rows.forEach((r,i)=>{const y=T4.base[i],t=team(r.id);
   c.direction='ltr';txt(c,String(start+i+1),X(T4.posX),y,FT.arMed,72,'#56637d','center');
   const lg=img(logoMono(t));const ls=isTile(t,'mono')?78/TILE:78;if(lg)contain(c,lg,X(T4.logoX),y-26,ls,ls);
@@ -1014,7 +1016,7 @@ function drawShort(c,o,bottom){
   else{c.direction='ltr';txt(c,t?t.en.toUpperCase():'?',X(T4.nameR),y-12,FT.arMed,60,'#ffffff','left','alphabetic',T4.nameR-1150);}
   const gd=(r.gf??0)-(r.ga??0);const vals=ar?[r.p,r.w,r.l,r.d,gd,r.pts]:[r.p,r.w,r.d,r.l,gd>0?'+'+gd:gd,r.pts];
   c.direction='ltr';vals.forEach((v,k)=>txt(c,String(v??0),X(T4.cols[k]),y,FT.arMed,72,'#ffffff','center'));});
- c.direction='ltr';
+ c.direction='ltr';c.restore();
 }
 /* ---- Top goalscorers (goalscorers psd, 3168 x 3960; English layout, Arabic is the mirror) ---- */
 function scorersList(){return (S.scorers&&Array.isArray(S.scorers.list))?S.scorers.list:[];}
@@ -1171,7 +1173,7 @@ function drawCmp(c,o){
  const W=2112,H=2640,ar=o.lang==='ar',X=v=>ar?W-v:v,C=O.cmp,N=Math.max(1,C.rows.length),PITCH=158.2,sh=(N-3)*PITCH;c.direction='ltr';
  c.fillStyle='#05080e';c.fillRect(0,0,W,H);
  // photos: player 1 on the left (on the right in Arabic)
- [['cmp1',0],['cmp2',1]].forEach(([k,j])=>{const x=(ar?1-j:j)*1056;cover(c,img(photoSrc(k)),x,0,1056,H,o.photoY,o.photoZ,o.photoX);});
+ [['cmp1',0],['cmp2',1]].forEach(([k,j])=>{const x=(ar?1-j:j)*1056;c.save();c.beginPath();c.rect(x,0,1056,H);c.clip();phCover(c,k,x,0,1056,H);c.restore();}); // each photo has its own size and position
  const top=1930-sh;
  c.save();c.shadowColor='rgba(0,0,0,0.55)';c.shadowBlur=60;c.shadowOffsetY=-10;rr(c,133,top,1844,H-top+200,[40,40,0,0]);c.fillStyle='#0b0f17';c.fill();c.restore();
  const pn=img(A.panelCmp);c.save();rr(c,133,top,1844,H-top+200,[40,40,0,0]);c.clip();if(pn){if(ar){c.translate(W,0);c.scale(-1,1);}c.drawImage(pn,133,0,1844,H);}c.restore();
@@ -1621,12 +1623,12 @@ const TEMPLATES={
  hat:{hidden:true,name:'Player stats',desc:'2 or 3 players',W:1442,H:1800,draw:drawHat},
  gs:{name:'Top players',desc:'Player leaderboards',W:3168,H:3960,draw:drawGS},
  thumb:{hidden:true,name:'Thumbnail',desc:'Highlights',W:3840,H:2160,draw:drawThumb,enOnly:true},
- top4:{name:'Top 4',desc:'Short table',W:2160,H:2700,draw:(c,o)=>drawShort(c,o,false),hidden:true,table:true},
- bot4:{name:'Bottom 4',desc:'Short table',W:2160,H:2700,draw:(c,o)=>drawShort(c,o,true),hidden:true,table:true}
+ top4:{name:'Top of the table',desc:'Short table',W:2160,H:2700,draw:(c,o)=>drawShort(c,o,false),hidden:true,table:true},
+ bot4:{name:'Bottom of the table',desc:'Short table',W:2160,H:2700,draw:(c,o)=>drawShort(c,o,true),hidden:true,table:true}
 };
 const TABLE_GROUP=['table','top4','bot4'];
 // Template tiles that hold several layouts; the "Layout" option switches between them.
-const GROUPS=[{tile:'table',label:'Table size',items:[['table','Full table (18 clubs)'],['top4','Top 4'],['bot4','Bottom 4']]},
+const GROUPS=[{tile:'table',label:'Table size',items:[['table','Full table (18 clubs)'],['top4','Top of the table'],['bot4','Bottom of the table']]},
  {tile:'mwfix',label:'Layout',items:[['mwfix','Whole matchweek'],['dayfix','One match day']]},
  {tile:'mwres',label:'Layout',items:[['mwres','Whole matchweek'],['dayres','One match day']]},
  {tile:'gw45',label:'Size',items:[['gw45','4:5'],['gw11','1:1'],['gw916','9:16'],['gw169','16:9']]},
@@ -1646,7 +1648,7 @@ function drawTo(canvas,o,scale){const T=TEMPLATES[o.tpl];const k=scale||(1080/T.
 /* ============ studio UI ============ */
 const LANG={pref:lsGet('rsl-lang')==='ar'?'ar':'en'}; // graphics language chosen in the top bar
 const O={sc:{n:2,m:[{h:'ahl',a:'nas',hs:'2',as:'2',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'ahl',a:'nas',hs:'2',as:'2',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'hil',a:'itt',hs:'1',as:'0',tab:{en:'MW 12',ar:'الجولة 12'}},{h:'qad',a:'ett',hs:'3',as:'1',tab:{en:'MW 12',ar:'الجولة 12'}}]},brk:{c:'nas',ts:100,en:{t:'BREAKING NEWS',h:'Type the headline here,\nup to three lines'},ar:{t:'خبر عاجل',h:'اكتب الخبر هنا\nحتى ثلاثة أسطر'}},quote:{c:'nas',ts:100,en:{q:'QUOTE GOES HERE',n:'PLAYER NAME',x:'ON THE TOPIC'},ar:{q:'اكتب الاقتباس هنا',n:'اسم اللاعب',x:'عن الموضوع'}},live:{m:'',lab:{}},lu:{n:5,layout:'rows',p:[1,2,3,4,5].map(i=>({tab:{en:'MW '+i,ar:'الجولة '+i}}))},big:{en:{t:'GOAT',ts:100,ty:13},ar:{t:'الأسطورة',ts:100,ty:11},ly:96},achBoxS:100,achBoxY:0,ach:{en:{t:'Best goals',s:'Sadio Mané'},ar:{t:'أجمل اهداف',s:'ساديو ماني'}},cmp:{p:[{team:'hil',en:'Neves',ar:'نيفيز'},{team:'sha',en:'Carrasco',ar:'كاراسكو'}],
- rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,gsLogos:true,gsHi:-1,gsHead:'',lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
+ rows:[{en:'Games',ar:'المباريات',l:'12',r:'9'},{en:'Goals',ar:'الأهداف',l:'2',r:'6'},{en:'Assists',ar:'صناعة الأهداف',l:'7',r:'4'}]},stat:{team:'nas',en:'Ronaldo',ar:'رونالدو',rows:[{n:'3',en:'Goals',ar:'الأهداف'},{n:'1',en:'Assists',ar:'صناعة الأهداف'},{n:'90%',en:'Rating',ar:'التقييم'}]},hat:{n:3,p:[{team:'itt',en:'Bergwijn',ar:'بيرخوين',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 3',ar:'الجولة 3'}},{team:'ahl',en:'Toney',ar:'توني',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 2',ar:'الجولة 2'}},{team:'ett',en:'Dembele',ar:'ديمبيلي',num:'3',len:'Goals',lar:'أهداف',tab:{en:'MW 1',ar:'الجولة 1'}}]},gwCat:'goal',gwSets:{goal:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},save:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]},assist:{mw:'MW 22',mwAr:'الجولة 22',p:[{team:'nas',en:'Felix',ar:'فيليكس',opp:'hil'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'ahl'},{team:'nas',en:'Felix',ar:'فيليكس',opp:'itt'}]}},gsStat:'goals',gsD:{goals:{en:[],ar:[],team:[],val:[]},assists:{en:[],ar:[],team:[],val:[]},cs:{en:[],ar:[],team:[],val:[]}},gsN:5,gsSplit:false,t4n:4,gsLogos:true,gsHi:-1,gsHead:'',lang:'en',tpl:'mwfix',ftMatch:'',mw:'auto',day:'auto',title:'',dayLabel:'',src:'official',size:'1',photoY:30,photoZ:100,photoX:50};
 Object.defineProperty(O,'gotw',{get(){return O.gwSets[O.gwCat];},enumerable:true}); // the names, clubs and matchweek of the chosen category
 function resolvedMw(){if(O.mw!=='auto')return +O.mw;if(TEMPLATES[O.tpl].fix)return nextMw();if(TABLE_GROUP.includes(O.tpl)&&S.official&&S.official.mw)return S.official.mw;return lastPlayedMw();}
 function resolvedDay(mw){const days=mwDays(mw);if(O.day!=='auto'&&days.includes(O.day))return O.day;const ms=mwMatches(mw);
@@ -1661,14 +1663,14 @@ function renderStudio(){
  $('#o-mw').innerHTML=`<option value="auto">Automatic (MW ${mw})</option>`+mwList().map(m=>`<option value="${m}" ${String(m)===String(O.mw)?'selected':''}>Matchweek ${m}</option>`).join('');
  const days=mwDays(mw);const rd=resolvedDay(mw);
  $('#o-day').innerHTML=`<option value="auto">Automatic (${esc(weekday(rd))} ${esc(rd||'')})</option>`+days.map(d=>{const n=mwMatches(mw).filter(m=>m.date===d).length;return `<option value="${d}" ${d===O.day?'selected':''}>${weekday(d)} ${d} · ${n} match${n>1?'es':''}</option>`}).join('');
- const isDay=!!TEMPLATES[O.tpl].day;$('#o-day-wrap').style.display=isDay?'':'none';$('#o-daylbl-wrap').style.display=(isTG||isThumb)?'none':'';$('#o-daylbl-wrap').querySelector('span').textContent=isDay?'Day label (leave empty for automatic)':'Right-hand label (leave empty for automatic)';$('#o-photo-wrap').style.display=(isT||O.tpl==='hat'||O.tpl==='sc'||TEMPLATES[O.tpl].gw||(O.tpl==='gs'&&O.gsSplit))?'none':'';
- $('#o-lang').value=O.lang;$('#o-photo').closest('.btns').style.display='';renderGS();renderCmp();renderAch();renderBig();renderLU();renderStat();renderHat();renderSc();renderGW();renderLive();renderNews();$('#o-lang-wrap').style.display=TEMPLATES[O.tpl].enOnly?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===(SZ45[O.tpl]||O.tpl)?'selected':''}>${esc(l)}</option>`).join('');}
+ const isDay=!!TEMPLATES[O.tpl].day;$('#o-day-wrap').style.display=isDay?'':'none';$('#o-daylbl-wrap').style.display=(isTG||isThumb)?'none':'';$('#o-daylbl-wrap').querySelector('span').textContent=isDay?'Day label (leave empty for automatic)':'Right-hand label (leave empty for automatic)';$('#o-photo-wrap').style.display=(isT||O.tpl==='hat'||O.tpl==='cmp'||O.tpl==='sc'||TEMPLATES[O.tpl].gw||(O.tpl==='gs'&&O.gsSplit))?'none':'';
+ $('#o-lang').value=O.lang;$('#o-photo').closest('.btns').style.display='';renderGS();renderCmp();renderAch();renderBig();renderLU();renderStat();renderHat();renderSc();renderT4n();renderGW();renderLive();renderNews();$('#o-lang-wrap').style.display=TEMPLATES[O.tpl].enOnly?'none':'';{const G=groupOf(O.tpl);$('#o-tsize-wrap').style.display=G?'':'none';if(G){$('#o-tsize-l').textContent=G.label;$('#o-tsize').innerHTML=G.items.map(([k,l])=>`<option value="${k}" ${k===(SZ45[O.tpl]||O.tpl)?'selected':''}>${esc(l)}</option>`).join('');}
  const b0=SZ45[O.tpl]||O.tpl;$('#o-ssize-wrap').style.display=SZ169[b0]?'':'none';$('#o-ssize').value=SZ45[O.tpl]?'169':'45';}$('#o-src-wrap').style.display=isTG?'':'none';$('#o-src').value=O.src;$('#o-photo-y').value=O.photoY;$('#o-photo-z').value=O.photoZ;$('#o-photo-x').value=O.photoX;syncPhotoX();
  $('#b-zip').style.display=isDay?'':'none';$('#b-gwzip').style.display=TEMPLATES[O.tpl].gw?'':'none';
  const AR=O.lang==='ar';
  $('#o-title').placeholder=O.tpl==='gs'?GS_STAT[O.gsStat][AR?'ar':'en']:isThumb?'HIGHLIGHTS':isTG?(AR?`الجولة ${tableRows(opts()).mw}`:`MW ${tableRows(opts()).mw}`):O.tpl==='dayfix'?(AR?`الجولة ${mw}`:`MW ${mw}`):O.tpl==='mwfix'?(AR?'المباريات':'FIXTURES'):(AR?'النتائج':'RESULTS');$('#o-daylbl').placeholder=isDay?(AR?weekdayAr(rd):weekday(rd)):(AR?`الجولة ${mw}`:`MW ${mw}`);
  const o=opts();let hint='';
- if(isTG){const T=tableRows(o);hint=(O.tpl!=='table'?(O.tpl==='top4'?'Top 4 of the ':'Bottom 4 of the '):'')+T.official?`Official SAFF table after matchweek ${T.mw}${S.sync&&S.sync.at?', synced '+new Date(S.sync.at).toLocaleString():''}.`:`Calculated from every result up to matchweek ${o.mw} (points, goal difference, goals scored). Set Matchweek to Automatic to use the official SAFF table.`;}
+ if(isTG){const T=tableRows(o);hint=(O.tpl!=='table'?(O.tpl==='top4'?'Top of the ':'Bottom of the '):'')+T.official?`Official SAFF table after matchweek ${T.mw}${S.sync&&S.sync.at?', synced '+new Date(S.sync.at).toLocaleString():''}.`:`Calculated from every result up to matchweek ${o.mw} (points, goal difference, goals scored). Set Matchweek to Automatic to use the official SAFF table.`;}
  else if(!isDay){const ms=mwMatches(o.mw);hint=`${ms.length} matches in matchweek ${o.mw}${ms.some(m=>!isPlayed(m))&&O.tpl==='mwres'?' (unplayed matches show their kick-off time)':''}.`;}
  else{const n=dayMatches(o).length;hint=`${n} match${n===1?'':'es'} on ${weekday(o.day)} ${o.day||''}. Cards resize to fit the number of matches.`;}
  if(TEMPLATES[O.tpl].gw)hint='Fill everything once: names, clubs, opponents and photos are shared by all four sizes. Use "All 4 sizes (.zip)" to download them together.';
@@ -1708,6 +1710,7 @@ function renderCmp(){const on=O.tpl==='cmp';$('#o-cmp-wrap').style.display=on?''
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&ae.type==='text'&&$('#o-cmp-wrap').contains(ae))return;const L=O.lang,C=O.cmp; // don't rebuild while typing
  $('#o-cmp-players').innerHTML=C.p.map((p,j)=>`<div class="row"><label class="f" style="flex:0 0 42%"><span>Player ${j+1} club</span><select data-cp="${j}" data-f="team">${S.teams.map(t=>`<option value="${t.id}" ${t.id===p.team?'selected':''}>${esc(t.en)}</option>`).join('')}</select></label><label class="f"><span>Name${L==='ar'?' (Arabic)':''}</span><input type="text" data-cp="${j}" data-f="${L}" ${L==='ar'?'dir="rtl"':''} value="${esc(p[L]||'')}"></label></div>`).join('');
+ if(!$('#o-cmp-photos').contains(document.activeElement))$('#o-cmp-photos').innerHTML=phCtl('cmp1','Photo · player 1')+phCtl('cmp2','Photo · player 2');
  $('#o-cmp-rows').innerHTML=C.rows.map((r,i)=>`<div class="row" style="margin-top:6px"><input type="text" data-cr="${i}" data-f="l" value="${esc(r.l)}" style="flex:0 0 18%;text-align:center"><input type="text" data-cr="${i}" data-f="${L}" ${L==='ar'?'dir="rtl"':''} value="${esc(r[L]||'')}" placeholder="${L==='ar'?'الإحصائية':'Stat'}"><input type="text" data-cr="${i}" data-f="r" value="${esc(r.r)}" style="flex:0 0 18%;text-align:center"><button class="btn sm danger" data-del="${i}" type="button" style="flex:0 0 auto" title="Remove row">×</button></div>`).join('');}
 $('#o-cmp-wrap').addEventListener('input',e=>{const d=e.target.dataset;if(d.cp!=null)O.cmp.p[+d.cp][d.f]=e.target.value;else if(d.cr!=null)O.cmp.rows[+d.cr][d.f]=e.target.value;else return;scheduleDraw();});
 $('#o-cmp-wrap').addEventListener('change',e=>{const d=e.target.dataset;if(d.cp!=null&&d.f==='team'){O.cmp.p[+d.cp].team=e.target.value;scheduleDraw();}
@@ -1823,6 +1826,8 @@ function renderHat(){const on=O.tpl==='hat';$('#o-hat-wrap').style.display=on?''
   <label class="f"><span>Text under the box (empty hides it)</span><input type="text" data-hp="${i}" data-f="tab" ${ar?'dir="rtl"':''} value="${esc(hatTab(P,L))}" placeholder="${ar?'الجولة 1':'MW 1'}"></label>
   <div class="pc"><span class="pc-l">Box position</span><div class="pc-pos"><div class="pc-v"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><input type="range" class="pc-vr" data-hpos="${i}" data-f="y" min="0" max="100" value="${hatPos(i).y}" aria-label="Move the box up or down"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="pc-h"><div class="pc-hrow"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><input type="range" class="pc-hr" data-hpos="${i}" data-f="x" min="0" max="100" value="${hatPos(i).x}" aria-label="Move the box left or right"><svg class="pc-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></div></div>
   ${phCtl('hat'+(i+1),'Photo '+(i+1))}`).join('');}
+function renderT4n(){const on=O.tpl==='top4'||O.tpl==='bot4';$('#o-t4n-wrap').style.display=on?'':'none';if(on)$('#o-t4n').value=String(O.t4n||4);}
+$('#o-t4n').onchange=e=>{O.t4n=+e.target.value;scheduleDraw();};
 function renderSc(){const on=O.tpl==='sc';$('#o-sc-wrap').style.display=on?'':'none';if(!on)return;
  $('#o-daylbl-wrap').style.display='none';$('#o-title').closest('label').style.display='none';$('#o-photo').closest('.btns').style.display='none';
  $('#o-scn').value=String(O.sc.n);
@@ -1962,7 +1967,7 @@ function fileName0(o){if(/^brk/.test(o.tpl))return 'RSL_BreakingNews'+(o.tpl==='
  if(o.tpl==='stat')return `RSL_PlayerStats_${(O.stat.en||'Player').replace(/[^A-Za-z0-9]+/g,'')}`;
  if(o.tpl==='gs')return `RSL_${GS_STAT[o.gsStat||'goals'].file}_Top${o.gsN}`;
  if(o.tpl==='thumb'){const m=ftMatch(o);return `RSL_Thumbnail_MW${pad2(o.mw)}_${m?(team(m.home)?.short+'-'+team(m.away)?.short):''}`;}
- if(o.tpl==='top4'||o.tpl==='bot4')return `RSL_Table_${o.tpl==='top4'?'Top4':'Bottom4'}_MW${pad2(tableRows(o).mw)}`;
+ if(o.tpl==='top4'||o.tpl==='bot4')return `RSL_Table_${o.tpl==='top4'?'Top':'Bottom'}${o.t4n||4}_MW${pad2(tableRows(o).mw)}`;
  if(o.tpl==='ft'){const m=ftMatch(o);return `RSL_FullTime_MW${pad2(o.mw)}_${m?(team(m.home)?.short+'-'+team(m.away)?.short):''}`;}
  if(o.tpl==='table')return `RSL_Table_MW${pad2(tableRows(o).mw)}`;const T=TEMPLATES[o.tpl];return `RSL_${T.fix?'Fixtures':'Results'}_MW${pad2(o.mw)}${T.day?'_'+weekday(o.day):''}`;}
 $('#b-png').onclick=async()=>{await fontsReady;const o=opts();await Promise.all(collectImgs(o).map(loadImg));const cv=document.createElement('canvas');drawTo(cv,o,exportScale(o));saveBlob(fileName(o)+'.jpg',await jpg(cv,o.tpl==='thumb'?0.95:0.9));};
@@ -2090,7 +2095,7 @@ const UI_AR={
  'Achievement':'إنجاز','Standout moments':'لحظات مميزة','Comparison':'مقارنة','Two players':'لاعبان','Of the week':'الأفضل في الجولة','Goal · save · assist':'هدف · تصدٍّ · تمريرة',
  'Player stats':'إحصائيات اللاعب','One or more players':'لاعب أو أكثر','Top players':'أفضل اللاعبين','Player leaderboards':'ترتيب اللاعبين','Collage':'مجموعة صور','2 to 5 player photos':'من 2 إلى 5 صور لاعبين',
  // layout / format options
- 'Layout':'التخطيط','Format':'الشكل','Size':'المقاس','Table size':'حجم الجدول','Full table (18 clubs)':'الجدول كاملًا (18 ناديًا)','Top 4':'أول 4','Bottom 4':'آخر 4',
+ 'Layout':'التخطيط','Format':'الشكل','Size':'المقاس','Table size':'حجم الجدول','Full table (18 clubs)':'الجدول كاملًا (18 ناديًا)','Top 4':'أول 4','Top of the table':'أعلى الترتيب','Bottom of the table':'أسفل الترتيب','Clubs':'الأندية','4 clubs':'4 أندية','3 clubs':'3 أندية','2 clubs':'ناديان','Bottom 4':'آخر 4',
  'Whole matchweek':'الجولة كاملة','One match day':'يوم مباريات واحد','Full time post':'منشور نهاية المباراة','Highlights thumbnail':'صورة مصغّرة للملخص',
  'Big text · word behind the player':'نص كبير · كلمة خلف اللاعب','Box at the bottom':'الصندوق في الأسفل','Box at the top · player in front':'الصندوق في الأعلى · اللاعب في المقدمة',
  'One player':'لاعب واحد','Scores':'النتائج','News':'أخبار','Breaking news or quote':'خبر عاجل أو اقتباس','2 to 4 matches':'من 2 إلى 4 مباريات','Matches':'المباريات','2 matches':'مباراتان','3 matches':'3 مباريات','4 matches':'4 مباريات','Corner text (empty hides it)':'نص الزاوية (اتركه فارغًا لإخفائه)','2 or 3 players':'لاعبان أو 3','Players':'اللاعبون','2 players':'لاعبان','3 players':'3 لاعبين','4 players':'4 لاعبين','5 players':'5 لاعبين',
