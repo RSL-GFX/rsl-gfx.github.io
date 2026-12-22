@@ -1,7 +1,7 @@
-import * as C from './core.js?v=1797898786';
-import { exportEdit, loadBug } from './export.js?v=1797898786';
-import { track, stop, warmUp } from './tracker.js?v=1797898786';
-import * as D from './drafts.js?v=1797898786';
+import * as C from './core.js?v=1797899130';
+import { exportEdit, loadBug } from './export.js?v=1797899130';
+import { track, stop, warmUp } from './tracker.js?v=1797899130';
+import * as D from './drafts.js?v=1797899130';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -125,11 +125,11 @@ function setFmt(v) {
 }
 function setBug(on) {
   bugOn = on; ls.set('crop-bug', on ? '1' : '0'); bugImg = null;
-  document.querySelectorAll('#bug button').forEach(b => { const s = (b.dataset.v === 'on') === on; b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); });
+  $('#bug').setAttribute('aria-checked', on);
   const f = fmt; if (on) loadBug(f).then(i => { if (bugOn && fmt === f) { bugImg = i; draw(); } }).catch(e => toast(e.message));
   draw();
 }
-document.querySelectorAll('#bug button').forEach(b => b.onclick = () => setBug(b.dataset.v === 'on'));
+$('#bug').onclick = () => setBug(!bugOn);
 document.querySelectorAll('#fmt button').forEach(b => b.onclick = () => setFmt(b.dataset.v));
 function setMode() {
   $('#edNote').textContent = S && (S.videos.find(v => v.note) || {}).note || '';

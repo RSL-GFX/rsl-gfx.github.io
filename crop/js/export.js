@@ -1,8 +1,8 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797898786';
+import { FORMATS, cropRect, FADE, flows } from './core.js?v=1797899130';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
-// The SPL bug: one full-size transparent PNG per format, already in the right place.
+// The RSL bug: one full-size transparent PNG per format, already in the right place.
 const bugs = {};
 export function loadBug(fmt) {
   if (!bugs[fmt]) bugs[fmt] = (async () => { const r = await fetch(new URL(`../bugs/${fmt}.png?v=1`, import.meta.url)); if (!r.ok) throw new Error('The bug image could not be loaded. Check the connection and try again.'); return createImageBitmap(await r.blob()); })().catch(e => { delete bugs[fmt]; throw e; });

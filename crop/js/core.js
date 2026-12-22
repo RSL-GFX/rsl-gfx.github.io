@@ -186,6 +186,25 @@ function lookClose(samples) {
   const some = samples.filter(s => s.people && s.people.length), whole = some.filter(s => s.full), ran = whole.length ? whole : some;
   return { ran, close: ran.length > 0 && ran.filter(s => isClose(s.people)).length > ran.length / 2 };
 }
+// A corner or a wide free kick with a ball too small to be sure of: the picture rests with the players on one side and the
+// taker far out on the other, then swings towards the players as the ball is hit. Returns where the taker is, and when it is hit.
+function setPiece(shot, samples, ball) {
+  const V = [0]; let kick = -1; // V: how far the picture has swung so far, to the right is positive
+  for (let k = 1; k < samples.length; k++) { const c = samples[k].cam; V.push(V[k - 1] + (c ? 0.5 - move(c.H || [c.s, 0, c.tx, 0, c.s, c.ty, 0, 0, 1], 0.5, 0.5)[0] : 0)); }
+  for (let k = 0, i = 0; k < V.length && kick < 0; k++) {
+    if (Math.abs(V[k]) > 0.03) return null; // it was already moving
+    while (i < V.length - 1 && samples[i].t < samples[k].t + 0.8) i++;
+    if (Math.abs(V[i] - V[k]) > 0.07) { kick = k; while (kick < i && Math.abs(V[kick] - V[k]) < 0.01) kick++; }
+  }
+  if (kick < 0 || samples[kick].t - shot.a < 0.3) return null;
+  const rest = samples.slice(0, kick), way = Math.sign(V[Math.min(V.length - 1, kick + 12)] - V[kick]);
+  if (ball.slice(0, kick).filter(b => b && b.sure).length > 1) return null; // the ball itself is clear to see
+  const at = rest.map(s => crowdX(s.people)).filter(x => x != null).sort((a, b) => a - b), group = at[at.length >> 1];
+  if (group == null || (group - 0.5) * way < 0.1) return null;
+  const looks = rest.filter(s => s.det !== false), far = looks.flatMap(s => s.balls.filter(b => b.p > 0.12 && b.y > 0.3 && (group - b.x) * way > 0.4 && Math.min(b.x, 1 - b.x) > 0.03));
+  let best = 0, x = null; for (const c of far) { let m = 0, v = 0; for (const b of far) { const g = b.p * Math.exp(-(((b.x - c.x) / 0.07) ** 2)); m += g; v += g * b.x; } if (m > best) { best = m; x = v / m; } }
+  return best / looks.length > 0.35 ? { x, t: samples[kick].t } : null;
+}
 // `before`: the next shot is open play, so a ball lying still here is waiting for a free kick or a corner. After a goal it is just a spare ball.
 export function targetPath(shot, samples, ball, before = false) {
   const n = Math.max(2, Math.ceil((shot.b - shot.a) / STEP) + 1), x = new Array(n), seen = new Array(n).fill('lost');
@@ -195,6 +214,8 @@ export function targetPath(shot, samples, ball, before = false) {
   // A close-up shows the player, unless the ball is clearly in it and in play: then the ball, leaning towards the player
   const withBall = close && sharp.length > looks * 0.4 && (before || sharp.filter(b => b.still).length < sharp.length / 2);
   if (close && !withBall) pts.length = 0;
+  const taker = close ? null : setPiece(shot, samples, ball);
+  if (taker) { while (pts.length && pts[0].t < taker.t + 0.5) pts.shift(); pts.unshift({ t: shot.a, x: taker.x }, { t: taker.t, x: taker.x }); }
   let last = null;
   const crowd = (close ? ran : samples).map(s => { const x = close ? crowdX(s.people, true, last) : crowdX(s.people); if (x != null) last = x; return { t: s.t, x }; }).filter(c => c.x != null);
   const lerpAt = (P, t) => {
