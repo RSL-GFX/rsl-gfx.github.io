@@ -1,8 +1,8 @@
-import * as C from './core.js?v=1797976334';
-import { exportEdit, loadBug } from './export.js?v=1797976334';
-import { track, stop, warmUp } from './tracker.js?v=1797976334';
-import * as G from './graphics.js?v=1797976334';
-import * as D from './drafts.js?v=1797976334';
+import * as C from './core.js?v=1797978604';
+import { exportEdit, loadBug } from './export.js?v=1797978604';
+import { track, stop, warmUp } from './tracker.js?v=1797978604';
+import * as G from './graphics.js?v=1797978604';
+import * as D from './drafts.js?v=1797978604';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -308,14 +308,14 @@ function needGraphics() { const s = S; if (!s.gfx.length) return; G.prepare(s.gf
 function change(g, to) { const n = { ...g, ...to }; S.gfx = S.gfx.map(q => q.id === g.id ? n : q); return n; }
 const known = () => { try { return JSON.parse(ls.get('crop-players')) || {}; } catch (e) { return {}; } }; // the club each player was given last time
 function addGraphic(tpl) {
-  if (!S || exporting) return; pause(); const total = C.totalLen(S.clips), v = G.guess(cur().v.name); v.club = v.name && known()[v.name.toLowerCase()] || '';
+  if (!S || exporting) return; pause(); const total = C.totalLen(S.clips), v = G.guess(cur().v.name); v.club = v.name && known()[v.name.toLowerCase()] || ''; if (ls.get('crop-goals')) v.start = ls.get('crop-goals');
   const g = G.newGraphic(tpl, pos > total - 0.1 ? 0 : pos, total, v); pushUndo(); S.gfx = [...S.gfx, g]; S.sel = g.id; renderTimeline(); showGraphic(); needGraphics(); seek(Math.min(g.at + G.TEMPLATES[tpl].still, total - 0.05)); follow();
 }
-const OFFERED = ['week']; // one tile per template: what kind it is (goal, assist, save) is picked below, after adding it
+const OFFERED = ['week', 'goals']; // one tile per template: what kind it is (goal, assist, save) is picked below, after adding it
 $('#tpls').innerHTML = OFFERED.map(k => `<button type="button" data-t="${k}" title="Add ${G.TEMPLATES[k].label.toLowerCase()}"><canvas width="240" height="300"></canvas>${G.TEMPLATES[k].label}</button>`).join('');
 $('#tpls').onclick = e => { const b = e.target.closest('button'); if (b) addGraphic(b.dataset.t); };
 { // what they look like
-  const show = OFFERED.map(k => ({ ...G.newGraphic(k, 0, 99), size: 1.35 }));
+  const show = OFFERED.map(k => ({ ...G.newGraphic(k, 0, 99), size: 1.35, pos: k === 'goals' ? { '4x5': { goals: { x: .5, y: .6 } } } : {} }));
   G.prepare(show).then(() => show.forEach(g => G.drawGraphics($(`#tpls [data-t=${g.tpl}] canvas`).getContext('2d'), [g], '4x5', 240, 300, 1.5))).catch(() => {});
 }
 function showGraphic() { // the fields of the selected graphic
@@ -323,8 +323,15 @@ function showGraphic() { // the fields of the selected graphic
   const T = G.TEMPLATES[g.tpl];
   box.innerHTML = T.fields.map(f => `<label class="f" for="g-${f.k}">${f.label}</label>` + (f.type === 'pick' ? `<div class="seg" id="g-${f.k}">${f.pick.map(([v, l]) => `<button type="button" data-k="${f.k}" data-v="${v}" class="${g.v[f.k] === v ? 'on' : ''}" aria-pressed="${g.v[f.k] === v}">${l}</button>`).join('')}</div>`
     : f.type === 'club' ? `<select id="g-${f.k}" data-k="${f.k}"><option value="">Choose the club</option>${G.CLUBS.map(c => `<option value="${c[0]}"${c[0] === g.v[f.k] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select>`
+    : f.type === 'number' ? `<input type="text" inputmode="numeric" id="g-${f.k}" data-k="${f.k}" maxlength="4" autocomplete="off" value="${esc(g.v[f.k])}">`
     : `<input type="text" id="g-${f.k}" data-k="${f.k}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${f.hint}" value="${esc(g.v[f.k])}">`)).join('')
+    + (g.hits ? '<div class="f">The number changes at</div><div id="g-hits"></div><button class="btn sm" type="button" id="g-more">Add another goal</button>' : '')
     + `<label class="f" for="g-size">Scale</label><input type="range" id="g-size" min="0.5" max="1.6" step="0.02" value="${g.size}"><p class="hint">Drag it on the preview to move it. Each video size keeps its own place.</p><div class="row"><button class="btn sm" type="button" id="g-home">Reset place</button><button class="btn sm" type="button" id="g-del">Delete</button></div>`;
+  showHits();
+}
+function showHits() { // the goals of the counter: each one can be put where the playhead is
+  const g = picked(), box = $('#g-hits'); if (!g || !box) return; const all = G.hitsOf(g);
+  box.innerHTML = all.map(h => `<div class="goal"><b>${h.n}</b><span>at ${(g.at + h.t).toFixed(1)} s</span><button class="btn sm" type="button" data-hit="${h.i}" title="The ball goes in at the playhead">Set to playhead</button>${all.length > 1 ? `<button class="btn sm" type="button" data-nohit="${h.i}" aria-label="Remove the change to ${h.n}">×</button>` : ''}</div>`).join('') + '<p class="hint">Stop the video when the ball goes in and press Set to playhead, or drag the yellow number on the timeline.</p>';
 }
 let typing = null; // one undo step for everything typed into a field in one go
 function setField(k, v) {
@@ -332,25 +339,37 @@ function setField(k, v) {
   const n = change(g, k === 'size' ? { size: v } : { v: { ...g.v, [k]: v } });
   if ((k === 'club' || k === 'name') && n.v.club && n.v.name.trim() && k === 'club') ls.set('crop-players', JSON.stringify({ ...known(), [n.v.name.trim().toLowerCase()]: n.v.club }));
   if (k === 'name' && !n.v.club) { const c = known()[v.trim().toLowerCase()]; if (c) { change(n, { v: { ...n.v, club: c } }); $('#g-club').value = c; } }
-  renderTimeline(true); needGraphics(); if (!boxesNow.some(b => b.g === g.id && b.part === 'tag') && k !== 'size' && k !== 'award') seek(Math.min(n.at + G.TEMPLATES[n.tpl].still, C.totalLen(S.clips) - 0.05)); else draw();
+  if (k === 'start') { const d = String(v).replace(/\D/g, ''); change(n, { v: { ...g.v, start: d } }); if (d !== v) $('#g-start').value = d; ls.set('crop-goals', d); showHits(); }
+  renderTimeline(true); needGraphics(); if (!boxesNow.some(b => b.g === g.id && b.part !== 'card') && k !== 'size' && k !== 'award') seek(Math.min(n.at + G.TEMPLATES[n.tpl].still, C.totalLen(S.clips) - 0.05)); else draw();
 }
 $('#gEdit').oninput = e => { if (e.target.dataset.k) setField(e.target.dataset.k, e.target.value); else if (e.target.id === 'g-size') setField('size', +e.target.value); };
 $('#gEdit').addEventListener('change', () => { typing = null; });
 $('#gEdit').onclick = e => {
   const b = e.target.closest('button'), g = picked(); if (!b || !g || exporting) return;
+  if (b.dataset.hit || b.dataset.nohit || b.id === 'g-more') {
+    pushUndo(); const total = C.totalLen(S.clips), last = Math.max(...g.hits);
+    if (b.dataset.nohit) change(g, { hits: g.hits.filter((h, i) => i !== +b.dataset.nohit) });
+    else if (b.dataset.hit) change(g, G.setHit(g, +b.dataset.hit, pos, total));
+    else change(g, G.setHit({ ...g, hits: [...g.hits, 0] }, g.hits.length, Math.min(g.at + last + 2, total), total));
+    renderTimeline(true); showHits(); draw(); return;
+  }
   if (b.id === 'g-del') del(); else if (b.id === 'g-home') { pushUndo(); const p = { ...g.pos }; delete p[fmt]; change(g, { pos: p, size: 1 }); renderTimeline(true); showGraphic(); draw(); }
   else { typing = null; setField(b.dataset.k, b.dataset.v); typing = null; showGraphic(); }
 };
 function graphicBar(g, row) { // on the timeline: drag to move it in time, drag an end to make it longer or shorter
   const el = document.createElement('div'), total = C.totalLen(S.clips), lone = G.titleOf(g); el.className = 'gfx' + (g.id === S.sel ? ' sel' : ''); el.textContent = lone; el.title = lone;
   el.style.cssText = `top:${27 + row * 28}px;left:${g.at * pps + 1}px;width:${Math.max(20, (Math.min(G.endOf(g), total) - g.at) * pps - 2)}px`;
-  const drag = (e, move) => {
+  const drag = (e, move, scrub) => {
     if (exporting) return; e.stopPropagation(); pause(); const before = snap(), x0 = e.clientX; let on = false; S.sel = g.id;
-    dragLoop(e, v => { if (!on && Math.abs(v.clientX - x0) < 3) return; on = true; change(g, move((v.clientX - x0) / pps)); renderTimeline(true); draw(); },
+    dragLoop(e, v => { if (!on && Math.abs(v.clientX - x0) < 3) return; on = true; change(g, move((v.clientX - x0) / pps)); renderTimeline(true); if (scrub) { showHits(); seek(pos); } else draw(); },
       () => { if (on) pushUndo(before); renderTimeline(true); showGraphic(); if (!on) seek((x0 - $('#tlIn').getBoundingClientRect().left) / pps); else draw(); });
   };
   el.onpointerdown = e => drag(e, d => ({ at: C.clamp(g.at + d, 0, Math.max(0, total - Math.min(g.dur, G.minDur(g)))) }));
-  for (const side of ['l', 'r']) { const h = document.createElement('div'); h.className = 'h ' + side; h.onpointerdown = e => drag(e, d => { const min = G.minDur(g), end = G.endOf(g); if (side === 'r') return { dur: C.clamp(g.dur + d, min, Math.max(min, total - g.at)) }; const at = C.clamp(g.at + d, 0, end - min); return { at, dur: end - at }; }); el.append(h); }
+  for (const side of ['l', 'r']) { const h = document.createElement('div'); h.className = 'h ' + side; h.onpointerdown = e => drag(e, d => { const min = G.minDur(g), end = G.endOf(g); if (side === 'r') return { dur: C.clamp(g.dur + d, min, Math.max(min, total - g.at)) }; const at = C.clamp(g.at + d, 0, end - min); return { at, dur: end - at, ...(g.hits ? { hits: g.hits.map(h => h + g.at - at) } : {}) }; }); el.append(h); }
+  if (g.hits) for (const q of G.hitsOf(g)) { // the moment the number changes: drag it, the video follows
+    const m = document.createElement('div'); m.className = 'hit'; m.textContent = q.n; m.title = 'The ball goes in here'; m.style.left = q.t * pps - 3 + 'px';
+    m.onpointerdown = e => { drag(e, d => { const [a, b] = G.hitRange(g), hits = [...g.hits]; hits[q.i] = C.clamp(q.t + d, a, Math.max(a, b)); pos = g.at + hits[q.i]; return { hits }; }, () => pos); }; el.append(m);
+  }
   return el;
 }
 function frameGraphic() { // the gold frame around the selected graphic

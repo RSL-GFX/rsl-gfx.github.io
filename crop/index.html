@@ -6,7 +6,7 @@
 <title>Crop &amp; Cut · SPL Studio</title>
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="spl-build" content="1797976334">
+<meta name="spl-build" content="1797978604">
 <link rel="icon" href="../assets/spl_icon.png">
 <style>
 @font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Light.otf);font-weight:300}
@@ -17,6 +17,8 @@
 @font-face{font-family:"Lama Ar";src:url(../assets/fonts/LamaSans-Medium.otf)}
 @font-face{font-family:"UI HeadAr";src:url(../assets/fonts/LamaSans-BlackExpanded.otf);font-weight:900}
 @font-face{font-family:"Lama Cond";src:url(../assets/fonts/LamaSans-BlackCondensed.otf)}
+@font-face{font-family:"Lama Num";src:url(../assets/fonts/ExpandedNumbers.otf)}
+@font-face{font-family:"Lama Exp";src:url(../assets/fonts/LamaSans-ExtraBoldExpanded.otf)}
 :root{
  --deep:#0A0A0A;--panel:#0D0D0D;--panel2:#161616;--line:#232323;--line2:#333333;
  --mut:#9A9A9A;--red:#E52D2C;--orange:#F3972A;--gold:#DBA51F;--green:#72B52B;--sky:#709BCE;
@@ -134,6 +136,8 @@ h3+.f{margin-top:0}
 /* motion graphics */
 .gfx{position:absolute;height:24px;border-radius:7px;background:#4b3d78;border:2px solid #7a68b3;font:500 11px/20px var(--sans);padding:0 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:grab;touch-action:none}
 .gfx.sel{border-color:var(--gold)}.gfx .h{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;background:rgba(255,255,255,.2);touch-action:none}.gfx .h.l{left:0}.gfx .h.r{right:0}.gfx.sel .h{background:var(--gold)}
+.gfx .hit{position:absolute;top:0;bottom:0;margin-left:-19px;width:38px;border-radius:5px;background:#ffe100;color:#00215a;font-weight:700;text-align:center;cursor:ew-resize;touch-action:none}
+#g-hits .hint{margin:0 0 10px}.goal{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}.goal b{min-width:38px;font-weight:700}.goal span{flex:1;color:var(--mut);white-space:nowrap}
 #gBox{position:absolute;display:none;border:2px solid var(--gold);border-radius:4px;pointer-events:none}
 #outView.grab{cursor:grab;touch-action:none}#outView.drag{cursor:grabbing}
 #gfxPanel{display:none}.editing #gfxPanel{display:block}
@@ -236,6 +240,6 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=1797976334"></script>
+<script type="module" src="js/app.js?v=1797978604"></script>
 </body>
 </html>
