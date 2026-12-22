@@ -52,7 +52,11 @@ function number(ctx, mid, a, b, d) { // from a to b, d frames after the goal. b 
 function ring(ctx, d) { if (d <= 0 || d >= 15) return; const g = 58 * ease(d / 15), a = 1 - d / 15; ctx.globalAlpha = a; ctx.strokeStyle = YELLOW; ctx.lineWidth = 1 + 9 * a; box(ctx, L - g, TOP - g, R - L + 2 * g, H + 2 * g, RADIUS + g); ctx.stroke(); ctx.globalAlpha = 1; }
 
 // ---------- what stands in the box ----------
-function target(ctx) { ctx.fillStyle = NAVY; ctx.font = numFont(26); ctx.textAlign = 'right'; ctx.fillText('1000', 922, 1418); ctx.font = '19.4px "Lama Exp",sans-serif'; ctx.fillText('GOALS', 922, 1441); }
+// what he is counting to. From 1000 on he is there, so it only says GOALS
+function target(ctx, there) {
+  ctx.fillStyle = NAVY; if (there) { ctx.font = '27px "Lama Exp",sans-serif'; ctx.textAlign = 'right'; ctx.fillText('GOALS', 922, 1430); return; }
+  ctx.font = numFont(26); ctx.textAlign = 'right'; ctx.fillText('1000', 922, 1418); ctx.font = '19.4px "Lama Exp",sans-serif'; ctx.fillText('GOALS', 922, 1441);
+}
 // He comes up from inside the box, and jumps when the number changes. low = how far down he still is, 0 to 1
 function him(ctx, face, k, low, jump, bar) {
   ctx.save(); ctx.beginPath(); ctx.rect(L - 60, 800, bar - L + 60, TOP + H / 2 - 800); ctx.roundRect(L, TOP, R - L, H, RADIUS); ctx.clip(); ctx.beginPath(); ctx.rect(L - 60, 800, bar - L + 60, 800); ctx.clip();
@@ -67,7 +71,7 @@ export function drawCounter(ctx, { n, hits, f, end, k, face, big, frame, at }) {
   if (b === 1000) { // the big one
     const hold = holdOf(d + end - IN); after = d - hold - BACK;
     if (d >= BURST && after < 0) {
-      drawThousand(ctx, { d, hold, F: frame, face: big, bar: { x: L, y: TOP, w: R - L, h: H, r: RADIUS, mid: 566 }, small: q => { ctx.globalAlpha = soft((q - 1) / 5); target(ctx); ctx.globalAlpha = 1; him(ctx, face, k, at(HEAD, 4 + q * 1.4), 0, R); } }); return;
+      drawThousand(ctx, { d, hold, F: frame, face: big, bar: { x: L, y: TOP, w: R - L, h: H, r: RADIUS, mid: 566 }, small: q => { ctx.globalAlpha = soft((q - 1) / 5); target(ctx, true); ctx.globalAlpha = 1; him(ctx, face, k, at(HEAD, 4 + q * 1.4), 0, R); } }); return;
     }
     if (after >= 0) { a = 1000; b = null; d = -1; } else { load = d / BURST; ctx.fillStyle = `rgba(0,0,0,${.55 * soft(load)})`; ctx.fillRect(frame.x, frame.y, frame.w, frame.h); }
   }
@@ -92,7 +96,7 @@ export function drawCounter(ctx, { n, hits, f, end, k, face, big, frame, at }) {
     if (load) spin(ctx, mid, d); else if (b === null) number(ctx, mid, f <= end && f < IN ? Math.round(a * at(COUNT, f)) : a, null, 0); else number(ctx, mid, a, b, d);
     ctx.restore();
   }
-  target(ctx);
+  target(ctx, a >= 1000);
   if (d >= 0 && d < 34) { // light: a flash, and a shine that runs through the bar
     const flash = .95 * Math.exp(-d / 2.4) + (d > 16 && !load ? .6 * Math.exp(-(d - 16) / 2.6) : 0) + .8 * load ** 4; if (flash > .01) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, flash)})`; ctx.fillRect(L, TOP, 800, H); }
     for (const s of [1, 15]) { const x = L - 260 + 1320 * soft((d - s) / 15); if (d <= s || d >= s + 15) continue; const q = ctx.createLinearGradient(x, TOP, x + 190, TOP + 70); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = q; ctx.fillRect(L, TOP, 800, H); }

@@ -3,7 +3,7 @@
 import { clamp } from './core.js?v=1797981760';
 import { adv, box, ease, NAVY, numFont, soft, wave, wideOf } from './counter.js?v=1797981760';
 
-export const BURST = 26, BACK = 15, LEAST = 92, FULL = 152; // frames: the box bursts, the way back into the box, and the room the whole thing needs, at least and at best
+export const BURST = 26, BACK = 15, LEAST = 92, FULL = 124; // frames: the box bursts, the way back into the box, and the room the whole thing needs, at least and at best
 export const holdOf = room => clamp(room - BACK - 6, LEAST - BACK - 6, FULL - BACK - 6); // when it starts to go back
 const LANDS = [16, 21, 26, 31], WORD = 36; // frames after the burst at which each digit hits, and the word below
 const mix = (a, b, t) => a + (b - a) * t, inOut = x => { x = clamp(x, 0, 1); return x < .5 ? 8 * x ** 4 : 1 - 8 * (1 - x) ** 4; };
@@ -58,7 +58,8 @@ export function drawThousand(ctx, { d, hold, F, bar, face, small }) { // F = the
   LANDS.forEach((l, i) => { // the shock of each digit
     const q = (t - l) / (i === 3 ? 20 : 12); if (q <= 0 || q >= 1) return; const m = i === 3 ? cx : cx + (-wideOf(1000) / 2 + adv(1) + (i ? (i - .5) * adv(0) : -adv(1) / 2)) * size / 114; ctx.save(); ctx.globalAlpha = (1 - q) * .9; ctx.strokeStyle = '#fff'; ctx.lineWidth = (1 - q) * size * (i === 3 ? .16 : .07); ctx.beginPath(); ctx.arc(m, base - size * .37, ease(q) * size * (i === 3 ? 3.2 : 1.1), 0, 7); ctx.stroke(); ctx.restore();
   });
-  for (const l of [WORD + 14, WORD + 46]) { const q = (t - l) / 20; if (q <= 0 || q >= 1 || back > 0) continue; const wd = F.w * .45, x = F.x - wd * 1.6 + (F.w + wd * 2.6) * soft(q), s = ctx.createLinearGradient(x, F.y, x + wd, F.y + wd * .4); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.7)'); s.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = s; ctx.fillRect(F.x, F.y, F.w, F.h); }
+  const q = (t - WORD - 14) / 20; // one shine across the finished picture
+  if (q > 0 && q < 1 && back <= 0) { const wd = F.w * .45, x = F.x - wd * 1.6 + (F.w + wd * 2.6) * soft(q), s = ctx.createLinearGradient(x, F.y, x + wd, F.y + wd * .4); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(.5, 'rgba(255,255,255,.7)'); s.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = s; ctx.fillRect(F.x, F.y, F.w, F.h); }
   ctx.restore();
   if (back > BACK * .55) small(back - BACK * .55);
   const flash = Math.max(Math.exp(-t / 3.2), t > LANDS[3] ? .75 * Math.exp(-(t - LANDS[3]) / 3) : 0); if (flash > .01) { ctx.fillStyle = `rgba(255,255,255,${flash})`; ctx.fillRect(F.x, F.y, F.w, F.h); }
