@@ -1,7 +1,7 @@
-import * as C from './core.js?v=1797899130';
-import { exportEdit, loadBug } from './export.js?v=1797899130';
-import { track, stop, warmUp } from './tracker.js?v=1797899130';
-import * as D from './drafts.js?v=1797899130';
+import * as C from './core.js?v=1797899435';
+import { exportEdit, loadBug } from './export.js?v=1797899435';
+import { track, stop, warmUp } from './tracker.js?v=1797899435';
+import * as D from './drafts.js?v=1797899435';
 
 const $ = s => document.querySelector(s);
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -73,7 +73,7 @@ async function open(files, d = null) { // d: a draft to pick up again
     if (!videos.length) throw new Error(bad[0]);
     S = { name: d ? d.name : videos.length > 1 ? 'Highlights' : videos[0].name, videos, clips: d ? d.clips.map(c => C.newClip(c.in, c.out, c.v || 0)) : videos.map((v, i) => C.newClip(0, v.duration, i)), undo: [], draft: d && { id: d.id, name: d.name, files: videos.map(v => v.file) } };
     if (d) { bugOn = d.bug; fmt = d.fmt; }
-    S.sel = S.clips[0].id; pos = 0; $('#edTitle').textContent = S.name; $('#zoom').value = 1;
+    S.sel = S.clips[0].id; pos = 0; setName(S, S.name); $('#zoom').value = 1;
     view('ed'); setFmt(fmt); renderTimeline(); seek(0); if (bad.length) toast(bad[0]);
     if (d) videos.forEach((v, i) => d.videos[i].strip && thumbs(v, d.videos[i]).catch(console.error));
     followAll();
@@ -129,6 +129,12 @@ function setBug(on) {
   const f = fmt; if (on) loadBug(f).then(i => { if (bugOn && fmt === f) { bugImg = i; draw(); } }).catch(e => toast(e.message));
   draw();
 }
+// The title is the name of the edit and of the downloads: click it and type.
+function setName(s, name) { s.name = name; if (s === S) $('#edTitle').value = name; }
+$('#edTitle').oninput = e => { if (S && e.target.value.trim()) S.name = e.target.value.trim(); };
+$('#edTitle').onfocus = e => { e.target.dataset.was = S ? S.name : ''; e.target.select(); };
+$('#edTitle').onblur = e => { if (S) setName(S, e.target.value.trim() || e.target.dataset.was); };
+$('#edTitle').onkeydown = e => { if (e.key === 'Escape') e.target.value = S.name = e.target.dataset.was; if ((e.key === 'Enter' && !e.isComposing) || e.key === 'Escape') e.target.blur(); };
 $('#bug').onclick = () => setBug(!bugOn);
 document.querySelectorAll('#fmt button').forEach(b => b.onclick = () => setFmt(b.dataset.v));
 function setMode() {
@@ -293,7 +299,7 @@ async function download(list) {
     for (const f of list) {
       const L = C.FORMATS[f].label;
       const blob = await exportEdit({ videos: S.videos, clips: S.clips, fmt: f, bug: bugOn, isCancelled: () => cancelExport, onProgress: p => { $('#dl').textContent = `Rendering ${L} ${Math.round(p * 100)}%`; } });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${S.name}_${f}.mp4`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${S.name.replace(/[\\/:*?"<>|]+/g, '-')}_${f}.mp4`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
     toast(list.length > 1 ? 'All sizes are in your Downloads' : 'The video is in your Downloads');
   } catch (e) { if (e.cancelled) toast('Export cancelled'); else { console.error(e); toast('Export failed: ' + (e.message || e)); } }
@@ -313,11 +319,11 @@ async function saveDraft(s, id, name) {
   const k = 420 / Math.max(out.width, out.height), tc = document.createElement('canvas'); tc.width = out.width * k; tc.height = out.height * k; tc.getContext('2d').drawImage(out, 0, 0, tc.width, tc.height);
   const kept = s.draft && s.draft.id === id && s.draft.files.length === files.length && files.every((f, i) => f === s.draft.files[i]);
   await D.put({ id, name, at: Date.now(), videos, clips: s.clips.map(c => ({ v: used.indexOf(s.videos[c.v]), in: c.in, out: c.out })), fmt, bug: bugOn, thumb: tc.toDataURL('image/jpeg', 0.8) }, kept ? null : files);
-  s.draft = { id, name, files }; $('#edTitle').textContent = name;
+  s.draft = { id, name, files }; setName(s, name);
 }
 $('#saveBtn').onclick = () => {
   if (!S || exporting) return; pause(); const s = S, old = s.draft, dlg = $('#dlg');
-  dlg.innerHTML = `<h2>Save draft</h2><p class="hint" style="margin:0 0 8px">Saves the videos with your cuts and framing in this browser. You'll find it under Drafts at the top.</p><input class="dr-in" maxlength="80" value="${esc(old ? old.name : s.name)}"><div class="btns">${old ? '<button class="btn pri" data-a="upd">Update</button><button class="btn" data-a="new">Save as new</button>' : '<button class="btn pri" data-a="new">Save</button>'}<button class="btn" data-a="x">Cancel</button></div>`;
+  dlg.innerHTML = `<h2>Save draft</h2><p class="hint" style="margin:0 0 8px">Saves the videos with your cuts and framing in this browser. You'll find it under Drafts at the top.</p><input class="dr-in" maxlength="80" value="${esc(s.name)}"><div class="btns">${old ? '<button class="btn pri" data-a="upd">Update</button><button class="btn" data-a="new">Save as new</button>' : '<button class="btn pri" data-a="new">Save</button>'}<button class="btn" data-a="x">Cancel</button></div>`;
   const inp = dlg.querySelector('input'), go = async id => {
     dlg.querySelectorAll('button').forEach(b => b.disabled = true);
     try { await saveDraft(s, id, inp.value.trim() || s.name); dlg.close(); toast('Saved to Drafts'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
@@ -342,7 +348,7 @@ $('#dr-page').onclick = async e => {
   } else if (a === 'ren') {
     const b = card.querySelector('b'), inp = document.createElement('input'); inp.className = 'dr-in'; inp.style.margin = '0'; inp.value = b.textContent; b.replaceWith(inp); inp.focus(); inp.select();
     inp.onkeydown = v => { if (v.key === 'Enter') inp.blur(); };
-    inp.onblur = async () => { const n = inp.value.trim(), d = await D.get(id); if (d && n && n !== d.name) { d.name = n; await D.put(d); if (S && S.draft && S.draft.id === id) { S.draft.name = n; $('#edTitle').textContent = n; } } listDrafts(); };
+    inp.onblur = async () => { const n = inp.value.trim(), d = await D.get(id); if (d && n && n !== d.name) { d.name = n; await D.put(d); if (S && S.draft && S.draft.id === id) { S.draft.name = n; setName(S, n); } } listDrafts(); };
   }
 };
 addEventListener('beforeunload', e => { if (exporting) e.preventDefault(); });

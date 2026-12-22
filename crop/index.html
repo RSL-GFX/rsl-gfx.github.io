@@ -6,7 +6,7 @@
 <title>Crop &amp; Cut · SPL Studio</title>
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="spl-build" content="1797899130">
+<meta name="spl-build" content="1797899435">
 <link rel="icon" href="../assets/spl_icon.png">
 <style>
 @font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Light.otf);font-weight:300}
@@ -115,7 +115,12 @@ dialog .btns{display:flex;flex-wrap:wrap;gap:8px}
 #addTile{position:absolute;top:28px;left:calc(100% + 8px);width:78px;height:62px;border-radius:8px;border:2px dashed var(--gold);background:rgba(219,165,31,.08);color:var(--gold);font:500 11px/1.2 var(--ui,inherit);cursor:pointer}
 #addTile b{display:block;font-size:20px;line-height:1}#addTile:hover{background:var(--gold);color:#000}#addTile:disabled{opacity:.4;pointer-events:none}
 .btn[hidden]{display:none}
-.edHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.edHead h3{margin:0;flex:1;min-width:140px}
+.edHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.edHead h3{margin:0;flex:1;min-width:180px}
+#edTitle{flex:0 1 auto;min-width:60px;max-width:440px;margin-left:-8px;padding:5px 8px;font:inherit;letter-spacing:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:9px;text-overflow:ellipsis;cursor:text;field-sizing:content}
+.edHead label{flex:none;display:flex;margin-left:-8px;padding:4px;color:var(--mut);cursor:pointer}.edHead label svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#edTitle:focus+label{visibility:hidden}
+#edTitle:hover{border-color:var(--line2)}
+#edTitle:focus{outline:0;background:var(--deep);border-color:var(--gold)}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#000}.btn.gold:hover{background:#fff;border-color:#fff}
 #ruler{position:absolute;left:0;top:0;height:24px;width:100%;cursor:pointer;touch-action:none}
 #ruler i{position:absolute;top:0;height:24px;padding:5px 0 0 5px;border-left:1px solid var(--line2);font:10px/1 var(--sans);color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}
@@ -186,7 +191,7 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
       <div class="dr-grid" id="dr-page"></div>
     </div>
     <div class="panel" id="ed">
-      <div class="edHead"><h3 id="edTitle"></h3><button class="btn" id="stopDl" type="button" hidden>Cancel</button><button class="btn" id="dlAll" type="button">Download all sizes</button><button class="btn gold" id="dl" type="button"></button></div>
+      <div class="edHead"><h3><input id="edTitle" type="text" maxlength="80" spellcheck="false" autocomplete="off" aria-label="Name of the edit and of the downloaded file" title="Click to rename"><label for="edTitle" title="Click to rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5 4 20z"/></svg></label></h3><button class="btn" id="stopDl" type="button" hidden>Cancel</button><button class="btn" id="dlAll" type="button">Download all sizes</button><button class="btn gold" id="dl" type="button"></button></div>
       <div class="note" id="edNote" style="margin:0 0 14px"></div>
       <div id="busy" role="status"><i></i><span></span><div class="bar"><span id="bar"></span></div><small></small></div>
       <div class="views">
@@ -217,6 +222,6 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
 </main>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=1797899130"></script>
+<script type="module" src="js/app.js?v=1797899435"></script>
 </body>
 </html>
