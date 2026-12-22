@@ -124,7 +124,9 @@ export function linkBall(samples, o = {}) {
     n.sure = sures > 2 ? sure / sures : 0; n.comes = comes; const round = 1 - clamp((wide / (sures || 1) - 1.08) / 0.1, 0, 1), rest = round * (comes ? clamp((n.sure - 0.4) / 0.15, 0, 1) : clamp((n.sure - 0.5) / 0.15, 0, 1));
     const still = Math.max(rest, 1 - clamp((n.fixed - (n.flat ? 0.12 : 0.3)) / (n.flat ? 0.13 : 0.2), 0, 1));
     const mid = edge + (1 - edge) * clamp(Math.min(n.x, 1 - n.x) / 0.08, 0, 1); // the cameraman keeps the ball away from the sides
-    n.gain = mid * still * ((n.seen ? n.p * (n.body && n.p < 0.35 ? weak : 1) * grass * (looked.get(s) || 0) : 0) + (n.spot ? (n.body ? foot : spot) * every.get(s) : 0)) - 0.1 * (1 - still) * every.get(s);
+    // two balls standing still: the spare one on its cone is further out of the picture than the one for the corner
+    const main = n.fixed > 0.5 ? 0.65 + 0.35 * Math.exp(-(((n.x - 0.5) / 0.25) ** 2)) : 1;
+    n.gain = mid * main * still * ((n.seen ? n.p * (n.body && n.p < 0.35 ? weak : 1) * grass * (looked.get(s) || 0) : 0) + (n.spot ? (n.body ? foot : spot) * every.get(s) : 0)) - 0.1 * (1 - still) * every.get(s);
     n.best = n.gain; n.prev = -1;
   }
   let first = 0;

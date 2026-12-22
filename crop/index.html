@@ -6,7 +6,7 @@
 <title>Crop &amp; Cut · SPL Studio</title>
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="spl-build" content="1797898590">
+<meta name="spl-build" content="1797898786">
 <link rel="icon" href="../assets/spl_icon.png">
 <style>
 @font-face{font-family:"UI Sans";src:url(../assets/fonts/LamaSans-Light.otf);font-weight:300}
@@ -48,6 +48,7 @@ h3+.f{margin-top:0}
 .seg{display:flex;gap:4px;background:var(--deep);padding:4px;border-radius:12px;border:1px solid var(--line2)}
 .seg button{flex:1;background:none;border:0;padding:8px 6px;border-radius:9px;cursor:pointer;color:var(--mut);font-size:13px}
 .seg button.on{background:#fff;color:#000;font-weight:700}
+#fmt svg{display:block;width:28px;height:28px;margin:0 auto 5px;fill:none;stroke:currentColor;stroke-width:2}#fmt button.on svg{fill:rgba(219,165,31,.35)}
 .seg button small{display:block;font-size:9px;opacity:.75;font-weight:500;margin-top:2px}
 #drop{border:2px dashed var(--line2);border-radius:22px;padding:72px 24px;text-align:center;cursor:pointer;transition:.15s;background:var(--deep)}
 #drop:hover,.over #drop,.over #tl{border-color:var(--gold);background:rgba(219,165,31,.06)}
@@ -149,7 +150,7 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
     <div class="panel">
       <h3>Settings</h3>
       <span class="f">Size</span>
-      <div class="seg" id="fmt"><button data-v="9x16">9:16<small>Reels</small></button><button data-v="4x5">4:5<small>Feed</small></button><button data-v="1x1">1:1<small>Square</small></button><button data-v="16x9">16:9<small>Wide</small></button></div>
+      <div class="seg" id="fmt"><button data-v="9x16" title="Reels and Stories" aria-label="9:16, Reels and Stories"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="7.25" y="2" width="13.5" height="24" rx="2.5"/></svg>9:16</button><button data-v="4x5" title="Feed" aria-label="4:5, Feed"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5.2" y="3" width="17.6" height="22" rx="2.5"/></svg>4:5</button><button data-v="1x1" title="Square" aria-label="1:1, Square"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4" width="20" height="20" rx="2.5"/></svg>1:1</button><button data-v="16x9" title="Wide" aria-label="16:9, Wide"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="7" width="25" height="14" rx="2.5"/></svg>16:9</button></div>
       <span class="f">SPL bug</span>
       <div class="seg" id="bug"><button data-v="on">On</button><button data-v="off">Off</button></div>
       <p class="hint" id="modeHint" style="margin-top:16px"></p>
@@ -210,6 +211,6 @@ kbd{font:500 11px/1 var(--sans);border:1px solid var(--line2);border-radius:5px;
 </main>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=1797898590"></script>
+<script type="module" src="js/app.js?v=1797898786"></script>
 </body>
 </html>
