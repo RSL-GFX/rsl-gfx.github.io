@@ -3,7 +3,7 @@
 import { clamp } from './core.js?v=1797978604';
 
 export const IN = 30, SETTLE = 40; // frames: how long the way in (and out) takes, and how long a new number needs before it may leave again
-const MAN = 280, MAN_X = 124; // the cut-out: its size, and its left side. The box ends at his chin, his head is out of it
+const MAN = 181, MAN_X = 148; // the cut-out: its size, and its left side. Only the top of his head is out of the box
 const L = 141, R = 941, TOP = 1345, H = 150, BOTTOM = TOP + H, RADIUS = 20, YELLOW = '#ffe100', NAVY = '#00215a';
 const BAR = [141, 148.1, 177.4, 251.9, 396.6, 541, 640.4, 710.6, 762.9, 803, 835, 860.6, 881, 897.5, 910.6, 920.9, 928.6, 934.3, 938, 940.2, 941]; // right edge of the white bar
 const FILL = [0, 0, 0, 0, .016, .117, .259, .396, .506, .591, .657, .712, .757, .796, .829, .856, .879, .9, .917, .932, .946, .957, .967, .976, .982, .988, .992, .996, .998, .999, 1]; // of the yellow
@@ -60,20 +60,21 @@ export function drawCounter(ctx, { n, hits, f, end, k, face, at }) {
   if (yellow > L) {
     g = ctx.createLinearGradient(yellow - 762, 0, yellow, 0); g.addColorStop(0, '#ffd200'); g.addColorStop(1, '#ffe300'); ctx.fillStyle = g; box(ctx, yellow - 900, TOP - 1, 900, H + 2, RADIUS); ctx.fill();
     ctx.save(); box(ctx, yellow - 900, TOP, 900, H, RADIUS); ctx.clip();
-    const right = L + fill * w - 61, pop = d < 0 ? 1 : 1 + .05 * soft(d / 5) * (1 - soft((d - 40) / 10)) + .3 * wave(d - 17, 4.2, .5), mid = right - 140;
+    const right = L + fill * w - 112, pop = d < 0 ? 1 : 1 + .05 * soft(d / 5) * (1 - soft((d - 40) / 10)) + .3 * wave(d - 17, 4.2, .5), mid = right - 140;
     ctx.translate(mid, 1420); ctx.scale(pop, pop); ctx.translate(-mid, -1420);
     if (b === null) number(ctx, right, f <= end && f < IN ? Math.round(a * at(COUNT, f)) : a, null, 0); else number(ctx, right, a, b, d);
     ctx.restore();
   }
+  ctx.fillStyle = NAVY; ctx.font = numFont(19.6); ctx.textAlign = 'right'; ctx.fillText('1000', 921.5, 1485.5);
   if (d >= 0 && d < 34) { // light: a flash, and a shine that runs through the bar
     const flash = .95 * Math.exp(-d / 2.4) + (d > 16 ? .6 * Math.exp(-(d - 16) / 2.6) : 0); if (flash > .01) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, flash)})`; ctx.fillRect(L, TOP, 800, H); }
     for (const s of [1, 15]) { const x = L - 260 + 1320 * soft((d - s) / 15); if (d <= s || d >= s + 15) continue; const q = ctx.createLinearGradient(x, TOP, x + 190, TOP + 70); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = q; ctx.fillRect(L, TOP, 800, H); }
   }
   ctx.restore();
-  // the words around it
-  if (label > .003) { ctx.save(); ctx.globalAlpha = label; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 8 * k; ctx.font = '27px "Lama Exp",sans-serif'; ctx.fillText('GOALS', 941.5, 1325); ctx.font = numFont(24); ctx.fillText('1000', 941.5, BOTTOM + 28); ctx.restore(); }
+  // the word below
+  if (label > .003) { ctx.save(); ctx.globalAlpha = label; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 8 * k; ctx.font = '27px "Lama Exp",sans-serif'; ctx.fillText('GOALS', 941.5, BOTTOM + 32); ctx.restore(); }
   // him: he comes up from inside the box, and jumps when the number changes
   ctx.save(); ctx.beginPath(); ctx.rect(L - 60, 800, bar - L + 60, TOP + H / 2 - 800); ctx.roundRect(L, TOP, R - L, H, RADIUS); ctx.clip(); ctx.beginPath(); ctx.rect(L - 60, 800, bar - L + 60, 800); ctx.clip();
-  const s = 1 + .15 * jump; ctx.translate(MAN_X + MAN * .48, BOTTOM); ctx.scale(s, s); ctx.shadowColor = 'rgba(40,25,0,.38)'; ctx.shadowBlur = 20 * k; ctx.shadowOffsetX = 3 * k; ctx.drawImage(face, -MAN * .48, -MAN + at(HEAD, e) * (MAN + 12), MAN, MAN); ctx.restore();
+  const s = 1 + .15 * jump; ctx.translate(MAN_X + MAN * .48, BOTTOM); ctx.scale(s, s); ctx.shadowColor = 'rgba(40,25,0,.13)'; ctx.shadowBlur = 9 * k; ctx.drawImage(face, -MAN * .48, -MAN + at(HEAD, e) * (MAN + 12), MAN, MAN); ctx.restore();
   ctx.restore();
 }
