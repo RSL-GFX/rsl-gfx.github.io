@@ -108,7 +108,7 @@ function tag(ctx, award, v, f, end, k) { // the name tag, f = frame, end = frame
 
 // ---------- templates ----------
 const PLACE = { // where each part goes: the card by its middle, the tag by its lower left corner, both as a share of the frame. k = scale
-  '9x16': { k: 1, score: [.5, 268 / 1920], goals: [541 / 1080, 1495 / 1920], card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, score: [.5, 42 / 1350], goals: [.5, .95], card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, scoreK: .9, score: [.5, 40 / 1080], goals: [.5, .944], card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, goals: [372 / 1920, 1052 / 1080], card: [.5, .5], tag: [52 / 1920, 1052 / 1080] } /* the club badge and the counter cover the RSL logo that is in the corner of the clips: x 62 to 145, y 961 to 1038 */,
+  '9x16': { k: 1, score: [.5, 268 / 1920], goals: [541 / 1080, 1495 / 1920], card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, score: [.5, 194 / 1350], goals: [.5, .95], card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, scoreK: .9, score: [.5, 156 / 1080], goals: [.5, .944], card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, goals: [372 / 1920, 1052 / 1080], card: [.5, .5], tag: [52 / 1920, 1052 / 1080] } /* the club badge and the counter cover the RSL logo that is in the corner of the clips: x 62 to 145, y 961 to 1038. The scoreboard stands right below the one of the broadcast, which ends at y 148 of 1080, as in the original 9:16 */,
 };
 const NAME_FIELD = { k: 'name', label: 'Player', type: 'text', def: '', hint: 'Player name' }, CLUB_FIELD = { k: 'club', label: 'Club', type: 'club', def: '' };
 export const TEMPLATES = {
