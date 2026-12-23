@@ -1,8 +1,8 @@
-import * as C from './core.js?v=1798036047';
-import { exportEdit, loadBug } from './export.js?v=1798036047';
-import { track, stop, warmUp } from './tracker.js?v=1798036047';
-import * as G from './graphics.js?v=1798036047';
-import * as D from './drafts.js?v=1798036047';
+import * as C from './core.js?v=1798036177';
+import { exportEdit, loadBug } from './export.js?v=1798036177';
+import { track, stop, warmUp } from './tracker.js?v=1798036177';
+import * as G from './graphics.js?v=1798036177';
+import * as D from './drafts.js?v=1798036177';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -311,7 +311,7 @@ function addGraphic(tpl) {
   if (!S || exporting) return; if (!G.fits(tpl, fmt)) { toast('The scoreboard is for 9:16, 4:5 and 1:1'); return; } pause(); const total = C.totalLen(S.clips), v = G.guess(cur().v.name); v.club = v.name && known()[v.name.toLowerCase()] || ''; if (ls.get('crop-goals')) v.start = ls.get('crop-goals'); if (tpl === 'score') try { { const { home, away } = JSON.parse(ls.get('crop-score')); Object.assign(v, { home, away }); } } catch (e) {} // the same match goes on
   const under = tpl === 'score' && S.gfx.find(g => g.marks && G.onAt(g, pos)); if (under) { S.sel = under.id; if (cutBoard(under)) return; } // on top of a scoreboard: the new one takes over from there
   const all = G.newGraphics(tpl, pos > total - 0.1 ? 0 : pos, total, v), g = all[all.length - 1];
-  if (tpl === 'score') { if (pos < total - 1) { g.at = pos; g.dur = Math.min(g.dur, total - pos); } const was = G.before(S.gfx, g); if (was) { const s = G.boardAt(was, G.endOf(was)); Object.assign(g, { size: was.size, pos: was.pos, v: { ...g.v, home: was.v.home, away: was.v.away, ...s } }); } g.on = !!was; g.dur = Math.min(g.dur, G.spaceOf(S.gfx, { ...g, dur: 0 }, total)[1] - g.at); Object.assign(g, G.withGoal(g)); } // the same match goes on
+  if (tpl === 'score') { if (pos < total - 1) { g.at = pos; g.dur = Math.min(g.dur, total - pos); } const was = G.before(S.gfx, g); if (was) { const s = G.boardAt(was, G.endOf(was)); Object.assign(g, { size: was.size, pos: was.pos, v: { ...g.v, home: was.v.home, away: was.v.away, ...s } }); } g.on = !!was; g.dur = Math.min(g.dur, G.spaceOf(S.gfx, { ...g, dur: 0 }, total)[1] - g.at); Object.assign(g, G.withGoal(g)); if (was) Object.assign(g, G.startsAt(g, G.secondsAt(was))); } // the same match goes on
   pushUndo(); S.gfx = [...S.gfx, ...all]; S.sel = g.id; renderTimeline(); showGraphic(); needGraphics(); seek(Math.min(g.at + G.TEMPLATES[g.tpl].still, total - 0.05)); follow();
 }
 function cutBoard(g) { // cut the scoreboard at the playhead, for example one part for each goal
@@ -351,8 +351,8 @@ function showMarks() { // the moments the scoreboard changes
   const line = m => !G.isTime(m) && one ? `<div class="f">Score</div><div class="two">${field(m, 'h', 'Home', 2) + field(m, 'a', 'Away', 2)}</div><div class="goal" style="margin-top:10px"><span>Changes at ${(g.at + m.t).toFixed(1)} s</span><button class="btn sm" type="button" data-mark="${m.i}" title="Move it to the playhead">Set to playhead</button></div>` : `<div class="mark"><div class="goal"><b style="white-space:nowrap">At ${(g.at + m.t).toFixed(1)} s</b><span></span><button class="btn sm" type="button" data-mark="${m.i}" title="Move it to the playhead">Set to playhead</button><button class="btn sm" type="button" data-nomark="${m.i}" aria-label="Remove this change">×</button></div><div class="two">${G.isTime(m) ? field(m, 'clock', 'Minute', 6) : field(m, 'h', 'Home', 2) + field(m, 'a', 'Away', 2)}</div></div>`;
   $('#g-goals').innerHTML = goals.map(line).join(''); showMinute(); $('#g-times').innerHTML = all.filter(G.isTime).map(line).join('');
 }
-function showMinute() { // the minute is the one of the goal, if there is one
-  const g = picked(), e = $('#g-clock'); if (!g || !g.marks || !e) return; $('label[for=g-clock]').textContent = G.goalOf(g) ? 'Minute at the goal' : 'Minute at the start'; if (document.activeElement !== e) e.value = g.v.clock;
+function showMinute() { // the clock may have moved on with the goal
+  const g = picked(), e = $('#g-clock'); if (!g || !g.marks || !e) return; if (document.activeElement !== e) e.value = g.v.clock;
 }
 const keepScore = g => ls.set('crop-score', JSON.stringify({ home: g.v.home, away: g.v.away })); // the clubs of the next scoreboard
 function setMarkField(i, k, v) {
@@ -394,7 +394,7 @@ $('#gEdit').onclick = e => {
 };
 const room = g => g.marks ? G.spaceOf(S.gfx, g, C.totalLen(S.clips)) : [0, C.totalLen(S.clips)]; // scoreboards do not run over each other
 function graphicBar(g, row) { // on the timeline: drag to move it in time, drag an end to make it longer or shorter
-  const el = document.createElement('div'), total = C.totalLen(S.clips), lone = G.titleOf(g); el.className = `gfx ${g.tpl}` + (g.id === S.sel ? ' sel' : ''); if (g.marks) el.innerHTML = `<div>Score · ${esc(lone)}</div><div>Minute · ${esc(g.v.clock)}${G.goalOf(g) ? ' at the goal' : ''}</div>`; else el.textContent = lone; el.title = lone;
+  const el = document.createElement('div'), total = C.totalLen(S.clips), lone = G.titleOf(g); el.className = `gfx ${g.tpl}` + (g.id === S.sel ? ' sel' : ''); if (g.marks) el.innerHTML = `<div>Score · ${esc(lone)}</div><div>Minute${g.v.clock ? ` · ${esc(g.v.clock)}` : ''}</div>`; else el.textContent = lone; el.title = lone;
   el.style.cssText = `top:${27 + row * 28}px;left:${g.at * pps + 1}px;width:${Math.max(20, (Math.min(G.endOf(g), total) - g.at) * pps - 2)}px`;
   const drag = (e, move, scrub) => {
     if (exporting) return; e.stopPropagation(); pause(); const before = snap(), x0 = e.clientX; let on = false; S.sel = g.id;
