@@ -66,3 +66,5 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 **Corner with a hidden ball** (`corner`): `goal.js` gives the foot of each post, so `findGoal` knows the goal line (`line`). The corner flag is where that line ends: the man standing on it far from the crowd in front of the goal is the taker. `waits` finds the kick for both corners and free kicks (the camera starts to swing or zoom). `freeKick` also takes a wall of two that stands alone on the wing. Both do nothing when the ball is clearly in sight (`inSight`) or already rolling. When changing them, test each set piece with the ball removed, mirrored, started late and with a sixth of the players missing, and check that open play never triggers them.
 
 **Of the week** is an `intro` and one or more `tag` graphics with the same `set`; `apart` splits drafts from before.
+
+**Scoreboard**: no way out. `cutBoard` cuts one in two (`on`: carries on from the one before while they touch, `tick`: fraction of the clock, `set`: same place, size and clubs). A part with another score than the one before flips at the cut. `spaceOf` keeps scoreboards from overlapping.
