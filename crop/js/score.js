@@ -1,7 +1,7 @@
 // The match scoreboard, redrawn from m27's template (1080 x 1920, 25 fps, "scorebored.mov"). f, d and end are frames of that template.
 // In: the measured movement. Out: the same movement backwards, a little faster (BACK), because the template has none.
-import { clamp } from './core.js?v=1797984509';
-import { adv, ease, numFont, soft } from './counter.js?v=1797984509';
+import { clamp } from './core.js?v=1797985193';
+import { adv, ease, numFont, soft } from './counter.js?v=1797985193';
 
 const BACK = 1.5, WAY = 54;
 export const IN = 46, OUT = Math.ceil(WAY / BACK), SETTLE = 24; // frames: until everything stands still, the way out, and the time a new score needs before the board may leave
