@@ -24,7 +24,7 @@ function look(GAP) {
   for (let i = 0; i < P.length && i < 60; i++) for (let j = 0; j < P.length && j < 60; j++) {
     const a = P[i], b = P[j], w = b.x - a.x; if (w < 14 || w > 330 || a.h > b.h * 1.7 || b.h > a.h * 1.7 || w < a.h * 0.35 || w > a.h * 3.6 || Math.abs(a.y - b.y) > w * 0.75 + 4) continue;
     let on = 0, n = 0; for (let x = a.x0 + 2; x < b.x0 - 1; x += 2, n++) { const y = a.y0 + (b.y0 - a.y0) * (x - a.x0) / (b.x0 - a.x0); for (let k = -2; k <= 2; k++) { const p = Math.round(y + k) * W + x; if (L[p] > 85 && L[p] - 14 > L[p - 4 * W] && L[p] - 14 > L[p + 4 * W]) { on++; break; } } }
-    if (n > 4 && on / n > (strict ? 0.6 : 0.45)) out.push({ x: (a.x + b.x) / 2 / W, y: (a.y + b.y) / 2 / H, x0: a.x / W, x1: b.x / W, h: (a.h + b.h) / 2 / H, s: (on / n) ** 2 * (a.d * b.d) ** 2 * (strict ? 3 : 1) });
+    if (n > 4 && on / n > (strict ? 0.6 : 0.45)) out.push({ x: (a.x + b.x) / 2 / W, y: (a.y + b.y) / 2 / H, x0: a.x / W, x1: b.x / W, ya: a.y / H, yb: b.y / H, h: (a.h + b.h) / 2 / H, s: (on / n) ** 2 * (a.d * b.d) ** 2 * (strict ? 3 : 1) });
   }
   return out.sort((a, b) => b.s * b.h - a.s * a.h).slice(0, 4);
 }

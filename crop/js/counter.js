@@ -1,7 +1,7 @@
 // The Ronaldo career goals counter, redrawn from m27's template (1080 x 1920, 25 fps, "ronaldo 1000 2.mov"). f, d and end are frames of that template.
 // In: the measured movement. Out: the same movement backwards. When a goal goes in, the number spins to the next one (hit()).
-import { clamp } from './core.js?v=1798033555';
-import { BACK, BURST, drawThousand, holdOf } from './thousand.js?v=1798033555';
+import { clamp } from './core.js?v=1798033990';
+import { BACK, BURST, drawThousand, holdOf } from './thousand.js?v=1798033990';
 
 export const IN = 30, SETTLE = 40; // frames: how long the way in (and out) takes, and how long a new number needs before it may leave again
 const MAN = 268, MAN_X = 112, OUT = 40; // the cut-out: its size, its left side, and how much of his head is out of the box. The box cuts him off below the shoulders

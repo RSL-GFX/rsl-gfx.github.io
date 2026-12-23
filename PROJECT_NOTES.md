@@ -62,3 +62,7 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 - Test cuts and goals in the real page, not only offline: the browser scales pictures a little differently, which once hid a cut.
 
 **Free kick with a hidden ball** (`freeKick` in `crop/js/core.js`): when the shot starts at rest and a wall of 3 or more players stands still, the frame holds on the taker, who is beyond the wall seen from the goal. It leaves when the TV camera starts to swing or zoom (the kick) and reaches the near post about 1.1 s later, or at the ball if it is clearly seen before that. It does nothing if the ball is already clearly seen beyond the wall. Test clip: Batna's direct free kick against NEOM.
+
+**Corner with a hidden ball** (`corner`): `goal.js` gives the foot of each post, so `findGoal` knows the goal line (`line`). The corner flag is where that line ends: the man standing on it far from the crowd in front of the goal is the taker. `waits` finds the kick for both corners and free kicks (the camera starts to swing or zoom). `freeKick` also takes a wall of two that stands alone on the wing. Both do nothing when the ball is clearly in sight (`inSight`) or already rolling. When changing them, test each set piece with the ball removed, mirrored, started late and with a sixth of the players missing, and check that open play never triggers them.
+
+**Of the week** is an `intro` and one or more `tag` graphics with the same `set`; `apart` splits drafts from before.

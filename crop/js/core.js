@@ -89,10 +89,13 @@ export function findGoal(samples) {
   if (!best || best.votes < 3) return null;
   // the nearest picture in which it was spotted at the same place gives the most exact answer
   const back = inv(G[best.k]), near = seen.filter(p => { const m = mul(G[p.k], back); return Math.abs(move(m, best.x0, best.y)[0] - p.x0) + Math.abs(move(m, best.x1, best.y)[0] - p.x1) < 0.02 + 0.012 * Math.abs(samples[p.k].t - samples[best.k].t); });
+  // the goal line, for finding the corner flag: where the two posts stand. Some looks lose the lower end of a post, so take the middle of them
+  const feet = near.filter(p => p.ya != null && p.s > 0.5).map(p => { const m = mul(G[best.k], inv(G[p.k])), a = move(m, p.x0, p.ya), b = move(m, p.x1, p.yb); return { a, b, tilt: (b[1] - a[1]) / (b[0] - a[0]) }; }), part = (v, f) => v.sort((a, b) => a - b)[Math.floor((v.length - 1) * f)];
+  const line = feet.length > 3 ? (() => { const tilt = part(feet.map(f => f.tilt), 0.5), x = (best.x0 + best.x1) / 2, y = (part(feet.map(f => f.a[1]), 0.75) + part(feet.map(f => f.b[1]), 0.75)) / 2; return [[x - 0.05, y - 0.05 * tilt], [x + 0.05, y + 0.05 * tilt]]; })() : null;
   return samples.map((s, k) => {
     let o = near[0]; for (const p of near) if (Math.abs(p.k - k) < Math.abs(o.k - k)) o = p;
     const m = mul(G[k], inv(G[o.k])), a = move(m, o.x0, o.y - o.h), b = move(m, o.x1, o.y), c = move(m, (o.x0 + o.x1) / 2, o.y);
-    return b[0] > a[0] && b[0] - a[0] < 0.6 ? { x0: a[0], x1: b[0], x: c[0], y0: a[1], y1: b[1] } : null;
+    return b[0] > a[0] && b[0] - a[0] < 0.6 ? { x0: a[0], x1: b[0], x: c[0], y0: a[1], y1: b[1], line: line && line.map(q => move(mul(G[k], back), ...q)) } : null;
   });
 }
 // The channel's own graphics (logo, score) stay on the screen from one shot to the next. Nothing in the stadium does, apart from
@@ -271,16 +274,20 @@ function setPiece(shot, samples, ball, goal) {
 // A free kick whose ball can't be seen, because a player stands in front of it: the wall gives it away. While the picture rests, players stand
 // shoulder to shoulder and nobody walks. The ball is on the far side of them, seen from the goal, where the taker starts his run.
 // Returns where that is, when it is hit, and when the ball has reached the goal (`until`).
-const WALL = 3;
-function wallX(people, side) { // the wall the ball has to pass: a row of players as tall as each other, closer together than they are wide
-  const P = people.filter(p => p.h > 0.05 && p.h < CLOSE).sort((a, b) => a.x - b.x), foot = p => p.y + p.h / 2; let best = null;
+const WALL = 3; // or two, when nobody else is near them: a free kick from the wing
+function wallX(people, side, two = false) { // the wall the ball has to pass: a row of players as tall as each other, closer together than they are wide
+  const P = people.filter(p => p.h > 0.05 && p.h < CLOSE).sort((a, b) => (a.x - b.x) * side), foot = p => p.y + p.h / 2; let best = null;
   for (const a of P) {
-    const row = [a]; for (const b of P) { const c = row[row.length - 1], h = (b.h + c.h) / 2; if (b.x > c.x && b.x - c.x < 0.35 * h + 0.003 && Math.abs(foot(b) - foot(c)) < 0.2 * h && Math.abs(b.h / c.h - 1) < 0.25) row.push(b); }
-    if (row.length >= WALL && (!best || row.length > best.n)) best = { n: row.length, x: side > 0 ? row[row.length - 1].x : row[0].x, h: a.h, foot: foot(a) };
+    const row = [a]; for (const b of P) { const c = row[row.length - 1], h = (b.h + c.h) / 2; if ((b.x - c.x) * side > 0 && Math.abs(b.x - c.x) < 0.37 * h + 0.003 && Math.abs(foot(b) - foot(c)) < 0.2 * h && Math.abs(b.h / c.h - 1) < 0.25) row.push(b); }
+    const lone = () => P.every(p => row.includes(p) || row.some(q => Math.abs(p.x - q.x) < 0.01) || row.every(q => Math.abs(p.x - q.x) > 0.08) || Math.abs(foot(p) - foot(a)) > 0.8 * a.h);
+    if (two ? row.length !== 2 || !lone() : row.length < WALL) continue;
+    const r = { x: row[row.length - 1].x, h: a.h, foot: foot(a) }; if (!best || (r.x - best.x) * side > 0) best = r; // of several rows, the one nearest to the ball
   }
   return best;
 }
-export function freeKick(shot, samples, ball, goal, { calm = 0.6, slow = 0.05, fast = 0.1, flight = 1.1, pace = 0.7 } = {}) {
+// The camera waits for the kick and swings after the ball as soon as it is hit. Returns the kick (`kick`, `t`), the looks before it (`rest`)
+// and which way the picture went, or null if it was moving from the start.
+function waits(shot, samples, ball, { calm = 0.28, slow = 0.05, fast = 0.1 } = {}) {
   const V = [0], Z = [0]; // how far the picture has swung to the right so far, and how much it has zoomed in
   for (let k = 1; k < samples.length; k++) {
     const c = samples[k].cam, H = c && (c.H || [c.s, 0, c.tx, 0, c.s, c.ty, 0, 0, 1]), dx = H ? 0.5 - move(H, 0.5, 0.5)[0] : 0;
@@ -288,25 +295,61 @@ export function freeKick(shot, samples, ball, goal, { calm = 0.6, slow = 0.05, f
   }
   const at = t => { let i = samples.findIndex(s => s.t >= t - 1e-3); return i < 0 ? samples.length - 1 : i; }, speed = (a, b) => { const i = at(a), j = at(b), dt = samples[j].t - samples[i].t; return dt > 0.1 ? (Math.abs(V[j] - V[i]) + Math.abs(Z[j] - Z[i]) / 2) / dt : 0; };
   let t = shot.a; const end = samples[samples.length - 1].t; if (speed(t, t + calm) > slow || end - t < calm) return null;
-  while (t < end - 0.3 && speed(t, t + 0.4) < fast) t += 0.04; // the camera follows the ball as soon as it is hit
+  while (t < end - 0.3 && speed(t, t + 0.4) < fast) t += 0.04;
   if (t - shot.a < calm) return null;
-  const kick = at(t), rest = samples.slice(0, kick + 1).filter(s => s.people.length >= 6), swing = V[at(t + 0.8)] - V[kick], g = goal && goal[kick];
-  const dir = -Math.sign(swing); if (rest.length < 4 || (!g && Math.abs(swing) < 0.03)) return null;
-  const mid = rest.map(s => groupX([s])).sort((a, b) => a - b)[rest.length >> 1], side = g ? Math.sign(mid - g.x) || 1 : dir; // from the goal towards the ball
-  // one look misses a man now and then, so the two looks before it count too: the picture is at rest
-  const pool = i => { const P = [...rest[i].people]; for (const s of rest.slice(Math.max(0, i - 2), i)) for (const p of s.people) if (!P.some(q => Math.abs(q.x - p.x) < 0.1 * p.h && Math.abs(q.y - p.y) < 0.3 * p.h)) P.push(p); return P; };
-  const walls = rest.map((s, i) => wallX(pool(i), side)).filter(Boolean); if (walls.length < rest.length * 0.6) return null;
-  const w = walls.map(q => q.x).sort((a, b) => a - b)[walls.length >> 1], W = walls.reduce((a, b) => Math.abs(b.x - w) < Math.abs(a.x - w) ? b : a);
-  if (walls.filter(q => Math.abs(q.x - w) < 0.015).length < walls.length * 0.6 || (g && Math.abs(w - g.x) < 0.15)) return null; // it stands still, and not on the goal line as at a corner
-  // everybody beyond the wall, on the grass: the spare officials further back look smaller
-  const out = s => s.people.filter(p => (p.x - w) * side > 0.06 && p.h > W.h * 0.85 && p.y + p.h / 2 > W.foot - 0.04), late = rest[rest.length - 1], men = out(late); if (!men.length) return null;
-  const first = rest.find(s => late.t - s.t < 1) || rest[0], runs = p => { let q = p; for (let i = rest.length - 2; i >= 0 && rest[i].t >= first.t; i--) { const near = out(rest[i]).reduce((a, b) => !a || Math.hypot(b.x - q.x, b.y - q.y) < Math.hypot(a.x - q.x, a.y - q.y) ? b : a, null); if (near && Math.abs(near.x - q.x) < 0.03) q = near; } return (q.x - p.x) * side; };
-  let taker = null, most = 0.012; for (const p of men) { const r = runs(p); if (r > most) { most = r; taker = p; } }
-  let x = taker && taker.x; if (x == null) { let bs = -1; for (const c of men) { let s = 0, m = 0; for (const q of men) { const v = Math.exp(-(((q.x - c.x) / 0.1) ** 2)); s += v; m += v * q.x; } if (s > bs) { bs = s; x = m / s; } } }
-  // seen well enough in the right place already: nothing to add
-  if (ball.slice(0, kick + 1).filter(b => b && b.sure && (b.x - w) * side > 0.04).length > 1) return null;
-  const clear = ball.findIndex((b, i) => i > kick && b && b.q > 0.4 && Math.abs(b.x - x) < pace * (samples[i].t - t) + 0.05), land = g ? t + flight : Infinity, seenAt = clear < 0 ? Infinity : samples[clear].t, until = Math.min(land, seenAt, end);
-  const G = goal && goal[at(land)]; return { x: clamp(x, 0.02, 0.98), t, group: mid, until, to: land < seenAt && G ? (side > 0 ? G.x1 : G.x0) : null };
+  const kick = at(t), rest = samples.slice(0, kick + 1).filter(s => s.people.length >= 6), swing = V[at(t + 0.8)] - V[kick];
+  let from = null, last = null, roll = 0; // how far a clearly seen ball rolls: open play. A jump from one ball to another is not rolling
+  ball.slice(0, kick + 1).forEach((b, i) => { if (!b || !b.sure) return; if (!last || samples[i].t - last.t > 0.4 || Math.abs(b.x - last.x) > 0.05) from = b.x; last = { x: b.x, t: samples[i].t }; roll = Math.max(roll, Math.abs(b.x - from)); });
+  if (rest.length < 3 || roll > 0.06) return null;
+  return { t, kick, rest, swing, end, at, over: t >= end - 0.3 };
+}
+// one look misses a man now and then, so the two looks before it count too: the picture is at rest
+const pool = (rest, i) => { const P = [...rest[i].people]; for (const s of rest.slice(Math.max(0, i - 2), i)) for (const p of s.people) if (!P.some(q => Math.abs(q.x - p.x) < 0.1 * p.h && Math.abs(q.y - p.y) < 0.3 * p.h)) P.push(p); return P; };
+// The ball comes first: is it clear to see before the kick? One lying beside the goal is a spare
+const inSight = (samples, ball, kick, g) => ball.slice(0, kick + 1).filter(b => b && b.sure && !(g && b.x > g.x0 - 0.08 && b.x < g.x1 + 0.08)).length > Math.max(1, samples.slice(0, kick + 1).filter(s => s.det !== false).length * 0.4);
+// The kick is taken at `x`, the ball flies towards `to` and is there after `flight` seconds, unless it is clearly seen on its way before
+function flies(samples, ball, w, x, to, mid, flight, pace = 0.7) {
+  const clear = ball.findIndex((b, i) => i > w.kick && b && b.q > 0.4 && Math.abs(b.x - x) < pace * (samples[i].t - w.t) + 0.05), land = w.t + flight, seenAt = clear < 0 ? Infinity : samples[clear].t;
+  return { x: clamp(x, 0.02, 0.98), t: w.over ? w.end : w.t, group: mid, until: Math.min(land, seenAt, w.end), to: !w.over && land < seenAt && to != null ? clamp(to, 0, 1) : null };
+}
+export function freeKick(shot, samples, ball, goal, { flight = 1, ...o } = {}) {
+  const c = waits(shot, samples, ball, o); if (!c) return null;
+  const { rest, kick, swing } = c, g = goal && goal[kick], mids = rest.map(s => groupX([s])).filter(x => x != null).sort((a, b) => a - b), mid = mids[mids.length >> 1]; if (mid == null || inSight(samples, ball, kick, g)) return null;
+  // from the goal towards the ball. Without the goal: against the swing of the camera, and before the kick away from where most players are
+  const kicked = Math.abs(swing) >= 0.03 ? [-Math.sign(swing)] : null, any = kicked || [1, -1], sides = g ? [Math.sign(mid - g.x) || 1] : any;
+  let best = null;
+  // first a wall of two out on the wing, with nobody but the takers beyond it, then the real wall
+  for (const [side, two] of [...any.map(s => [s, true]), ...sides.map(s => [s, false])]) {
+    if (best && !two) break;
+    const walls = rest.map((s, i) => wallX(pool(rest, i), side, two)).filter(Boolean), same = x => walls.map(q => q.x).filter(v => Math.abs(v - x) < 0.015).sort((a, b) => a - b);
+    const row = walls.map(q => same(q.x)).filter(v => v.length >= rest.length * 0.45).sort((a, b) => (b[b.length >> 1] - a[a.length >> 1]) * side)[0]; if (!row) continue; // it stands still: seen at one place again and again
+    const w = row[row.length >> 1];
+    const W = walls.reduce((a, b) => Math.abs(b.x - w) < Math.abs(a.x - w) ? b : a);
+    if (g && Math.abs(w - g.x) < 0.15) continue; // not on the goal line as at a corner
+    // everybody beyond the wall, on the grass: the spare officials further back look smaller
+    const out = s => s.people.filter(p => (p.x - w) * side > 0.06 && p.h > W.h * 0.6 && p.y + p.h / 2 > W.foot - 0.04), late = { ...rest[rest.length - 1], people: pool(rest, rest.length - 1) }, men = out(late); if (!men.length) continue;
+    if (two ? men.length > 2 || (w - mid) * side < 0.2 : men.length > late.people.length / 3) continue; // few stand beyond a wall
+    const first = rest.find(s => late.t - s.t < 1) || rest[0], runs = p => { let q = p; for (let i = rest.length - 2; i >= 0 && rest[i].t >= first.t; i--) { const near = out(rest[i]).reduce((a, b) => !a || Math.hypot(b.x - q.x, b.y - q.y) < Math.hypot(a.x - q.x, a.y - q.y) ? b : a, null); if (near && Math.abs(near.x - q.x) < 0.03) q = near; } return (q.x - p.x) * side; };
+    let taker = null, most = 0.012; for (const p of men) { const r = runs(p); if (r > most) { most = r; taker = p; } }
+    let x = taker && taker.x; if (x == null) { let bs = -1; for (const c of men) { let s = 0, m = 0; for (const q of men) { const v = Math.exp(-(((q.x - c.x) / 0.1) ** 2)); s += v; m += v * q.x; } if (s > bs) { bs = s; x = m / s; } } }
+    if (ball.slice(0, kick + 1).filter(b => b && b.sure && (b.x - w) * side > 0.04).length > 1) return null; // seen well enough in the right place already: nothing to add
+    const G = goal && goal[c.at(c.t + flight)], r = { ...flies(samples, ball, c, x, G ? G.x : x - side * 0.5, mid, flight), men: men.length };
+    if (!best || r.men < best.men) best = r;
+  }
+  return best;
+}
+// A corner whose ball can't be seen: the flag is where the goal line ends. While the players wait in front of the goal, the man
+// standing on that line far away from them takes it.
+export function corner(shot, samples, ball, goal, { flight = 1.2, far = 0.25, near = 0.6, ...o } = {}) {
+  const c = goal && waits(shot, samples, ball, o); if (!c) return null;
+  const { rest, kick } = c, mids = rest.map(s => groupX([s])).filter(x => x != null).sort((a, b) => a - b), mid = mids[mids.length >> 1], g = goal[kick];
+  if (!g || !g.line || mid == null || Math.abs(mid - g.x) > 0.26) return null; // everybody waits in front of the goal
+  const votes = []; rest.forEach(s => { const q = goal[samples.indexOf(s)]; if (!q || !q.line) return; const [a, b] = q.line, tilt = (b[1] - a[1]) / (b[0] - a[0]);
+    for (const p of s.people) { const d = Math.abs(p.x - q.x), off = p.y + p.h / 2 - (a[1] + tilt * (p.x - a[0])); if (d > far && Math.abs(p.x - mid) > far && p.y + p.h / 2 < 0.97) votes.push({ x: p.x, v: Math.exp(-((off / (near * p.h + 0.02)) ** 2)) }); } });
+  let x = null, most = 0; for (const a of votes) { let m = 0, v = 0; for (const b of votes) { const e = b.v * Math.exp(-(((b.x - a.x) / 0.04) ** 2)); m += e; v += e * b.x; } if (m > most) { most = m; x = v / m; } }
+  if (x == null || most < rest.length * 0.35) return null;
+  if (inSight(samples, ball, kick, g)) return null;
+  return flies(samples, ball, c, x, mid, mid, flight);
 }
 // `before`: the next shot is open play, so a ball lying still here is waiting for a free kick or a corner. After a goal it is just a spare ball.
 export function targetPath(shot, samples, ball, before = false, taker = null, goal = null, o = {}) {
@@ -387,7 +430,7 @@ export function findTargets(duration, cuts, samples, o = {}) {
   const shots = list.map(({ s, S }, i) => {
     const close = near[i], goal = close ? null : findGoal(S), ending = ends(i), ball = linkBall(S, { logos, goal, ending, ...o });
     if (goal && ending) { const k = shotIn(S, ball, goal, o.shotIn); if (k != null && (ball.home == null || k < ball.home)) { ball.home = k; for (let i = k; i < ball.length; i++) ball[i] = null; } }
-    return { s, S, ball, close, goal, taker: close ? null : setPiece(s, S, ball, near[i - 1] ? goal : null) || freeKick(s, S, ball, goal, o.wall), play: !close && ball.filter(Boolean).length > 10 };
+    return { s, S, ball, close, goal, taker: close ? null : setPiece(s, S, ball, near[i - 1] ? goal : null) || corner(s, S, ball, goal, o.corner) || freeKick(s, S, ball, goal, o.wall), play: !close && ball.filter(Boolean).length > 10 };
   });
   // Before the kick there is often a close-up, and before that the same wide picture, waiting: the taker is in the same place
   shots.forEach((k, i) => {
