@@ -2,11 +2,11 @@
 // A graphic on the timeline: {id, tpl, at, dur, v: {field: value}, size, pos: {fmt: {part: {x, y}}}}. at and dur are timeline seconds.
 // "Of the week" is an intro and one or more name tags, each a graphic of its own. The ones that were added together share `set`.
 // The original is 1080 x 1920; every part is drawn in those pixels and then scaled and placed for the size of the video.
-import { clamp, clipStart } from './core.js?v=1798035354';
-import { M, PLATE } from './graphics-data.js?v=1798035354';
-import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1798035354';
-import * as B from './score.js?v=1798035354';
-import { FULL, LEAST } from './thousand.js?v=1798035354';
+import { clamp, clipStart } from './core.js?v=1798035743';
+import { M, PLATE } from './graphics-data.js?v=1798035743';
+import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1798035743';
+import * as B from './score.js?v=1798035743';
+import { FULL, LEAST } from './thousand.js?v=1798035743';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
   ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
@@ -155,7 +155,7 @@ const board = g => { const all = marksOf(g).map(m => ({ ...m, f: m.t * FPS })); 
 export const boardAt = (g, t) => { const s = B.stateAt(board(g), (t - g.at) * FPS); return { h: String(s.h), a: String(s.a), clock: B.clockText(s.clock) }; };
 export const markName = m => { if (!isTime(m)) return `${whole(m.h)}-${whole(m.a)}`; const s = B.seconds(m.clock); return s === null ? '?' : `${Math.floor(s / 60)}'`; };
 // Drafts made before a template was split up: a scoreboard change that held both the score and the minute, and an intro with its name tag in one.
-const synced = g => { if (g.synced) return g; const n = { ...g, synced: true }; return goalOf(n) ? { ...n, ...clockFrom(n, B.exactAt({ ...board(n), sync: null }, zero(n))) } : n; }; // before, the minute was always the one at the start
+const synced = g => { if (g.synced) return g; const n = { ...g, synced: true, ...(whole(g.v.h) || whole(g.v.a) ? { held: true } : {}) }; return goalOf(n) ? { ...n, ...clockFrom(n, B.exactAt({ ...board(n), sync: null }, zero(n))) } : n; }; // before, the minute was always the one at the start, and the first scoreboard could start with any score (`held`)
 export const apart = g => g.marks ? [withGoal(synced({ ...g, marks: g.marks.flatMap(m => 'h' in m && 'clock' in m ? [{ t: m.t, h: m.h, a: m.a }, ...(B.seconds(m.clock) === null ? [] : [{ t: m.t, clock: m.clock }])] : [m]) }))] : g.tpl === 'week' ? [{ ...g, tpl: 'intro', set: g.id, dur: INTRO / FPS }, { ...g, id: g.id + 'n', tpl: 'tag', set: g.id, at: g.at + CARD / FPS, dur: Math.max((TAG - 24) / FPS, g.dur - CARD / FPS) }] : [g];
 export function setMark(g, i, m, total) { // m.t is a second of the timeline
   const at = clamp(Math.min(g.at, m.t - first(g)), 0, g.at), marks = g.marks.map(q => ({ ...q, t: q.t + g.at - at })); marks[i] = { ...marks[i], ...m, t: m.t - at };
@@ -179,7 +179,7 @@ export function inOrder(list) {
   const now = new Map(); let prev = null;
   for (const g of list.filter(g => g.marks).sort((p, q) => p.at - q.at)) {
     let n = !!g.on === !!prev ? g : { ...g, on: !g.on };
-    if (prev) { const s = prev.v.home === n.v.home && prev.v.away === n.v.away ? boardAt(prev, endOf(prev)) : { h: '0', a: '0' }; if (whole(s.h) !== whole(n.v.h) || whole(s.a) !== whole(n.v.a)) n = startAs(n, s.h, s.a); }
+    if (!n.held || prev) { const s = prev && prev.v.home === n.v.home && prev.v.away === n.v.away ? boardAt(prev, endOf(prev)) : { h: '0', a: '0' }; if (whole(s.h) !== whole(n.v.h) || whole(s.a) !== whole(n.v.a)) n = startAs(n, s.h, s.a); }
     now.set(g.id, n); prev = n;
   }
   return list.map(g => now.get(g.id) || g);

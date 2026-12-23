@@ -1,8 +1,8 @@
-import * as C from './core.js?v=1798035354';
-import { exportEdit, loadBug } from './export.js?v=1798035354';
-import { track, stop, warmUp } from './tracker.js?v=1798035354';
-import * as G from './graphics.js?v=1798035354';
-import * as D from './drafts.js?v=1798035354';
+import * as C from './core.js?v=1798035743';
+import { exportEdit, loadBug } from './export.js?v=1798035743';
+import { track, stop, warmUp } from './tracker.js?v=1798035743';
+import * as G from './graphics.js?v=1798035743';
+import * as D from './drafts.js?v=1798035743';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -336,7 +336,7 @@ function showGraphic() { // the fields of the selected graphic
     : f.type === 'number' ? `<input type="text" inputmode="numeric" id="g-${f.k}" data-k="${f.k}" maxlength="${f.max || 4}" autocomplete="off" value="${esc(g.v[f.k])}">`
     : `<input type="text" id="g-${f.k}" data-k="${f.k}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${f.hint}" value="${esc(g.v[f.k])}">`))).join('')
     + (g.hits ? '<div class="f">The number changes at</div><div id="g-hits"></div><button class="btn sm" type="button" id="g-more">Add another goal</button>' : '')
-    + (g.marks ? '<p class="hint">Drag the yellow marker on the timeline to the moment the ball goes in. The score changes there, and the clock shows your minute at that exact moment. For the next goal, move the playhead and press Scoreboard above again.</p><div class="f">Minute changes</div><div id="g-times"></div><button class="btn sm" type="button" data-add="clock">+ New minute</button><button class="btn sm" type="button" id="g-cut" style="margin-top:14px">Cut at playhead</button><p class="hint">Cuts this scoreboard in two, like the scissors.</p>' : '')
+    + (g.marks ? '<p class="hint">Drag the yellow marker on the timeline to the moment the ball goes in. The score changes there, and the clock shows your minute at that exact moment. For the next goal, move the playhead and press Scoreboard above again.</p>' + (g.on || g.marks.some(G.isTime) ? '<div class="f">Minute changes</div><div id="g-times"></div><button class="btn sm" type="button" data-add="clock">+ New minute</button>' : '<div id="g-times"></div>') + '<button class="btn sm" type="button" id="g-cut" style="margin-top:14px">Cut at playhead</button><p class="hint">Cuts this scoreboard in two, like the scissors.</p>' : '')
     + (g.set && !g.marks ? '<button class="btn sm" type="button" id="g-name-add" style="margin-top:14px">+ Add another name</button><p class="hint">The intro and every name have their own bar on the timeline. Drag each one to its moment.</p>' : '')
     + `<label class="f" for="g-size">Scale</label><input type="range" id="g-size" min="0.5" max="1.6" step="0.02" value="${g.size}"><p class="hint">Drag it on the preview to move it. Each video size keeps its own place.</p><div class="row"><button class="btn sm" type="button" id="g-home">Reset place</button><button class="btn sm" type="button" id="g-del">Delete</button></div>`;
   showHits(); showMarks();
