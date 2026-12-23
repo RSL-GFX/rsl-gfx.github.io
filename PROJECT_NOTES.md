@@ -67,4 +67,4 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 
 **Of the week** is an `intro` and one or more `tag` graphics with the same `set`; `apart` splits drafts from before.
 
-**Scoreboard**: no way out. `cutBoard` cuts one in two (`on`: carries on from the one before while they touch, `tick`: fraction of the clock, `set`: same place, size and clubs). A part with another score than the one before flips at the cut. `spaceOf` keeps scoreboards from overlapping.
+**Scoreboard**: no way out. Only the first one in the video comes in with a movement (`firstIn` sets `on` for the others). `cutBoard` cuts one in two (`tick`: fraction of the clock, `set`: same place, size and clubs). Each has a goal waiting on it (`withGoal`), a yellow marker to drag; with the score of the start it changes nothing. `spaceOf` keeps scoreboards from overlapping.
