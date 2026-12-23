@@ -1,10 +1,10 @@
 // The match scoreboard, redrawn from m27's template (1080 x 1920, 25 fps, "scorebored.mov"). f, d and end are frames of that template.
 // In: the measured movement. It leaves with a cut, as m27 asked.
-import { clamp } from './core.js?v=1798035018';
-import { adv, ease, numFont, soft } from './counter.js?v=1798035018';
+import { clamp } from './core.js?v=1798035193';
+import { adv, ease, numFont, soft } from './counter.js?v=1798035193';
 
-export const IN = 46, SETTLE = 24; // frames: until everything stands still, and the time a new score needs
-const Y0 = 286, Y1 = 374, MID = 540, TILE = 96, CUT = 16, NAVY = '#111925', FIRST = 18; // the bar from top to bottom, the club tiles and their round corners, the frame at which the clock starts
+export const IN = 46, SETTLE = 24, FIRST = 18; // frames: until everything stands still, the time a new score needs, and the frame at which the clock starts
+const Y0 = 286, Y1 = 374, MID = 540, TILE = 96, CUT = 16, NAVY = '#111925'; // the bar from top to bottom, the club tiles and their round corners
 export const BOX = { x: 250.5, y: 268, w: 579, h: 174 }; // everything it covers
 
 // one number per original frame
@@ -24,14 +24,14 @@ export function seconds(s) {
 export const clockText = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 // What the board says at frame f. The score and the clock know nothing of each other: goals = [{f, h, a}] = the score from there on, times = [{f, clock}] = the clock jumps there and runs on. Both in order.
 // scoreWas and clockWas are what stood there before the last change, and the frame it came at.
-export function stateAt({ h, a, clock, goals, times, start = FIRST }, f) { // start = the frame at which the clock starts
-  let from = start, base = clock, s = { h, a }, scoreWas = null, clockWas = null; const time = to => base + Math.max(0, Math.floor((to - from) / 25 + 1e-6));
+export function stateAt({ h, a, clock, goals, times, start = FIRST, sync = null }, f) { // start = the frame at which the clock starts, sync = the frame at which it shows `clock`: before that it counts up to it
+  let from = sync ?? start, base = clock, s = { h, a }, scoreWas = null, clockWas = null; const time = to => Math.max(0, Math.floor(base + (from === sync ? to - from : Math.max(0, to - from)) / 25 + 1e-6));
   for (const m of goals) if (m.f <= f) { scoreWas = { ...s, f: m.f }; s = { h: m.h, a: m.a }; }
   for (const m of times) if (m.f <= f) { clockWas = { clock: time(m.f), f: m.f }; base = m.clock; from = m.f; }
   return { ...s, clock: time(f), scoreWas, clockWas };
 }
 // the clock at frame f with its fraction, for cutting a scoreboard in two
-export const exactAt = ({ clock, times, start = FIRST }, f) => { const m = times.filter(m => m.f <= f).pop(); return (m ? m.clock : clock) + Math.max(0, f - (m ? m.f : start)) / 25; };
+export const exactAt = ({ clock, times, start = FIRST, sync = null }, f) => { const m = times.filter(m => m.f <= f).pop(); return Math.max(0, m ? m.clock + (f - m.f) / 25 : sync !== null ? clock + (f - sync) / 25 : clock + Math.max(0, f - start) / 25); };
 function clockFace(ctx, s, y) { // only the last digit moves from second to second, the rest stands still
   const [m, sec] = clockText(s).split(':'), size = 40, z = size / 114, slot = adv(0) * z, dot = 13, gap = 1.5, mw = [...m].reduce((w, c) => w + adv(c) * z + gap, 0), all = mw + dot + adv(sec[0]) * z + gap + slot, fit = Math.min(1, 172 / all);
   ctx.save(); ctx.translate(MID, y); ctx.scale(fit, fit); ctx.fillStyle = '#fff'; ctx.font = numFont(size); let x = -all / 2; ctx.textAlign = 'left';
