@@ -1,7 +1,7 @@
 // Goal 1000: the counter bursts open and fills the whole picture, 1000 slams in digit by digit, and everything goes back into the box.
 // d = frames (25 a second) after the ball went in. The build-up is drawn by the counter itself, this is what comes from BURST on.
-import { clamp } from './core.js?v=1798036177';
-import { adv, box, ease, NAVY, numFont, soft, wave, wideOf } from './counter.js?v=1798036177';
+import { clamp } from './core.js?v=1798038016';
+import { adv, box, ease, NAVY, numFont, soft, wave, wideOf } from './counter.js?v=1798038016';
 
 export const BURST = 26, BACK = 15, LEAST = 92, FULL = 124; // frames: the box bursts, the way back into the box, and the room the whole thing needs, at least and at best
 export const holdOf = room => clamp(room - BACK - 6, LEAST - BACK - 6, FULL - BACK - 6); // when it starts to go back

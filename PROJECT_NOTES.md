@@ -40,6 +40,7 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 
 ## Crop & Cut (`crop/`, https://rsl-gfx.github.io/crop/)
 - 16:9 in, 9:16 / 4:5 / 1:1 / 16:9 out, all in the browser (WebGPU, mediabunny). Same password gate. Bump `spl-build` and every `?v=` together on each push.
+- Fast balls: the ball finder misses a blurred ball, so `js/movers.js` also lists, 25 times a second, small bright things that moved against the stadium (picture before, now and after, camera movement taken out). `flights` in `core.js` keeps the runs with a steady speed and direction, and `withFlights` adds them to what the ball finder saw. This works on any clip and is the first thing to look at when a new clip fails, before adding rules for one kind of play.
 - The editor opens at once and tracking runs behind it. `js/tracker.js` starts up to 4 `scan-worker.js` (each reads a stretch: cuts, camera movement, small white things on the grass at 25 Hz) and one `ball-worker.js` (RF-DETR Nano on picture pieces at about 8 Hz, `models/`).
 - `js/motion.js` undoes the camera pan with a full perspective match, `js/spots.js` finds ball-like spots, `js/core.js` links the ball, plans the camera and holds the timeline logic, `js/export.js` renders.
 - The frame always follows the ball; there is no Manual switch. Dragging the frame adds a framing point. The weights in `linkBall` were set on several real goals: re-check them all if you change one.

@@ -1,9 +1,10 @@
 // Reads one stretch of the video on this computer: scene cuts, timeline thumbnails, camera movement and ball-like spots,
 // 25 times a second. Eight times a second it also cuts out the pieces of the picture that the ball finder looks at.
 import * as MB from './vendor/mediabunny.min.mjs';
-import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1798036177';
-import { SW, SH, findSpots } from './spots.js?v=1798036177';
-import { findGoals } from './goal.js?v=1798036177';
+import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1798038016';
+import { SW, SH, findSpots } from './spots.js?v=1798038016';
+import { findGoals } from './goal.js?v=1798038016';
+import { plate, findMovers } from './movers.js?v=1798038016';
 
 const GRID = 0.04, LOOK = 3, SIZE = 384, CW = 64, CH = 36, LEAD = 0.4;
 const canvas = (w, h) => { const c = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true, alpha: false }); c.imageSmoothingQuality = 'medium'; return c; };
@@ -20,6 +21,7 @@ function shrink(d) { // SW x SH -> MW x MH
 }
 const sums = d => { const o = new Float32Array(CW * CH * 3); let j = 0; for (let i = 0; i < d.length; i += 4) { o[j++] = d[i]; o[j++] = d[i + 1]; o[j++] = d[i + 2]; } return o; };
 const small = s => { s.draw(tiny, 0, 0, CW, CH); return sums(tiny.getImageData(0, 0, CW, CH).data); };
+const full = c => c.H || [c.s, 0, c.tx, 0, c.s, c.ty, 0, 0, 1];
 const diff = (a, b) => { let z = 0; for (let i = 0; i < a.length; i++) z += Math.abs(a[i] - b[i]); return z / a.length / 255; };
 function alike(a, b) { // 1 = same picture, 0 = nothing in common
   let ma = 0, mb = 0, ab = 0, aa = 0, bb = 0; for (let i = 0; i < a.length; i++) { ma += a[i]; mb += b[i]; } ma /= a.length; mb /= a.length;
@@ -50,6 +52,8 @@ self.onmessage = async ({ data: { file, from, to, every, look, port } }) => {
     if (!vt || !await vt.canDecode()) throw new Error('This browser cannot read the video. Export it from Premiere as H.264 MP4 and try again.');
     const W = vt.displayWidth, H = vt.displayHeight, th = new OffscreenCanvas(160, 90), tc = th.getContext('2d');
     let cell = -1, prev = null, pyr = null, avg = 0, calm = null, lastCut = -1, k = 0, n = 0, thumb = Math.ceil(from / every - 1e-6) * every, sent = 0, between = [];
+    let late = null, two = null, one = null; // a picture is compared with the one after it too, so its results wait for one picture
+    const send = next => { if (late) { if (two && one && next && late.q.cam && next.cam && one.k === two.k + 1) late.q.moves = findMovers(two.plate, one.plate, next.plate, full(late.q.cam), full(next.cam)); postMessage({ type: 'sample', q: late.q }); late = null; } };
     for await (const s of new MB.VideoSampleSink(vt).samples(Math.max(0, from - LEAD), to)) {
       const t = Math.max(0, s.timestamp), c = Math.floor(t / GRID + 0.02);
       if (c === cell) { between.push(s); continue; } // 50 or 60 frames a second: the frames in between only matter around a cut
@@ -69,10 +73,11 @@ self.onmessage = async ({ data: { file, from, to, every, look, port } }) => {
           } else { avg = avg * 0.72 + z * 0.28; calm = calm == null ? same : calm * 0.72 + same * 0.28; }
         }
         prev = cur; pyr = P; if (cut >= 0) { k = 0; n = 0; cam = null; }
+        const grass = pitch(d), here = grass.all >= 0.2 ? { plate: plate(D), cam, k: c } : null; send(here && one && here.k === one.k + 1 ? here : null); two = one; one = here;
         if (t < from) continue;
         if (t >= thumb) { s.draw(tc, 0, 0, 160, 90); const bmp = th.transferToImageBitmap(); postMessage({ type: 'thumb', t, bmp }, [bmp]); while (thumb <= t) thumb += every; }
         const q = { t, balls: [], people: [], spots: [], cam, det: false };
-        const grass = pitch(d); if (grass.all >= 0.2) { q.spots = findSpots(D); if (Math.round(t / GRID) % 5 === 0) q.goals = findGoals(D); }
+        if (grass.all >= 0.2) { q.spots = findSpots(D); if (Math.round(t / GRID) % 5 === 0) q.goals = findGoals(D); }
         if (look && k++ % LOOK === 0) {
           const list = pieces(W, H, n++, grass);
           if (list.length) {
@@ -81,11 +86,11 @@ self.onmessage = async ({ data: { file, from, to, every, look, port } }) => {
             waiting++; port.postMessage({ t, jobs, small: d.buffer }, [...jobs.map(j => j.px), d.buffer]);
           }
         }
-        postMessage({ type: 'sample', q });
+        late = { q };
         if (t - sent > 0.4) { sent = t; postMessage({ type: 'at', t }); }
       } finally { s.close(); between.forEach(b => b.close()); between = []; }
     }
-    between.forEach(b => b.close());
+    send(null); between.forEach(b => b.close());
     postMessage({ type: 'done' });
   } catch (e) { postMessage({ type: 'error', message: String(e && e.message || e) }); }
 };
