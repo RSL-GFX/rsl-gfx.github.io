@@ -23,11 +23,13 @@ export function seconds(s) {
   return (+m[1] + (+m[3] || 0)) * 60 + Math.min(59, +m[2] || 0);
 }
 export const clockText = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-// What the board says at frame f. marks = [{f, h, a, clock}] in order, h and a = the score from there on, clock = seconds or null when it just goes on. The clock always runs
-export function stateAt({ h, a, clock, marks }, f) {
-  let from = FIRST, base = clock, was = null, s = { h, a }; const time = to => base + Math.max(0, Math.floor((to - from) / 25 + 1e-6));
-  for (const m of marks) { if (m.f > f) break; was = { ...s, clock: time(m.f), f: m.f }; s = { h: m.h, a: m.a }; if (m.clock !== null) { base = m.clock; from = m.f; } }
-  return { ...s, clock: time(f), was };
+// What the board says at frame f. The score and the clock know nothing of each other: goals = [{f, h, a}] = the score from there on, times = [{f, clock}] = the clock jumps there and runs on. Both in order.
+// scoreWas and clockWas are what stood there before the last change, and the frame it came at.
+export function stateAt({ h, a, clock, goals, times }, f) {
+  let from = FIRST, base = clock, s = { h, a }, scoreWas = null, clockWas = null; const time = to => base + Math.max(0, Math.floor((to - from) / 25 + 1e-6));
+  for (const m of goals) if (m.f <= f) { scoreWas = { ...s, f: m.f }; s = { h: m.h, a: m.a }; }
+  for (const m of times) if (m.f <= f) { clockWas = { clock: time(m.f), f: m.f }; base = m.clock; from = m.f; }
+  return { ...s, clock: time(f), scoreWas, clockWas };
 }
 function clockFace(ctx, s, y) { // only the last digit moves from second to second, the rest stands still
   const [m, sec] = clockText(s).split(':'), size = 40, z = size / 114, slot = adv(0) * z, dot = 13, gap = 1.5, mw = [...m].reduce((w, c) => w + adv(c) * z + gap, 0), all = mw + dot + adv(sec[0]) * z + gap + slot, fit = Math.min(1, 172 / all);
@@ -54,12 +56,12 @@ function flip(ctx, from, to, x, y, d) { // a small dip, then the old number leav
 // ---------- all of it ----------
 // home, away = {color, img, q}: the club's colour, its badge and the size it is drawn at. emblem = the four layers of the league's emblem, back to front
 export function drawScore(ctx, { state, f, end, home, away, emblem, at }) {
-  if (f <= 0 || end <= 0) return; const e = Math.min(f, end * BACK), S = stateAt(state, f), was = S.was, d = was ? f - was.f : 99, scored = was && (was.h !== S.h || was.a !== S.a);
+  if (f <= 0 || end <= 0) return; const e = Math.min(f, end * BACK), S = stateAt(state, f), was = S.scoreWas, then = S.clockWas, d = was ? f - was.f : 99, c = then ? f - then.f : 99, scored = was && (was.h !== S.h || was.a !== S.a);
   ctx.textBaseline = 'alphabetic'; ctx.letterSpacing = '0px'; ctx.direction = 'ltr';
   const half = at(WIDE, e - 21), L = MID - half, R = MID + half;
   if (e > 30) { // the clock comes down from behind the bar
     const up = at(DROP, e - 30); ctx.save(); ctx.beginPath(); ctx.rect(L, Y1 - 1, R - L, 100); ctx.clip(); ctx.fillStyle = NAVY; ctx.beginPath(); ctx.roundRect(442, Y0 + 20 - up, 196, 441.1 - Y0 - 20, [0, 0, 20, 20]); ctx.fill();
-    clockFace(ctx, was && d < 14 ? was.clock + (S.clock - was.clock) * soft(d / 14) : S.clock, 425.6 - up); ctx.restore();
+    clockFace(ctx, c < 14 ? then.clock + (S.clock - then.clock) * soft(c / 14) : S.clock, 425.6 - up); ctx.restore();
   }
   if (e > 21) {
     const g = ctx.createLinearGradient(0, Y0, 0, 361); g.addColorStop(0, '#354665'); g.addColorStop(1, '#131924'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(L, Y0, R - L, Y1 - Y0, [CUT, CUT, 0, 0]); ctx.fill();

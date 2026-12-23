@@ -135,13 +135,14 @@ export function setHit(g, i, t, total) {
   const at = clamp(Math.min(g.at, t - IN / FPS), 0, g.at), hits = g.hits.map(h => h + g.at - at); hits[i] = t - at;
   return fit({ ...g, at, dur: endOf(g) - at, hits }, total);
 }
-// The scoreboard: g.marks = [{t, h, a, clock}], the moments the score or the minute changes, in seconds from the start of the graphic. clock '' = it just goes on.
+// The scoreboard: g.marks are its changes, in seconds from the start of the graphic. A goal is {t, h, a}, the new score. A new minute is {t, clock}. They never touch each other and have a track each on the timeline.
 const whole = x => clamp(Math.round(+x) || 0, 0, 99);
-export const markRange = g => [B.IN / FPS, g.dur - (B.OUT + B.SETTLE) / FPS];
-const board = g => ({ h: whole(g.v.h), a: whole(g.v.a), clock: B.seconds(g.v.clock) ?? 0, marks: marksOf(g).map(m => ({ f: m.t * FPS, h: whole(m.h), a: whole(m.a), clock: B.seconds(m.clock) })) });
-export const marksOf = g => (g.marks || []).map((m, i) => ({ ...m, i })).sort((p, q) => p.t - q.t).map(m => { const [a, b] = markRange(g); return { ...m, t: clamp(m.t, a, Math.max(a, b)) }; });
+export const isTime = m => !('h' in m);
+export const marksOf = g => { const a = B.IN / FPS, b = Math.max(a, g.dur - (B.OUT + B.SETTLE) / FPS); return (g.marks || []).map((m, i) => ({ ...m, i })).sort((p, q) => p.t - q.t).map(m => ({ ...m, t: clamp(m.t, a, b) })); };
+const board = g => { const all = marksOf(g).map(m => ({ ...m, f: m.t * FPS })); return { h: whole(g.v.h), a: whole(g.v.a), clock: B.seconds(g.v.clock) ?? 0, goals: all.filter(m => !isTime(m)).map(m => ({ f: m.f, h: whole(m.h), a: whole(m.a) })), times: all.filter(isTime).map(m => ({ f: m.f, clock: B.seconds(m.clock) })).filter(m => m.clock !== null) }; };
 export const boardAt = (g, t) => { const s = B.stateAt(board(g), (t - g.at) * FPS); return { h: String(s.h), a: String(s.a), clock: B.clockText(s.clock) }; };
-export const markName = (g, m) => { const s = B.stateAt(board(g), m.t * FPS + 1e-3); return s.was && s.was.h === s.h && s.was.a === s.a && B.seconds(m.clock) !== null ? `${Math.floor(s.clock / 60)}'` : `${s.h}-${s.a}`; };
+export const markName = m => { if (!isTime(m)) return `${whole(m.h)}-${whole(m.a)}`; const s = B.seconds(m.clock); return s === null ? '?' : `${Math.floor(s / 60)}'`; };
+export const apart = g => g.marks ? { ...g, marks: g.marks.flatMap(m => 'h' in m && 'clock' in m ? [{ t: m.t, h: m.h, a: m.a }, ...(B.seconds(m.clock) === null ? [] : [{ t: m.t, clock: m.clock }])] : [m]) } : g; // drafts from the first day, when a change held both
 export function setMark(g, i, m, total) { // m.t is a second of the timeline
   const at = clamp(Math.min(g.at, m.t - B.IN / FPS), 0, g.at), marks = g.marks.map(q => ({ ...q, t: q.t + g.at - at })); marks[i] = { ...marks[i], ...m, t: m.t - at };
   return { ...g, at, marks, dur: Math.max(endOf(g) - at, Math.min(marks[i].t + (B.OUT + B.SETTLE) / FPS, total - at)) };
@@ -209,8 +210,9 @@ export function carryAlong(list, before, after) {
     return Math.abs(to - g.at) < 1e-6 ? g : { ...g, at: to };
   }).filter(Boolean);
 }
-export function rows(list) { // graphics that overlap in time get their own row on the timeline
+export const lanes = g => g.marks ? 2 : 1;
+export function rows(list) { // graphics that overlap in time get their own row on the timeline, the scoreboard two
   const ends = [], row = new Map();
-  for (const g of [...list].sort((a, b) => a.at - b.at)) { let r = ends.findIndex(e => e <= g.at + 1e-6); if (r < 0) r = ends.length; ends[r] = endOf(g); row.set(g.id, r); }
+  for (const g of [...list].sort((a, b) => a.at - b.at)) { const free = r => !(ends[r] > g.at + 1e-6); let r = 0; while (!free(r) || (lanes(g) > 1 && !free(r + 1))) r++; for (let k = 0; k < lanes(g); k++) ends[r + k] = endOf(g); row.set(g.id, r); }
   return { row, n: ends.length };
 }
