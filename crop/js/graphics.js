@@ -108,16 +108,17 @@ function tag(ctx, award, v, f, end, k) { // the name tag, f = frame, end = frame
 
 // ---------- templates ----------
 const PLACE = { // where each part goes: the card by its middle, the tag by its lower left corner, both as a share of the frame. k = scale
-  '9x16': { k: 1, score: [.5, 268 / 1920], goals: [541 / 1080, 1495 / 1920], card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, score: [.5, 42 / 1350], goals: [.5, .95], card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, scoreK: .9, score: [.5, 40 / 1080], goals: [.5, .944], card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, scoreK: 1.1, score: [412 / 1920, 32 / 1080], goals: [372 / 1920, 1052 / 1080], card: [.5, .5], tag: [52 / 1920, 1052 / 1080] } /* the club badge and the counter cover the RSL logo that is in the corner of the clips: x 62 to 145, y 961 to 1038. The scoreboard covers the one of the broadcast: x 94 to 499, y 52 to 148 */,
+  '9x16': { k: 1, score: [.5, 268 / 1920], goals: [541 / 1080, 1495 / 1920], card: [.5, 1010.48 / 1920], tag: [77.9 / 1080, 1469.8 / 1920] }, '4x5': { k: .9, score: [.5, 42 / 1350], goals: [.5, .95], card: [.5, .5], tag: [.0556, .95] }, '1x1': { k: .8, scoreK: .9, score: [.5, 40 / 1080], goals: [.5, .944], card: [.5, .5], tag: [.0556, .944] }, '16x9': { k: .8, goals: [372 / 1920, 1052 / 1080], card: [.5, .5], tag: [52 / 1920, 1052 / 1080] } /* the club badge and the counter cover the RSL logo that is in the corner of the clips: x 62 to 145, y 961 to 1038 */,
 };
 const NAME_FIELD = { k: 'name', label: 'Player', type: 'text', def: '', hint: 'Player name' }, CLUB_FIELD = { k: 'club', label: 'Club', type: 'club', def: '' };
 export const TEMPLATES = {
   week: { label: 'Of the week', about: 'Title, then the name tag', fields: [{ k: 'award', label: 'Award', type: 'pick', pick: [['goal', 'Goal'], ['assist', 'Assist'], ['save', 'Save']], def: 'goal' }, NAME_FIELD, CLUB_FIELD], dur: (CARD + TAG) / FPS, min: (CARD + TAG - 24) / FPS, still: 4.1 },
   goals: { label: 'Career goals', about: 'The Ronaldo counter', fields: [{ k: 'start', label: 'Goals before this one', type: 'number', def: '991' }], dur: 7, min: (2 * IN + SETTLE + 6) / FPS, still: 1.6, hits: [3] },
-  score: { label: 'Scoreboard', about: 'Clubs, score and minute', fields: [{ k: 'home', label: 'Home club', type: 'club', def: '', half: 1 }, { k: 'away', label: 'Away club', type: 'club', def: '', half: 1 }, { k: 'h', label: 'Home goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'a', label: 'Away goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'clock', label: 'Minute', type: 'text', def: '00:00', hint: '31:45' }, { k: 'run', label: 'Clock', type: 'pick', pick: [['yes', 'Runs'], ['no', 'Stands still']], def: 'yes' }], dur: 8, min: (B.IN + B.OUT + 6) / FPS, still: 2.2, marks: true },
+  score: { label: 'Scoreboard', about: 'Clubs, score and minute', fields: [{ k: 'home', label: 'Home club', type: 'club', def: '', half: 1 }, { k: 'away', label: 'Away club', type: 'club', def: '', half: 1 }, { k: 'h', label: 'Home goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'a', label: 'Away goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'clock', label: 'Minute', type: 'text', def: '00:00', hint: '31:45' }], dur: 8, min: (B.IN + B.OUT + 6) / FPS, still: 2.2, marks: true },
   // not offered on the page for now: m27 is sending another design. Kept so drafts that have one still open.
   name: { label: 'Name tag', about: 'Badge and name only', fields: [NAME_FIELD, CLUB_FIELD], dur: 4, min: 2.6, still: 1.5 },
 };
+export const fits = (tpl, fmt) => tpl !== 'score' || fmt !== '16x9'; // the scoreboard is for the cropped sizes only: a 16:9 clip has the broadcast's own
 export const minDur = g => TEMPLATES[g.tpl].min + (g.hits && isBig(g) ? (LEAST - SETTLE) / FPS : 0);
 // The counter: g.hits are the moments a goal goes in, in seconds from the start of the graphic. They are kept as they were set; what is used stays clear of the way in and out.
 export const goalsBefore = g => clamp(Math.round(+g.v.start) || 0, 0, 9998);
@@ -137,14 +138,18 @@ export function setHit(g, i, t, total) {
 // The scoreboard: g.marks = [{t, h, a, clock}], the moments the score or the minute changes, in seconds from the start of the graphic. clock '' = it just goes on.
 const whole = x => clamp(Math.round(+x) || 0, 0, 99);
 export const markRange = g => [B.IN / FPS, g.dur - (B.OUT + B.SETTLE) / FPS];
-const board = g => ({ h: whole(g.v.h), a: whole(g.v.a), clock: B.seconds(g.v.clock) ?? 0, run: g.v.run !== 'no', marks: marksOf(g).map(m => ({ f: m.t * FPS, h: whole(m.h), a: whole(m.a), clock: B.seconds(m.clock) })) });
+const board = g => ({ h: whole(g.v.h), a: whole(g.v.a), clock: B.seconds(g.v.clock) ?? 0, marks: marksOf(g).map(m => ({ f: m.t * FPS, h: whole(m.h), a: whole(m.a), clock: B.seconds(m.clock) })) });
 export const marksOf = g => (g.marks || []).map((m, i) => ({ ...m, i })).sort((p, q) => p.t - q.t).map(m => { const [a, b] = markRange(g); return { ...m, t: clamp(m.t, a, Math.max(a, b)) }; });
 export const boardAt = (g, t) => { const s = B.stateAt(board(g), (t - g.at) * FPS); return { h: String(s.h), a: String(s.a), clock: B.clockText(s.clock) }; };
 export const markName = (g, m) => { const s = B.stateAt(board(g), m.t * FPS + 1e-3); return s.was && s.was.h === s.h && s.was.a === s.a && B.seconds(m.clock) !== null ? `${Math.floor(s.clock / 60)}'` : `${s.h}-${s.a}`; };
-export const isTime = s => B.seconds(s) !== null;
 export function setMark(g, i, m, total) { // m.t is a second of the timeline
   const at = clamp(Math.min(g.at, m.t - B.IN / FPS), 0, g.at), marks = g.marks.map(q => ({ ...q, t: q.t + g.at - at })); marks[i] = { ...marks[i], ...m, t: m.t - at };
   return { ...g, at, marks, dur: Math.max(endOf(g) - at, Math.min(marks[i].t + (B.OUT + B.SETTLE) / FPS, total - at)) };
+}
+// A change dragged by d seconds. Past the end the scoreboard gets longer with it.
+export function moveMark(g, i, d, total) {
+  const from = marksOf(g).find(m => m.i === i).t, tail = (B.OUT + B.SETTLE) / FPS, a = B.IN / FPS, t = clamp(from + d, a, Math.max(a, total - g.at - tail));
+  return { marks: g.marks.map((m, j) => j === i ? { ...m, t } : m), dur: Math.max(g.dur, t + tail) };
 }
 // The start of a graphic moved to second at: the moments in it stay on their picture.
 export const startAt = (g, at) => ({ at, dur: endOf(g) - at, ...(g.hits ? { hits: g.hits.map(h => h + g.at - at) } : {}), ...(g.marks ? { marks: g.marks.map(m => ({ ...m, t: m.t + g.at - at })) } : {}) });
@@ -179,6 +184,7 @@ function parts(g, fmt, t, W, H) {
   };
   if (g.tpl === 'goals') { put('goals', 800, 198, .5, 1, 141, 1297, (c, z, b) => drawCounter(c, { n: goalsBefore(g), hits: hitsOf(g).map(h => h.t * FPS), f, end: g.dur * FPS - f, k: z, face: pic('ronaldo'), big: pic('ronaldo_big'), at, frame: { x: 141 - b.x / z, y: 1297 - b.y / z, w: W / z, h: H / z } })); return out; }
   if (g.tpl === 'score') {
+    if (!fits(g.tpl, fmt)) return out;
     const side = c => { const club = CLUBS.find(q => q[0] === c), img = pics.get(crest(c)); return { color: club ? club[2] : '#3F5378', img, q: club ? badgeSize(img) : 62 }; };
     put('score', B.BOX.w, B.BOX.h, .5, 0, B.BOX.x, B.BOX.y, c => B.drawScore(c, { state: board(g), f, end: g.dur * FPS - f, home: side(g.v.home), away: side(g.v.away), emblem: [...'abcd'].map(n => pic('emblem_' + n)), at })); return out;
   }

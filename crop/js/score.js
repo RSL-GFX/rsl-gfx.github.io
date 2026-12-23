@@ -23,9 +23,9 @@ export function seconds(s) {
   return (+m[1] + (+m[3] || 0)) * 60 + Math.min(59, +m[2] || 0);
 }
 export const clockText = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-// What the board says at frame f. marks = [{f, h, a, clock}] in order, h and a = the score from there on, clock = seconds or null when it just goes on
-export function stateAt({ h, a, clock, run, marks }, f) {
-  let from = FIRST, base = clock, was = null, s = { h, a }; const time = to => base + (run ? Math.max(0, Math.floor((to - from) / 25 + 1e-6)) : 0);
+// What the board says at frame f. marks = [{f, h, a, clock}] in order, h and a = the score from there on, clock = seconds or null when it just goes on. The clock always runs
+export function stateAt({ h, a, clock, marks }, f) {
+  let from = FIRST, base = clock, was = null, s = { h, a }; const time = to => base + Math.max(0, Math.floor((to - from) / 25 + 1e-6));
   for (const m of marks) { if (m.f > f) break; was = { ...s, clock: time(m.f), f: m.f }; s = { h: m.h, a: m.a }; if (m.clock !== null) { base = m.clock; from = m.f; } }
   return { ...s, clock: time(f), was };
 }
