@@ -220,7 +220,7 @@ const snap = () => ({ clips: S.clips, gfx: S.gfx, sel: S.sel, keys: S.videos.map
 function pushUndo(s = snap()) { S.undo.push(s); if (S.undo.length > 100) S.undo.shift(); }
 function edit(clips, sel) { if (clips === S.clips) return false; pushUndo(); S.gfx = G.carryAlong(S.gfx, S.clips, clips); S.clips = clips; S.sel = sel ?? (clips.some(c => c.id === S.sel) || picked() ? S.sel : clips[0].id); renderTimeline(); showGraphic(); lockDl(); return true; }
 function undo() { const u = S && S.undo.pop(); if (!u) return; pause(); S.clips = u.clips; S.gfx = u.gfx; S.sel = u.sel; u.keys.forEach((k, i) => { S.videos[i].framing.keys = k; }); setMode(); renderTimeline(); showGraphic(); needGraphics(); seek(pos); lockDl(); }
-function split() { if (!S) return; pause(); const i = srcNow().i, n = C.splitAt(S.clips, pos); if (!edit(n, n[i + 1] && n[i + 1].id)) toast('Move the playhead inside a clip to split it'); draw(); }
+function split() { if (!S) return; pause(); const g = picked(); if (g && g.marks && cutBoard(g)) return; const i = srcNow().i, n = C.splitAt(S.clips, pos); if (!edit(n, n[i + 1] && n[i + 1].id)) toast('Move the playhead inside a clip to split it'); draw(); }
 function del() { if (!S) return; pause(); if (picked()) { pushUndo(); S.gfx = S.gfx.filter(g => g.id !== S.sel); S.sel = S.clips[srcNow().i].id; renderTimeline(); showGraphic(); draw(); return; } if (S.clips.length < 2) { toast('This is the only clip. Split it first, then delete the part you don’t want'); return; } const i = S.clips.findIndex(c => c.id === S.sel), at = C.clipStart(S.clips, i), n = C.removeClip(S.clips, S.sel); edit(n, n[Math.min(i, n.length - 1)].id); seek(at); }
 function trimHere(side) { if (!S) return; pause(); const p = srcNow(), c = S.clips[p.i]; edit(C.trimClip(S.clips, c.id, side, p.src, S.videos[c.v].duration), c.id); seek(side === 'in' ? p.off : C.clipStart(S.clips, p.i + 1) - 0.02); }
 function shift(d) { const i = S ? S.clips.findIndex(c => c.id === S.sel) : -1, to = i + d; if (i < 0 || to < 0 || to >= S.clips.length) return; pause(); edit(C.moveClip(S.clips, i, to), S.sel); seek(C.clipStart(S.clips, to) + 1e-4); follow(); }
@@ -309,7 +309,13 @@ function change(g, to) { const n = { ...g, ...to }; S.gfx = S.gfx.map(q => q.id 
 const known = () => { try { return JSON.parse(ls.get('crop-players')) || {}; } catch (e) { return {}; } }; // the club each player was given last time
 function addGraphic(tpl) {
   if (!S || exporting) return; if (!G.fits(tpl, fmt)) { toast('The scoreboard is for 9:16, 4:5 and 1:1'); return; } pause(); const total = C.totalLen(S.clips), v = G.guess(cur().v.name); v.club = v.name && known()[v.name.toLowerCase()] || ''; if (ls.get('crop-goals')) v.start = ls.get('crop-goals'); if (tpl === 'score') try { Object.assign(v, JSON.parse(ls.get('crop-score'))); } catch (e) {} // the same match goes on
-  const all = G.newGraphics(tpl, pos > total - 0.1 ? 0 : pos, total, v), g = all[all.length - 1]; pushUndo(); S.gfx = [...S.gfx, ...all]; S.sel = g.id; renderTimeline(); showGraphic(); needGraphics(); seek(Math.min(g.at + G.TEMPLATES[g.tpl].still, total - 0.05)); follow();
+  const under = tpl === 'score' && S.gfx.find(g => g.marks && G.onAt(g, pos)); if (under) { S.sel = under.id; if (cutBoard(under)) return; } // on top of a scoreboard: the new one takes over from there
+  const all = G.newGraphics(tpl, pos > total - 0.1 ? 0 : pos, total, v), g = all[all.length - 1];
+  if (tpl === 'score') { const was = G.before(S.gfx, g); if (was) { const s = G.boardAt(was, G.endOf(was)); Object.assign(g, { size: was.size, pos: was.pos, v: { ...g.v, home: was.v.home, away: was.v.away, ...s } }); } g.dur = Math.min(g.dur, G.spaceOf(S.gfx, { ...g, dur: 0 }, total)[1] - g.at); } // the same match goes on
+  pushUndo(); S.gfx = [...S.gfx, ...all]; S.sel = g.id; renderTimeline(); showGraphic(); needGraphics(); seek(Math.min(g.at + G.TEMPLATES[g.tpl].still, total - 0.05)); follow();
+}
+function cutBoard(g) { // cut the scoreboard at the playhead, for example one part for each goal
+  const n = G.cutBoard(S.gfx, g, pos); if (!n) return false; pushUndo(); S.gfx = n.list; S.sel = n.id; renderTimeline(); showGraphic(); needGraphics(); draw(); return true;
 }
 function addName(g) { // one more name tag for the same award
   pause(); const total = C.totalLen(S.clips), n = G.nextName(S.gfx, g, pos, total); pushUndo(); S.gfx = [...S.gfx, n]; S.sel = n.id; renderTimeline(); showGraphic(); needGraphics(); seek(Math.min(n.at + G.TEMPLATES.tag.still, total - 0.05)); follow(); $('#g-name').focus();
@@ -330,8 +336,8 @@ function showGraphic() { // the fields of the selected graphic
     : f.type === 'number' ? `<input type="text" inputmode="numeric" id="g-${f.k}" data-k="${f.k}" maxlength="${f.max || 4}" autocomplete="off" value="${esc(g.v[f.k])}">`
     : `<input type="text" id="g-${f.k}" data-k="${f.k}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${f.hint}" value="${esc(g.v[f.k])}">`))).join('')
     + (g.hits ? '<div class="f">The number changes at</div><div id="g-hits"></div><button class="btn sm" type="button" id="g-more">Add another goal</button>' : '')
-    + (g.marks ? '<div class="f">Goals</div><div id="g-goals"></div><div class="row"><button class="btn sm" type="button" data-add="h">+ Home goal</button><button class="btn sm" type="button" data-add="a">+ Away goal</button></div><div class="f">Minute changes</div><div id="g-times"></div><button class="btn sm" type="button" data-add="clock">+ New minute</button><p class="hint">Each one is added at the playhead. On the timeline, goals are on the upper track and minutes on the lower one: drag them to the right moment.</p>' : '')
-    + (g.set ? '<button class="btn sm" type="button" id="g-name-add" style="margin-top:14px">+ Add another name</button><p class="hint">The intro and every name have their own bar on the timeline. Drag each one to its moment.</p>' : '')
+    + (g.marks ? '<button class="btn sm" type="button" id="g-cut" style="margin-top:14px">Cut at playhead</button><p class="hint">Each part has its own score and minute. If you change the score of a part, the number changes right at the cut. You can also use the scissors, or add another scoreboard from above.</p><div class="f">Goals</div><div id="g-goals"></div><div class="row"><button class="btn sm" type="button" data-add="h">+ Home goal</button><button class="btn sm" type="button" data-add="a">+ Away goal</button></div><div class="f">Minute changes</div><div id="g-times"></div><button class="btn sm" type="button" data-add="clock">+ New minute</button><p class="hint">Each one is added at the playhead. On the timeline, goals are on the upper track and minutes on the lower one: drag them to the right moment.</p>' : '')
+    + (g.set && !g.marks ? '<button class="btn sm" type="button" id="g-name-add" style="margin-top:14px">+ Add another name</button><p class="hint">The intro and every name have their own bar on the timeline. Drag each one to its moment.</p>' : '')
     + `<label class="f" for="g-size">Scale</label><input type="range" id="g-size" min="0.5" max="1.6" step="0.02" value="${g.size}"><p class="hint">Drag it on the preview to move it. Each video size keeps its own place.</p><div class="row"><button class="btn sm" type="button" id="g-home">Reset place</button><button class="btn sm" type="button" id="g-del">Delete</button></div>`;
   showHits(); showMarks();
 }
@@ -353,6 +359,8 @@ let typing = null; // one undo step for everything typed into a field in one go
 function setField(k, v) {
   const g = picked(); if (!g || exporting) return; pause(); if (typing !== g.id + k) { pushUndo(); typing = g.id + k; }
   const n = change(g, k === 'size' ? { size: v } : { v: { ...g.v, [k]: v } });
+  if (g.marks && g.set && ['home', 'away', 'size'].includes(k)) S.gfx = S.gfx.map(q => q.marks && q.set === g.set ? k === 'size' ? { ...q, size: v } : { ...q, v: { ...q.v, [k]: v } } : q); // the parts of one scoreboard look the same
+  if (g.marks && k === 'clock') change(n, { tick: 0 });
   if (k === 'award' && g.set) S.gfx = S.gfx.map(q => q.set === g.set ? { ...q, v: { ...q.v, award: v } } : q); // the intro and its names go together
   if ((k === 'club' || k === 'name') && n.v.club && n.v.name.trim() && k === 'club') ls.set('crop-players', JSON.stringify({ ...known(), [n.v.name.trim().toLowerCase()]: n.v.club }));
   if (k === 'name' && !n.v.club) { const c = known()[v.trim().toLowerCase()]; if (c) { change(n, { v: { ...n.v, club: c } }); $('#g-club').value = c; } }
@@ -374,13 +382,14 @@ $('#gEdit').onclick = e => {
   if (b.dataset.mark || b.dataset.nomark || b.dataset.add) {
     pushUndo(); const total = C.totalLen(S.clips);
     if (b.dataset.nomark) change(g, { marks: g.marks.filter((m, i) => i !== +b.dataset.nomark) });
-    else if (b.dataset.mark) change(g, G.setMark(g, +b.dataset.mark, { t: pos }, total));
-    else { const k = b.dataset.add, s = G.boardAt(g, pos), n = g.marks.length; change(g, G.setMark({ ...g, marks: [...g.marks, { t: 0 }] }, n, k === 'clock' ? { t: pos, clock: '' } : { t: pos, h: s.h, a: s.a, [k]: String(+s[k] + 1) }, total)); if (k === 'clock') setTimeout(() => $(`[data-m="${n}"]`)?.focus()); }
+    else if (b.dataset.mark) change(g, G.setMark(g, +b.dataset.mark, { t: pos }, room(g)[1]));
+    else { const k = b.dataset.add, s = G.boardAt(g, pos), n = g.marks.length; change(g, G.setMark({ ...g, marks: [...g.marks, { t: 0 }] }, n, k === 'clock' ? { t: pos, clock: '' } : { t: pos, h: s.h, a: s.a, [k]: String(+s[k] + 1) }, room(g)[1])); if (k === 'clock') setTimeout(() => $(`[data-m="${n}"]`)?.focus()); }
     keepScore(picked()); renderTimeline(true); showMarks(); draw(); return;
   }
-  if (b.id === 'g-name-add') addName(g); else if (b.id === 'g-del') del(); else if (b.id === 'g-home') { pushUndo(); const p = { ...g.pos }; delete p[fmt]; change(g, { pos: p, size: 1 }); renderTimeline(true); showGraphic(); draw(); }
+  if (b.id === 'g-cut') { if (!cutBoard(g)) toast('Move the playhead onto the scoreboard to cut it'); } else if (b.id === 'g-name-add') addName(g); else if (b.id === 'g-del') del(); else if (b.id === 'g-home') { pushUndo(); const p = { ...g.pos }; delete p[fmt]; change(g, { pos: p, size: 1 }); if (g.marks && g.set) S.gfx = S.gfx.map(q => q.marks && q.set === g.set ? { ...q, pos: p, size: 1 } : q); renderTimeline(true); showGraphic(); draw(); }
   else { typing = null; setField(b.dataset.k, b.dataset.v); typing = null; showGraphic(); }
 };
+const room = g => g.marks ? G.spaceOf(S.gfx, g, C.totalLen(S.clips)) : [0, C.totalLen(S.clips)]; // scoreboards do not run over each other
 function graphicBar(g, row) { // on the timeline: drag to move it in time, drag an end to make it longer or shorter
   const el = document.createElement('div'), total = C.totalLen(S.clips), lone = G.titleOf(g); el.className = `gfx ${g.tpl}` + (g.id === S.sel ? ' sel' : ''); if (g.marks) el.innerHTML = `<div>Score · ${esc(lone)}</div><div>Minute · ${esc(g.v.clock)}</div>`; else el.textContent = lone; el.title = lone;
   el.style.cssText = `top:${27 + row * 28}px;left:${g.at * pps + 1}px;width:${Math.max(20, (Math.min(G.endOf(g), total) - g.at) * pps - 2)}px`;
@@ -389,15 +398,16 @@ function graphicBar(g, row) { // on the timeline: drag to move it in time, drag 
     dragLoop(e, v => { if (!on && Math.abs(v.clientX - x0) < 3) return; on = true; change(g, move((v.clientX - x0) / pps)); renderTimeline(true); if (scrub) { showHits(); showMarks(); seek(pos); } else draw(); },
       () => { if (on) pushUndo(before); renderTimeline(true); showGraphic(); if (!on) seek((x0 - $('#tlIn').getBoundingClientRect().left) / pps); else draw(); });
   };
-  el.onpointerdown = e => drag(e, d => ({ at: C.clamp(g.at + d, 0, Math.max(0, total - Math.min(g.dur, G.minDur(g)))) }));
-  if (!G.TEMPLATES[g.tpl].fixed) for (const side of ['l', 'r']) { const h = document.createElement('div'); h.className = 'h ' + side; h.onpointerdown = e => drag(e, d => { const min = G.minDur(g), end = G.endOf(g); if (side === 'r') return { dur: C.clamp(g.dur + d, min, Math.max(min, total - g.at)) }; const at = C.clamp(g.at + d, 0, end - min); return G.startAt(g, at); }); el.append(h); }
+  const [lo, hi] = room(g);
+  el.onpointerdown = e => drag(e, d => ({ at: C.clamp(g.at + d, lo, Math.max(lo, hi - (hi < total ? g.dur : Math.min(g.dur, G.minDur(g))))) }));
+  if (!G.TEMPLATES[g.tpl].fixed) for (const side of ['l', 'r']) { const h = document.createElement('div'); h.className = 'h ' + side; h.onpointerdown = e => drag(e, d => { const min = G.minDur(g), end = G.endOf(g); if (side === 'r') return { dur: C.clamp(g.dur + d, min, Math.max(min, hi - g.at)) }; const at = C.clamp(g.at + d, lo, end - min); return G.startAt(g, at); }); el.append(h); }
   if (g.hits) for (const q of G.hitsOf(g)) { // the moment the number changes: drag it, the video follows
     const m = document.createElement('div'); m.className = 'hit'; m.textContent = q.n; m.title = 'The ball goes in here'; m.style.left = q.t * pps - 3 + 'px';
     m.onpointerdown = e => { drag(e, d => { const [a, b] = G.hitRange(g, q.n), hits = [...g.hits]; hits[q.i] = C.clamp(q.t + d, a, Math.max(a, b)); pos = g.at + hits[q.i]; return { hits }; }, () => pos); }; el.append(m);
   }
   if (g.marks) for (const q of G.marksOf(g)) {
     const time = G.isTime(q), m = document.createElement('div'); m.className = 'hit ' + (time ? 'time' : 'score'); m.textContent = G.markName(q); m.title = time ? 'The minute changes here. Drag it' : 'The score changes here. Drag it to the moment the ball goes in'; m.style.left = q.t * pps - 3 + 'px';
-    m.onpointerdown = e => { drag(e, d => { let to = q.t + d; if (time) for (const i of S.clips.keys()) { const cut = C.clipStart(S.clips, i) - g.at; if (Math.abs(cut - to) * pps < 8) to = cut + 1e-4; } const n = G.moveMark(g, q.i, to - q.t, total); pos = g.at + n.marks[q.i].t; return n; }, () => pos); }; el.append(m); // a minute snaps to the cuts
+    m.onpointerdown = e => { drag(e, d => { let to = q.t + d; if (time) for (const i of S.clips.keys()) { const cut = C.clipStart(S.clips, i) - g.at; if (Math.abs(cut - to) * pps < 8) to = cut + 1e-4; } const n = G.moveMark(g, q.i, to - q.t, room(g)[1]); pos = g.at + n.marks[q.i].t; return n; }, () => pos); }; el.append(m); // a minute snaps to the cuts
   }
   return el;
 }
@@ -414,7 +424,7 @@ $('#outView').onpointerdown = e => { // drag a graphic to its place
   dragLoop(e, v => {
     const n = under(v); if (!on && Math.hypot(n.x - x, n.y - y) < 3) return; on = true; let X = b.x + n.x - x, Y = b.y + n.y - y;
     if (Math.abs(X + b.w / 2 - W / 2) < W * 0.012) X = (W - b.w) / 2; // the middle holds on a little
-    change(g, { pos: { ...g.pos, [fmt]: { ...g.pos[fmt], [b.part]: G.share(b, X, Y, W, H) } } }); draw();
+    change(g, { pos: { ...g.pos, [fmt]: { ...g.pos[fmt], [b.part]: G.share(b, X, Y, W, H) } } }); if (g.marks && g.set) { const { pos: at } = S.gfx.find(q => q.id === g.id); S.gfx = S.gfx.map(q => q.marks && q.set === g.set ? { ...q, pos: at } : q); } draw();
   }, () => { $('#outView').classList.remove('drag'); if (on) pushUndo(before); buttons(); draw(); });
 };
 

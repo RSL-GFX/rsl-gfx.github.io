@@ -1,10 +1,9 @@
 // The match scoreboard, redrawn from m27's template (1080 x 1920, 25 fps, "scorebored.mov"). f, d and end are frames of that template.
-// In: the measured movement. Out: the same movement backwards, a little faster (BACK), because the template has none.
+// In: the measured movement. It leaves with a cut, as m27 asked.
 import { clamp } from './core.js?v=1798033990';
 import { adv, ease, numFont, soft } from './counter.js?v=1798033990';
 
-const BACK = 1.5, WAY = 54;
-export const IN = 46, OUT = Math.ceil(WAY / BACK), SETTLE = 24; // frames: until everything stands still, the way out, and the time a new score needs before the board may leave
+export const IN = 46, SETTLE = 24; // frames: until everything stands still, and the time a new score needs
 const Y0 = 286, Y1 = 374, MID = 540, TILE = 96, CUT = 16, NAVY = '#111925', FIRST = 18; // the bar from top to bottom, the club tiles and their round corners, the frame at which the clock starts
 export const BOX = { x: 250.5, y: 268, w: 579, h: 174 }; // everything it covers
 
@@ -25,12 +24,14 @@ export function seconds(s) {
 export const clockText = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 // What the board says at frame f. The score and the clock know nothing of each other: goals = [{f, h, a}] = the score from there on, times = [{f, clock}] = the clock jumps there and runs on. Both in order.
 // scoreWas and clockWas are what stood there before the last change, and the frame it came at.
-export function stateAt({ h, a, clock, goals, times }, f) {
-  let from = FIRST, base = clock, s = { h, a }, scoreWas = null, clockWas = null; const time = to => base + Math.max(0, Math.floor((to - from) / 25 + 1e-6));
+export function stateAt({ h, a, clock, goals, times, start = FIRST }, f) { // start = the frame at which the clock starts
+  let from = start, base = clock, s = { h, a }, scoreWas = null, clockWas = null; const time = to => base + Math.max(0, Math.floor((to - from) / 25 + 1e-6));
   for (const m of goals) if (m.f <= f) { scoreWas = { ...s, f: m.f }; s = { h: m.h, a: m.a }; }
   for (const m of times) if (m.f <= f) { clockWas = { clock: time(m.f), f: m.f }; base = m.clock; from = m.f; }
   return { ...s, clock: time(f), scoreWas, clockWas };
 }
+// the clock at frame f with its fraction, for cutting a scoreboard in two
+export const exactAt = ({ clock, times, start = FIRST }, f) => { const m = times.filter(m => m.f <= f).pop(); return (m ? m.clock : clock) + Math.max(0, f - (m ? m.f : start)) / 25; };
 function clockFace(ctx, s, y) { // only the last digit moves from second to second, the rest stands still
   const [m, sec] = clockText(s).split(':'), size = 40, z = size / 114, slot = adv(0) * z, dot = 13, gap = 1.5, mw = [...m].reduce((w, c) => w + adv(c) * z + gap, 0), all = mw + dot + adv(sec[0]) * z + gap + slot, fit = Math.min(1, 172 / all);
   ctx.save(); ctx.translate(MID, y); ctx.scale(fit, fit); ctx.fillStyle = '#fff'; ctx.font = numFont(size); let x = -all / 2; ctx.textAlign = 'left';
@@ -55,8 +56,9 @@ function flip(ctx, from, to, x, y, d) { // a small dip, then the old number leav
 
 // ---------- all of it ----------
 // home, away = {color, img, q}: the club's colour, its badge and the size it is drawn at. emblem = the four layers of the league's emblem, back to front
-export function drawScore(ctx, { state, f, end, home, away, emblem, at }) {
-  if (f <= 0 || end <= 0) return; const e = Math.min(f, end * BACK), S = stateAt(state, f), was = S.scoreWas, then = S.clockWas, d = was ? f - was.f : 99, c = then ? f - then.f : 99, scored = was && (was.h !== S.h || was.a !== S.a);
+// still = it carries on from the scoreboard before it, so it is there at once
+export function drawScore(ctx, { state, f, still, home, away, emblem, at }) {
+  if (f <= 0 && !still) return; const e = still ? 999 : f, S = stateAt(state, f), was = S.scoreWas, then = S.clockWas, d = was ? f - was.f : 99, c = then ? f - then.f : 99, scored = was && (was.h !== S.h || was.a !== S.a);
   ctx.textBaseline = 'alphabetic'; ctx.letterSpacing = '0px'; ctx.direction = 'ltr';
   const half = at(WIDE, e - 21), L = MID - half, R = MID + half;
   if (e > 30) { // the clock comes down from behind the bar

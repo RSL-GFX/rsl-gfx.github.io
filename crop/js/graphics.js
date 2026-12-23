@@ -118,7 +118,7 @@ export const TEMPLATES = {
   intro: { label: 'Intro', about: 'The title of the award', fields: [AWARD_FIELD], dur: INTRO / FPS, min: INTRO / FPS, still: 1.5, fixed: true },
   tag: { label: 'Name tag', about: 'The award, the badge and the name', fields: [AWARD_FIELD, NAME_FIELD, CLUB_FIELD], dur: TAG / FPS, min: (TAG - 24) / FPS, still: 2.14 },
   goals: { label: 'Career goals', about: 'The Ronaldo counter', fields: [{ k: 'start', label: 'Goals before this one', type: 'number', def: '991' }], dur: 7, min: (2 * IN + SETTLE + 6) / FPS, still: 1.6, hits: [3] },
-  score: { label: 'Scoreboard', about: 'Clubs, score and minute', fields: [{ k: 'home', label: 'Home club', type: 'club', def: '', half: 1 }, { k: 'away', label: 'Away club', type: 'club', def: '', half: 1 }, { k: 'h', label: 'Home goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'a', label: 'Away goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'clock', label: 'Minute', type: 'text', def: '00:00', hint: '31:45' }], dur: 8, min: (B.IN + B.OUT + 6) / FPS, still: 2.2, marks: true },
+  score: { label: 'Scoreboard', about: 'Clubs, score and minute', fields: [{ k: 'home', label: 'Home club', type: 'club', def: '', half: 1 }, { k: 'away', label: 'Away club', type: 'club', def: '', half: 1 }, { k: 'h', label: 'Home goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'a', label: 'Away goals', type: 'number', max: 2, def: '0', half: 1 }, { k: 'clock', label: 'Minute', type: 'text', def: '00:00', hint: '31:45' }], dur: 8, min: 0.4, still: 2.2, marks: true },
   // not offered on the page for now: m27 is sending another design. Kept so drafts that have one still open.
   name: { label: 'Name tag', about: 'Badge and name only', fields: [NAME_FIELD, CLUB_FIELD], dur: 4, min: 2.6, still: 1.5 },
 };
@@ -139,31 +139,46 @@ export function setHit(g, i, t, total) {
   const at = clamp(Math.min(g.at, t - IN / FPS), 0, g.at), hits = g.hits.map(h => h + g.at - at); hits[i] = t - at;
   return fit({ ...g, at, dur: endOf(g) - at, hits }, total);
 }
+// A scoreboard can be cut, and there can be several. g.on = it was cut off the one before it: as long as they touch, it carries on without coming in again. g.tick = the part of a second its clock starts at.
 // The scoreboard: g.marks are its changes, in seconds from the start of the graphic. A goal is {t, h, a}, the new score. A new minute is {t, clock}. They never touch each other and have a track each on the timeline.
 const whole = x => clamp(Math.round(+x) || 0, 0, 99);
 export const isTime = m => !('h' in m);
-export const marksOf = g => { const a = B.IN / FPS, b = Math.max(a, g.dur - (B.OUT + B.SETTLE) / FPS); return (g.marks || []).map((m, i) => ({ ...m, i })).sort((p, q) => p.t - q.t).map(m => ({ ...m, t: clamp(m.t, a, b) })); };
-const board = g => { const all = marksOf(g).map(m => ({ ...m, f: m.t * FPS })); return { h: whole(g.v.h), a: whole(g.v.a), clock: B.seconds(g.v.clock) ?? 0, goals: all.filter(m => !isTime(m)).map(m => ({ f: m.f, h: whole(m.h), a: whole(m.a) })), times: all.filter(isTime).map(m => ({ f: m.f, clock: B.seconds(m.clock) })).filter(m => m.clock !== null) }; };
+const first = g => g.on ? 0 : B.IN / FPS; // the earliest moment for a change
+export const marksOf = g => { const a = first(g), b = Math.max(a, g.dur - 1 / FPS); return (g.marks || []).map((m, i) => ({ ...m, i })).sort((p, q) => p.t - q.t).map(m => ({ ...m, t: clamp(m.t, a, b) })); };
+const board = g => { const all = marksOf(g).map(m => ({ ...m, f: m.t * FPS })); return { h: whole(g.v.h), a: whole(g.v.a), clock: (B.seconds(g.v.clock) ?? 0) + (g.tick || 0), ...(g.on ? { start: 0 } : {}), goals: all.filter(m => !isTime(m)).map(m => ({ f: m.f, h: whole(m.h), a: whole(m.a) })), times: all.filter(isTime).map(m => ({ f: m.f, clock: B.seconds(m.clock) })).filter(m => m.clock !== null) }; };
 export const boardAt = (g, t) => { const s = B.stateAt(board(g), (t - g.at) * FPS); return { h: String(s.h), a: String(s.a), clock: B.clockText(s.clock) }; };
 export const markName = m => { if (!isTime(m)) return `${whole(m.h)}-${whole(m.a)}`; const s = B.seconds(m.clock); return s === null ? '?' : `${Math.floor(s / 60)}'`; };
 // Drafts made before a template was split up: a scoreboard change that held both the score and the minute, and an intro with its name tag in one.
 export const apart = g => g.marks ? [{ ...g, marks: g.marks.flatMap(m => 'h' in m && 'clock' in m ? [{ t: m.t, h: m.h, a: m.a }, ...(B.seconds(m.clock) === null ? [] : [{ t: m.t, clock: m.clock }])] : [m]) }] : g.tpl === 'week' ? [{ ...g, tpl: 'intro', set: g.id, dur: INTRO / FPS }, { ...g, id: g.id + 'n', tpl: 'tag', set: g.id, at: g.at + CARD / FPS, dur: Math.max((TAG - 24) / FPS, g.dur - CARD / FPS) }] : [g];
 export function setMark(g, i, m, total) { // m.t is a second of the timeline
-  const at = clamp(Math.min(g.at, m.t - B.IN / FPS), 0, g.at), marks = g.marks.map(q => ({ ...q, t: q.t + g.at - at })); marks[i] = { ...marks[i], ...m, t: m.t - at };
-  return { ...g, at, marks, dur: Math.max(endOf(g) - at, Math.min(marks[i].t + (B.OUT + B.SETTLE) / FPS, total - at)) };
+  const at = clamp(Math.min(g.at, m.t - first(g)), 0, g.at), marks = g.marks.map(q => ({ ...q, t: q.t + g.at - at })); marks[i] = { ...marks[i], ...m, t: m.t - at };
+  return { ...g, at, marks, dur: Math.max(endOf(g) - at, Math.min(marks[i].t + B.SETTLE / FPS, total - at)) };
 }
 // A change dragged by d seconds. Past the end the scoreboard gets longer with it.
 export function moveMark(g, i, d, total) {
-  const from = marksOf(g).find(m => m.i === i).t, tail = (B.OUT + B.SETTLE) / FPS, a = B.IN / FPS, t = clamp(from + d, a, Math.max(a, total - g.at - tail));
-  return { marks: g.marks.map((m, j) => j === i ? { ...m, t } : m), dur: Math.max(g.dur, t + tail) };
+  const from = marksOf(g).find(m => m.i === i).t, a = first(g), t = clamp(from + d, a, Math.max(a, total - g.at - 1 / FPS));
+  return { marks: g.marks.map((m, j) => j === i ? { ...m, t } : m), dur: Math.max(g.dur, Math.min(t + B.SETTLE / FPS, total - g.at)) };
+}
+const boards = (list, g) => list.filter(q => q.marks && q.id !== g.id).sort((p, q) => p.at - q.at);
+export const before = (list, g) => boards(list, g).filter(q => q.at < g.at).pop(); // the scoreboard before this one
+export const spaceOf = (list, g, total) => { const next = boards(list, g).find(q => q.at > g.at), prev = before(list, g); return [Math.min(g.at, prev ? endOf(prev) : 0), Math.max(endOf(g), next ? next.at : total)]; }; // from where to where it can go: two never lie on top of each other
+const joined = (list, g) => { const p = g.on && before(list, g); return p && Math.abs(endOf(p) - g.at) < 0.03 ? p : null; };
+// Cut at second t: the second part goes on with the score and the clock of that moment. They stay in the same place on the video (`set`).
+export function cutBoard(list, g, t) {
+  if (!g.marks || t < g.at + 0.2 || t > endOf(g) - 0.2) return null;
+  const s = B.stateAt(board(g), (t - g.at) * FPS), k = t - g.at, set = g.set || g.id, exact = B.exactAt(board(g), k * FPS);
+  const at = marksOf(g), keep = at.filter(m => m.t < k).map(({ i, ...m }) => m), rest = at.filter(m => m.t >= k).map(({ i, ...m }) => ({ ...m, t: m.t - k }));
+  const b = { ...g, id: newId(), set, at: t, dur: endOf(g) - t, on: true, tick: exact - Math.floor(exact), v: { ...g.v, h: String(s.h), a: String(s.a), clock: B.clockText(s.clock) }, marks: rest };
+  return { list: list.flatMap(q => q.id === g.id ? [{ ...g, set, dur: k, marks: keep }, b] : [q]), id: b.id };
 }
 // The start of a graphic moved to second at: the moments in it stay on their picture.
 export const startAt = (g, at) => ({ at, dur: endOf(g) - at, ...(g.hits ? { hits: g.hits.map(h => h + g.at - at) } : {}), ...(g.marks ? { marks: g.marks.map(m => ({ ...m, t: m.t + g.at - at })) } : {}) });
 const short = c => c ? c.toUpperCase() : '?';
 export const titleOf = g => g.tpl === 'score' ? `${short(g.v.home)} ${whole(g.v.h)}-${whole(g.v.a)} ${short(g.v.away)}` : g.tpl === 'goals' ? 'Ronaldo goals' : g.tpl === 'intro' ? { goal: 'Goal', assist: 'Assist', save: 'Save' }[g.v.award] + ' of the week' : 'Name' + (g.v.name.trim() ? ` · ${g.v.name.trim()}` : '');
+const newId = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export function newGraphic(tpl, t, total, v = {}) {
   const T = TEMPLATES[tpl];
-  return { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tpl, at: clamp(t, 0, Math.max(0, total - T.dur)), dur: T.dur, v: { ...Object.fromEntries(T.fields.map(f => [f.k, f.def])), ...Object.fromEntries(Object.entries(v).filter(([k]) => T.fields.some(f => f.k === k))) }, size: 1, pos: {}, ...(T.hits ? { hits: [...T.hits] } : {}), ...(T.marks ? { marks: [] } : {}) };
+  return { id: newId(), tpl, at: clamp(t, 0, Math.max(0, total - T.dur)), dur: T.dur, v: { ...Object.fromEntries(T.fields.map(f => [f.k, f.def])), ...Object.fromEntries(Object.entries(v).filter(([k]) => T.fields.some(f => f.k === k))) }, size: 1, pos: {}, ...(T.hits ? { hits: [...T.hits] } : {}), ...(T.marks ? { marks: [] } : {}) };
 }
 // What a template puts on the timeline: one graphic, or the intro with the first name tag, which comes in as the intro goes
 export function newGraphics(tpl, t, total, v) {
@@ -191,8 +206,10 @@ function badgeSize(img) { // the badges fill their pictures differently: none ge
   const q = Math.min(104, 71 * n / Math.max(1, x1 - x0, y1 - y0)); inks.set(img, q); return q;
 }
 
+// It carries on, but with another score: then the number changes right at the cut, as for a goal
+const follows = (g, from) => { const b = board(g), s = B.stateAt(board(from), from.dur * FPS); return s.h === b.h && s.a === b.a ? b : { ...b, h: s.h, a: s.a, goals: [{ f: 0, h: b.h, a: b.a }, ...b.goals] }; };
 // The parts of a graphic that are on screen at second t, with their place in a W x H frame.
-function parts(g, fmt, t, W, H) {
+function parts(g, fmt, t, W, H, from = null) { // from = the scoreboard this one carries on from
   const P = PLACE[fmt], k = (g.tpl === 'score' && P.scoreK || P.k) * g.size * Math.min(W, H) / 1080, f = (t - g.at) * FPS, own = g.pos[fmt] || {}, out = [];
   const edge = P.tag[0] * W; // the margin: nothing goes past it, and a long name makes the whole box smaller instead
   const put = (part, w, h, ax, ay, ox, oy, draw) => {
@@ -203,7 +220,7 @@ function parts(g, fmt, t, W, H) {
   if (g.tpl === 'score') {
     if (!fits(g.tpl, fmt)) return out;
     const side = c => { const club = CLUBS.find(q => q[0] === c), img = pics.get(crest(c)); return { color: club ? club[2] : '#3F5378', img, q: club ? badgeSize(img) : 62 }; };
-    put('score', B.BOX.w, B.BOX.h, .5, 0, B.BOX.x, B.BOX.y, c => B.drawScore(c, { state: board(g), f, end: g.dur * FPS - f, home: side(g.v.home), away: side(g.v.away), emblem: [...'abcd'].map(n => pic('emblem_' + n)), at })); return out;
+    put('score', B.BOX.w, B.BOX.h, .5, 0, B.BOX.x, B.BOX.y, c => B.drawScore(c, { state: from ? follows(g, from) : board(g), f, still: !!from, home: side(g.v.home), away: side(g.v.away), emblem: [...'abcd'].map(n => pic('emblem_' + n)), at })); return out;
   }
   if (g.tpl === 'intro') { put('card', 534, 824, .5, .52, 273, 582, c => card(c, g.v.award, f)); return out; }
   const award = g.v.award || null; put('tag', tagWidth(g.v), award ? 192 : 144, 0, 1, 77.9, award ? 1277.8 : 1325.8, (c, z) => tag(c, award, g.v, f, g.dur * FPS - f, z));
@@ -212,7 +229,7 @@ function parts(g, fmt, t, W, H) {
 export const boxes = parts;
 export const share = (b, x, y, W, H) => ({ x: (x + b.ax * b.w) / W, y: (y + b.ay * b.h) / H }); // a place on screen, as it is kept in pos
 export function drawGraphics(ctx, list, fmt, W, H, t) {
-  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx, b.k, b); ctx.restore(); }
+  for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H, g.marks ? joined(list, g) : null)) { ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx, b.k, b); ctx.restore(); }
 }
 
 // The clips changed: every graphic stays on the picture it was put on. If that part was cut away, it moves to what is left of the clip, or goes with it.
