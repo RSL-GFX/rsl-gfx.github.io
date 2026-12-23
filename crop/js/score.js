@@ -1,7 +1,7 @@
 // The match scoreboard, redrawn from m27's template (1080 x 1920, 25 fps, "scorebored.mov"). f, d and end are frames of that template.
 // In: the measured movement. It leaves with a cut, as m27 asked.
-import { clamp } from './core.js?v=1798035193';
-import { adv, ease, numFont, soft } from './counter.js?v=1798035193';
+import { clamp } from './core.js?v=1798035354';
+import { adv, ease, numFont, soft } from './counter.js?v=1798035354';
 
 export const IN = 46, SETTLE = 24, FIRST = 18; // frames: until everything stands still, the time a new score needs, and the frame at which the clock starts
 const Y0 = 286, Y1 = 374, MID = 540, TILE = 96, CUT = 16, NAVY = '#111925'; // the bar from top to bottom, the club tiles and their round corners

@@ -2,11 +2,11 @@
 // A graphic on the timeline: {id, tpl, at, dur, v: {field: value}, size, pos: {fmt: {part: {x, y}}}}. at and dur are timeline seconds.
 // "Of the week" is an intro and one or more name tags, each a graphic of its own. The ones that were added together share `set`.
 // The original is 1080 x 1920; every part is drawn in those pixels and then scaled and placed for the size of the video.
-import { clamp, clipStart } from './core.js?v=1798035193';
-import { M, PLATE } from './graphics-data.js?v=1798035193';
-import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1798035193';
-import * as B from './score.js?v=1798035193';
-import { FULL, LEAST } from './thousand.js?v=1798035193';
+import { clamp, clipStart } from './core.js?v=1798035354';
+import { M, PLATE } from './graphics-data.js?v=1798035354';
+import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1798035354';
+import * as B from './score.js?v=1798035354';
+import { FULL, LEAST } from './thousand.js?v=1798035354';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
   ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
@@ -118,7 +118,7 @@ export const TEMPLATES = {
   intro: { label: 'Intro', about: 'The title of the award', fields: [AWARD_FIELD], dur: INTRO / FPS, min: INTRO / FPS, still: 1.5, fixed: true },
   tag: { label: 'Name tag', about: 'The award, the badge and the name', fields: [AWARD_FIELD, NAME_FIELD, CLUB_FIELD], dur: TAG / FPS, min: (TAG - 24) / FPS, still: 2.14 },
   goals: { label: 'Career goals', about: 'The Ronaldo counter', fields: [{ k: 'start', label: 'Goals before this one', type: 'number', def: '991' }], dur: 7, min: (2 * IN + SETTLE + 6) / FPS, still: 1.6, hits: [3] },
-  score: { label: 'Scoreboard', about: 'Clubs, score and minute', fields: [{ k: 'home', label: 'Home club', type: 'club', def: '', half: 1 }, { k: 'away', label: 'Away club', type: 'club', def: '', half: 1 }, { k: 'h', label: 'Home at start', type: 'number', max: 2, def: '0', half: 1 }, { k: 'a', label: 'Away at start', type: 'number', max: 2, def: '0', half: 1 }, { k: 'clock', label: 'Minute', type: 'text', def: '00:00', hint: '31:45' }], dur: 8, min: 0.4, still: 2.2, marks: true },
+  score: { label: 'Scoreboard', about: 'Clubs, score and minute', fields: [{ k: 'home', label: 'Home club', type: 'club', def: '', half: 1 }, { k: 'away', label: 'Away club', type: 'club', def: '', half: 1 }, { k: 'h', def: '0', hide: true }, { k: 'a', def: '0', hide: true }, { k: 'clock', label: 'Minute', type: 'text', def: '00:00', hint: '31:45' }], dur: 8, min: 0.4, still: 2.2, marks: true },
   // not offered on the page for now: m27 is sending another design. Kept so drafts that have one still open.
   name: { label: 'Name tag', about: 'Badge and name only', fields: [NAME_FIELD, CLUB_FIELD], dur: 4, min: 2.6, still: 1.5 },
 };
@@ -139,7 +139,7 @@ export function setHit(g, i, t, total) {
   const at = clamp(Math.min(g.at, t - IN / FPS), 0, g.at), hits = g.hits.map(h => h + g.at - at); hits[i] = t - at;
   return fit({ ...g, at, dur: endOf(g) - at, hits }, total);
 }
-// A scoreboard can be cut, and there can be several. g.on = there is one before it in the video (`firstIn`): only the first one comes in with a movement, the others are there at once. g.tick = the part of a second its clock starts at.
+// A scoreboard can be cut, and there can be several. g.on = there is one before it in the video (`inOrder`): only the first one comes in with a movement, the others are there at once. g.tick = the part of a second its clock starts at.
 // The scoreboard: g.marks are its changes, in seconds from the start of the graphic. A goal is {t, h, a}, the new score. A new minute is {t, clock}. They never touch each other and have a track each on the timeline.
 const whole = x => clamp(Math.round(+x) || 0, 0, 99);
 export const isTime = m => !('h' in m);
@@ -156,7 +156,7 @@ export const boardAt = (g, t) => { const s = B.stateAt(board(g), (t - g.at) * FP
 export const markName = m => { if (!isTime(m)) return `${whole(m.h)}-${whole(m.a)}`; const s = B.seconds(m.clock); return s === null ? '?' : `${Math.floor(s / 60)}'`; };
 // Drafts made before a template was split up: a scoreboard change that held both the score and the minute, and an intro with its name tag in one.
 const synced = g => { if (g.synced) return g; const n = { ...g, synced: true }; return goalOf(n) ? { ...n, ...clockFrom(n, B.exactAt({ ...board(n), sync: null }, zero(n))) } : n; }; // before, the minute was always the one at the start
-export const apart = g => g.marks ? [synced({ ...g, marks: g.marks.flatMap(m => 'h' in m && 'clock' in m ? [{ t: m.t, h: m.h, a: m.a }, ...(B.seconds(m.clock) === null ? [] : [{ t: m.t, clock: m.clock }])] : [m]) })] : g.tpl === 'week' ? [{ ...g, tpl: 'intro', set: g.id, dur: INTRO / FPS }, { ...g, id: g.id + 'n', tpl: 'tag', set: g.id, at: g.at + CARD / FPS, dur: Math.max((TAG - 24) / FPS, g.dur - CARD / FPS) }] : [g];
+export const apart = g => g.marks ? [withGoal(synced({ ...g, marks: g.marks.flatMap(m => 'h' in m && 'clock' in m ? [{ t: m.t, h: m.h, a: m.a }, ...(B.seconds(m.clock) === null ? [] : [{ t: m.t, clock: m.clock }])] : [m]) }))] : g.tpl === 'week' ? [{ ...g, tpl: 'intro', set: g.id, dur: INTRO / FPS }, { ...g, id: g.id + 'n', tpl: 'tag', set: g.id, at: g.at + CARD / FPS, dur: Math.max((TAG - 24) / FPS, g.dur - CARD / FPS) }] : [g];
 export function setMark(g, i, m, total) { // m.t is a second of the timeline
   const at = clamp(Math.min(g.at, m.t - first(g)), 0, g.at), marks = g.marks.map(q => ({ ...q, t: q.t + g.at - at })); marks[i] = { ...marks[i], ...m, t: m.t - at };
   return { ...g, at, marks, dur: Math.max(endOf(g) - at, Math.min(marks[i].t + B.SETTLE / FPS, total - at)) };
@@ -169,23 +169,32 @@ export function moveMark(g, i, d, total) {
 // Every scoreboard has a goal waiting on it, to be dragged to its moment. Until it is given another score it changes nothing.
 export const withGoal = g => g.marks.some(m => !isTime(m)) ? g : { ...g, marks: [...g.marks, { t: Math.max(first(g), Math.min(first(g) + 1.2, g.dur / 2)), h: g.v.h, a: g.v.a }] };
 export const isGoal = (g, m) => { const s = [{ h: g.v.h, a: g.v.a }, ...marksOf(g).filter(q => !isTime(q))], k = s.findIndex(q => q.i === m.i); return whole(s[k].h) !== whole(s[k - 1].h) || whole(s[k].a) !== whole(s[k - 1].a); };
-// The score at the start is changed: a goal that changed nothing yet goes along
-export const startScore = (g, v) => { let same = true; const n = new Map(); for (const m of marksOf(g)) if (!isTime(m)) { same = same && whole(m.h) === whole(g.v.h) && whole(m.a) === whole(g.v.a); if (same) n.set(m.i, { ...g.marks[m.i], h: v.h, a: v.a }); } return { v: { ...g.v, ...v }, marks: g.marks.map((m, i) => n.get(i) || m) }; };
+// Another score at the start: the goals on it count on from there
+const startAs = (g, h, a) => { const by = (v, d) => String(whole(whole(v) + d)), dh = whole(h) - whole(g.v.h), da = whole(a) - whole(g.v.a); return { ...g, v: { ...g.v, h: String(whole(h)), a: String(whole(a)) }, marks: g.marks.map(m => isTime(m) ? m : { ...m, h: by(m.h, dh), a: by(m.a, da) }) }; };
 const boards = (list, g) => list.filter(q => q.marks && q.id !== g.id).sort((p, q) => p.at - q.at);
 export const before = (list, g) => boards(list, g).filter(q => q.at < g.at).pop(); // the scoreboard before this one
 export const spaceOf = (list, g, total) => { const next = boards(list, g).find(q => q.at > g.at), prev = before(list, g); return [Math.min(g.at, prev ? endOf(prev) : 0), Math.max(endOf(g), next ? next.at : total)]; }; // from where to where it can go: two never lie on top of each other
-export const firstIn = list => list.map(g => g.marks && !!g.on !== !!before(list, g) ? { ...g, on: !g.on } : g);
+// The scoreboards of a video in order: only the first one comes in with a movement, and each starts with the score the one before ended with, or 0-0 when it is another match
+export function inOrder(list) {
+  const now = new Map(); let prev = null;
+  for (const g of list.filter(g => g.marks).sort((p, q) => p.at - q.at)) {
+    let n = !!g.on === !!prev ? g : { ...g, on: !g.on };
+    if (prev) { const s = prev.v.home === n.v.home && prev.v.away === n.v.away ? boardAt(prev, endOf(prev)) : { h: '0', a: '0' }; if (whole(s.h) !== whole(n.v.h) || whole(s.a) !== whole(n.v.a)) n = startAs(n, s.h, s.a); }
+    now.set(g.id, n); prev = n;
+  }
+  return list.map(g => now.get(g.id) || g);
+}
 // Cut at second t: the second part goes on with the score and the clock of that moment. They stay in the same place on the video (`set`).
 export function cutBoard(list, g, t) {
   if (!g.marks || t < g.at + 0.2 || t > endOf(g) - 0.2) return null;
   const k = t - g.at, was = board(g), s = B.stateAt(was, k * FPS), set = g.set || g.id, all = marksOf(g), plain = ({ i, ...m }) => m;
   const a = { ...g, set, dur: k, marks: all.filter(m => m.t < k).map(plain) }, b = withGoal({ ...g, id: newId(), set, at: t, dur: endOf(g) - t, on: true, own: false, v: { ...g.v, h: String(s.h), a: String(s.a) }, marks: all.filter(m => m.t >= k).map(m => ({ ...plain(m), t: m.t - k })) });
-  return { list: list.flatMap(q => q.id === g.id ? [{ ...a, ...clockFrom(a, B.exactAt(was, zero(a))) }, { ...b, ...clockFrom(b, B.exactAt(was, k * FPS + zero(b))) }] : [q]), id: b.id };
+  return { list: list.flatMap(q => q.id === g.id ? [withGoal({ ...a, ...clockFrom(a, B.exactAt(was, zero(a))) }), { ...b, ...clockFrom(b, B.exactAt(was, k * FPS + zero(b))) }] : [q]), id: b.id };
 }
 // The start of a graphic moved to second at: the moments in it stay on their picture.
 export const startAt = (g, at) => ({ at, dur: endOf(g) - at, ...(g.hits ? { hits: g.hits.map(h => h + g.at - at) } : {}), ...(g.marks ? { marks: g.marks.map(m => ({ ...m, t: m.t + g.at - at })) } : {}) });
 const short = c => c ? c.toUpperCase() : '?';
-export const titleOf = g => g.tpl === 'score' ? `${short(g.v.home)} ${whole(g.v.h)}-${whole(g.v.a)} ${short(g.v.away)}` : g.tpl === 'goals' ? 'Ronaldo goals' : g.tpl === 'intro' ? { goal: 'Goal', assist: 'Assist', save: 'Save' }[g.v.award] + ' of the week' : 'Name' + (g.v.name.trim() ? ` · ${g.v.name.trim()}` : '');
+export const titleOf = g => g.tpl === 'score' ? `${short(g.v.home)} ${(s => `${s.h}-${s.a}`)(boardAt(g, endOf(g)))} ${short(g.v.away)}` : g.tpl === 'goals' ? 'Ronaldo goals' : g.tpl === 'intro' ? { goal: 'Goal', assist: 'Assist', save: 'Save' }[g.v.award] + ' of the week' : 'Name' + (g.v.name.trim() ? ` · ${g.v.name.trim()}` : '');
 const newId = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export function newGraphic(tpl, t, total, v = {}) {
   const T = TEMPLATES[tpl];

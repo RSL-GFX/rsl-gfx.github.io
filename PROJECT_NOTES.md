@@ -67,6 +67,6 @@ Tabs: **Short video** (first, default: captions on video) and **Long video** (au
 
 **Of the week** is an `intro` and one or more `tag` graphics with the same `set`; `apart` splits drafts from before.
 
-**Scoreboard**: no way out. Only the first one in the video comes in with a movement (`firstIn` sets `on` for the others). `cutBoard` cuts one in two (`tick`: fraction of the clock, `set`: same place, size and clubs). Each has a goal waiting on it (`withGoal`), a yellow marker to drag; with the score of the start it changes nothing. `spaceOf` keeps scoreboards from overlapping.
+**Scoreboard**: no way out. Only the first one in the video comes in with a movement (`inOrder` sets `on` for the others). `cutBoard` cuts one in two (`tick`: fraction of the clock, `set`: same place, size and clubs). Each has a goal waiting on it (`withGoal`), a yellow marker to drag; with the score of the start it changes nothing. `spaceOf` keeps scoreboards from overlapping.
 
-The minute of a scoreboard belongs to its first goal (`goalOf`): the clock shows it at the marker and counts up to it (`sync` in `score.js`). `resync` keeps the clock running when a goal is added, removed or cut off; `synced` marks graphics made with this rule, older ones are converted in `apart`.
+The minute of a scoreboard belongs to its first goal (`goalOf`): the clock shows it at the marker and counts up to it (`sync` in `score.js`). `resync` keeps the clock running when a goal is added, removed or cut off; `synced` marks graphics made with this rule, older ones are converted in `apart`. A new one starts at 0-0; the next ones start with the score the one before ended with, as long as the clubs are the same (`inOrder`), so the page asks for one score per scoreboard: the one after its goal.
