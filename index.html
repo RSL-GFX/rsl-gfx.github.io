@@ -48,6 +48,22 @@ h1 span{color:var(--gold)}
 .cap{--c:var(--green)}
 .crop{--c:var(--sky)}
 footer{padding:18px 32px;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between}
+/* phones: the three tools fit on one screen, above Safari's floating bar, with no scrolling */
+@media (max-width:640px){
+ body{min-height:100vh;min-height:100dvh}
+ header{padding:14px 18px 8px}header img{height:38px}
+ main{justify-content:flex-start;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 74px)}
+ .lead{font-size:13px;margin:0 0 12px}
+ .cards{flex:1;grid-auto-rows:minmax(0,1fr);gap:10px;max-height:560px}
+ .card{min-height:0;padding:14px 18px;border-radius:20px;justify-content:center}
+ .tag{position:static;margin-bottom:6px;font-size:10px}.tag::before{height:13px;width:5px}
+ .card h2{font-size:24px}
+ .card p:not(.ar){display:none}
+ .card .ar{font-size:13px;margin-top:6px}
+ .go{margin-top:12px;padding:9px 14px;font-size:10px}
+ footer{display:none}
+}
+@media (max-width:640px) and (max-height:680px){.lead{display:none}}
 #gate{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;padding:20px}
 #gate form{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 #gate img{width:auto;height:96px;object-fit:contain;margin-bottom:6px}
