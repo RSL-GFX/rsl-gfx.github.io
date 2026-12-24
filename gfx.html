@@ -68,8 +68,7 @@ main{padding:28px;max-width:1560px;margin:0 auto}
 .tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tpl{--c:var(--sky);position:relative;background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 14px;text-align:left;cursor:pointer;overflow:hidden;transition:.15s}
 .tpl::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--c);opacity:.5;transition:.15s}
-.tpl{--c:var(--acc)} /* GFX is blue throughout; the tiles cycle through shades of it */
-.tpl:nth-child(6n+2){--c:#4F7FC0}.tpl:nth-child(6n+3){--c:#A3C2EA}.tpl:nth-child(6n+4){--c:#3B68A6}.tpl:nth-child(6n+5){--c:#86AEE0}.tpl:nth-child(6n){--c:#5B8DD3}
+.tpl{--c:var(--acc)}.tpl::before{display:none} /* no colour strip on the template tiles */
 .tpl b{display:block;font:900 12px/1.2 var(--head);text-transform:uppercase}
 .tpl span{display:block;margin-top:4px;font-size:11px;color:var(--mut)}
 .tpl:hover{border-color:var(--line2)}
