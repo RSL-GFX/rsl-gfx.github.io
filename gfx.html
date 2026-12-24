@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1798013000">
+<meta name="rsl-build" content="1798190000">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -26,7 +26,7 @@
  --bg:#000;--deep:#0A0A0A;--mid:#111111;--slate:#2A2A2A;--navy:#262626;
  --panel:#0D0D0D;--panel2:#161616;--line:#232323;--line2:#333333;
  --txt:#fff;--mut:#9A9A9A;--acc:#709BCE;--acc2:#709BCE;--bad:#E52D2C;
- --red:#E52D2C;--orange:#F3972A;--gold:#DBA51F;--green:#72B52B;--teal:#088676;--sky:#709BCE;--violet:#5E4B8A;--orchid:#B162A2;
+ --red:#E52D2C;--orange:#F3972A;--gold:#DBA51F;--acc:#709BCE;--green:#72B52B;--teal:#088676;--sky:#709BCE;--violet:#5E4B8A;--orchid:#B162A2;
  --head:"UI Head","UI HeadAr","Archivo",sans-serif;--sans:"UI Sans","Readex Pro",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -34,7 +34,7 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 var(--san
 body{background:
  #000;background-attachment:fixed;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
-::selection{background:var(--gold);color:#000}
+::selection{background:var(--acc);color:#000}
 
 /* top bar */
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding:14px 28px;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -61,15 +61,15 @@ main{padding:28px;max-width:1560px;margin:0 auto}
 /* panels */
 .panel{background:linear-gradient(160deg,var(--panel2),var(--panel) 60%);border:1px solid var(--line);border-radius:22px;padding:20px}
 .panel h3{margin:0 0 14px;font:900 15px/1 var(--head);text-transform:uppercase;letter-spacing:.01em;color:#fff;display:flex;align-items:center;gap:10px}
-.panel h3::before{content:"";width:6px;height:16px;border-radius:3px;background:var(--gold);transform:skewX(-14deg)}
+.panel h3::before{content:"";width:6px;height:16px;border-radius:3px;background:var(--acc);transform:skewX(-14deg)}
 .panel+.panel{margin-top:16px}
 
 /* template picker */
 .tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tpl{--c:var(--sky);position:relative;background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 14px;text-align:left;cursor:pointer;overflow:hidden;transition:.15s}
 .tpl::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--c);opacity:.5;transition:.15s}
-.tpl:nth-child(1){--c:var(--gold)}.tpl:nth-child(2){--c:var(--green)}.tpl:nth-child(3){--c:var(--red)}
-.tpl:nth-child(4){--c:var(--sky)}.tpl:nth-child(5){--c:var(--orange)}.tpl:nth-child(6){--c:var(--orchid)}
+.tpl{--c:var(--acc)} /* GFX is blue throughout; the tiles cycle through shades of it */
+.tpl:nth-child(6n+2){--c:#4F7FC0}.tpl:nth-child(6n+3){--c:#A3C2EA}.tpl:nth-child(6n+4){--c:#3B68A6}.tpl:nth-child(6n+5){--c:#86AEE0}.tpl:nth-child(6n){--c:#5B8DD3}
 .tpl b{display:block;font:900 12px/1.2 var(--head);text-transform:uppercase}
 .tpl span{display:block;margin-top:4px;font-size:11px;color:var(--mut)}
 .tpl:hover{border-color:var(--line2)}
@@ -119,7 +119,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .stage::before{content:"";position:absolute;inset:0;background:none;pointer-events:none}
 #cv{position:relative;max-width:100%;max-height:calc(100vh - 160px);height:auto;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06);border-radius:10px}
 .note{font-size:12px;color:var(--mut);margin:12px 0 0}
-.banner{background:rgba(219,165,31,.1);border:1px solid rgba(219,165,31,.35);color:#f0d28a;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:13px}
+.banner{background:rgba(112,155,206,.1);border:1px solid rgba(112,155,206,.35);color:#c3d7f0;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:13px}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .toolbar .grow{flex:1}
 
@@ -145,7 +145,7 @@ td.sc input{width:58px;text-align:center;font:700 16px/1 "UI Num",var(--sans)}
 /* dialogs, toast */
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .dlg.on{display:flex}
-.ovr-t{display:flex;align-items:center;gap:10px;margin:4px 0 12px;cursor:pointer;font-size:14px}.ovr-t input{width:20px;height:20px;accent-color:var(--gold);margin:0}
+.ovr-t{display:flex;align-items:center;gap:10px;margin:4px 0 12px;cursor:pointer;font-size:14px}.ovr-t input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 .ovr-row{border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin:0 0 10px}.ovr-row.ed{border-color:var(--gold)}
 .ovr-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}.ovr-h b{flex:1}.ovr-h .btn{padding:6px 10px}
 .ovr-row .row{display:flex;gap:8px;margin-bottom:8px}.ovr-row input{width:100%;font-size:14px;padding:8px 10px}.ovr-row .row input{flex:1;min-width:0}
@@ -173,7 +173,7 @@ code{background:var(--deep);border:1px solid var(--line);padding:2px 6px;border-
 .fontrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .fontrow:first-of-type{border-top:0}
 .fontrow b{font-size:13px;display:block;font-weight:500}.fontrow small{color:var(--mut);font-size:11px}
-.fontrow .st{margin-left:auto;font-size:10px;padding:3px 10px;border-radius:20px;background:rgba(219,165,31,.12);color:#f0d28a;text-transform:uppercase;letter-spacing:.08em}
+.fontrow .st{margin-left:auto;font-size:10px;padding:3px 10px;border-radius:20px;background:rgba(112,155,206,.12);color:#c3d7f0;text-transform:uppercase;letter-spacing:.08em}
 .fontrow .st.ok{background:rgba(114,181,43,.14);color:#a6db6d}
 
 .two>.panel+.panel,.two>*+.panel{margin-top:0}
@@ -239,7 +239,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 22 Dec 22:55</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 25 Dec 02:45</small>
 </header>
 
 <main>
