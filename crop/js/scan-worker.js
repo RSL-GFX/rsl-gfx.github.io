@@ -1,10 +1,10 @@
 // Reads one stretch of the video on this computer: scene cuts, timeline thumbnails, camera movement and ball-like spots,
 // 25 times a second. Eight times a second it also cuts out the pieces of the picture that the ball finder looks at.
 import * as MB from './vendor/mediabunny.min.mjs';
-import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1798038016';
-import { SW, SH, findSpots } from './spots.js?v=1798038016';
-import { findGoals } from './goal.js?v=1798038016';
-import { plate, findMovers } from './movers.js?v=1798038016';
+import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1798118368';
+import { SW, SH, findSpots } from './spots.js?v=1798118368';
+import { findGoals } from './goal.js?v=1798118368';
+import { plate, findMovers } from './movers.js?v=1798118368';
 
 const GRID = 0.04, LOOK = 3, SIZE = 384, CW = 64, CH = 36, LEAD = 0.4;
 const canvas = (w, h) => { const c = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true, alpha: false }); c.imageSmoothingQuality = 'medium'; return c; };

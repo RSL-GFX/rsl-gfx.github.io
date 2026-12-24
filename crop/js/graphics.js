@@ -2,11 +2,11 @@
 // A graphic on the timeline: {id, tpl, at, dur, v: {field: value}, size, pos: {fmt: {part: {x, y}}}}. at and dur are timeline seconds.
 // "Of the week" is an intro and one or more name tags, each a graphic of its own. The ones that were added together share `set`.
 // The original is 1080 x 1920; every part is drawn in those pixels and then scaled and placed for the size of the video.
-import { clamp, clipStart } from './core.js?v=1798038016';
-import { M, PLATE } from './graphics-data.js?v=1798038016';
-import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1798038016';
-import * as B from './score.js?v=1798038016';
-import { FULL, LEAST } from './thousand.js?v=1798038016';
+import { clamp, clipStart } from './core.js?v=1798118368';
+import { M, PLATE } from './graphics-data.js?v=1798118368';
+import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1798118368';
+import * as B from './score.js?v=1798118368';
+import { FULL, LEAST } from './thousand.js?v=1798118368';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
   ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
@@ -239,7 +239,7 @@ function parts(g, fmt, t, W, H) {
   const edge = P.tag[0] * W; // the margin: nothing goes past it, and a long name makes the whole box smaller instead
   const put = (part, w, h, ax, ay, ox, oy, draw) => {
     const low = Math.min(edge, H * (1 - (part === 'card' ? P.tag : P[part])[1])), high = part === 'score' ? Math.min(edge, H * P.score[1]) : edge, q = own[part] || { x: P[part][0], y: P[part][1] }, s = Math.min(k, (W - 2 * edge) / w, (H - 2 * edge) / h);
-    out.push({ part, x: clamp(q.x * W - ax * w * s, edge, W - edge - w * s), y: clamp(q.y * H - ay * h * s, high, H - low - h * s), w: w * s, h: h * s, k: s, ax, ay, ox, oy, draw });
+    out.push({ part, x: clamp(q.x * W - ax * w * s, edge, W - edge - w * s), y: clamp(q.y * H - ay * h * s, high, H - low - h * s), top: high, bottom: H - low - h * s, w: w * s, h: h * s, k: s, ax, ay, ox, oy, draw });
   };
   if (g.tpl === 'goals') { put('goals', 800, 198, .5, 1, 141, 1297, (c, z, b) => drawCounter(c, { n: goalsBefore(g), hits: hitsOf(g).map(h => h.t * FPS), f, end: g.dur * FPS - f, k: z, face: pic('ronaldo'), big: pic('ronaldo_big'), at, frame: { x: 141 - b.x / z, y: 1297 - b.y / z, w: W / z, h: H / z } })); return out; }
   if (g.tpl === 'score') {
@@ -253,6 +253,10 @@ function parts(g, fmt, t, W, H) {
 }
 export const boxes = parts;
 export const share = (b, x, y, W, H) => ({ x: (x + b.ax * b.w) / W, y: (y + b.ay * b.h) / H }); // a place on screen, as it is kept in pos
+// How high a graphic stands in this size: 0 = as low as it goes, 1 = as high. null: it does not show in this size
+const boxOf = (g, fmt, W, H) => parts(g, fmt, g.at + TEMPLATES[g.tpl].still, W, H).pop();
+export const heightOf = (g, fmt, W, H) => { const b = boxOf(g, fmt, W, H); return b ? b.bottom > b.top ? clamp((b.bottom - b.y) / (b.bottom - b.top), 0, 1) : 0 : null; };
+export const atHeight = (g, fmt, v, W, H) => { const b = boxOf(g, fmt, W, H); return b ? { ...g.pos, [fmt]: { ...g.pos[fmt], [b.part]: share(b, b.x, b.bottom - v * (b.bottom - b.top), W, H) } } : g.pos; };
 export function drawGraphics(ctx, list, fmt, W, H, t) {
   for (const g of list) if (onAt(g, t) && isReady(g)) for (const b of parts(g, fmt, t, W, H)) { ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(b.x, b.y); ctx.scale(b.k, b.k); ctx.translate(-b.ox, -b.oy); b.draw(ctx, b.k, b); ctx.restore(); }
 }

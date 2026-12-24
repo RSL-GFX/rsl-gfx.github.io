@@ -1,7 +1,7 @@
 // Small bright things that were somewhere else a moment before and are somewhere else a moment later, once the camera movement is taken out.
 // A ball that is hit hard is a blur the ball finder misses, but it always shows up here, also in front of the boards, the net and the crowd.
 // core.js (flights) picks out the ones that fly like a ball.
-import { SW as W, SH as H } from './spots.js?v=1798038016';
+import { SW as W, SH as H } from './spots.js?v=1798118368';
 const STEP = 12, inv = m => { const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = f * g - d * i, C = d * h - e * g; return [A, c * h - b * i, b * f - c * e, B, a * i - c * g, c * d - a * f, C, b * g - a * h, a * e - b * d]; };
 // One picture, ready to be compared: its brightness, and the brightest neighbour of every point (forgives an error of a pixel in the camera movement)
 export function plate(d) { // d = RGBA, W x H
