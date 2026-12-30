@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1798190000">
+<meta name="rsl-build" content="1798628504">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -238,7 +238,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 25 Dec 02:45</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 30 Dec 14:01</small>
 </header>
 
 <main>
@@ -1001,8 +1001,13 @@ function drawShort(c,o,bottom){
  const T=tableRows(o);const all=T.rows.slice(0,18);const start=bottom?Math.max(0,all.length-N):0;const rows=all.slice(start,start+N);
  // title
  const title=o.title||(ar?`الجولة ${T.mw}`:`MW ${T.mw}`);
- if(ar){c.direction='rtl';gradText(c,title,1795,1987,FT.arTitle,82,{align:'right',stops:[[0,'#b9c9f2'],[0.55,'#ffffff'],[1,'#ffffff']]});c.direction='ltr';}
- else gradText(c,title,W-1795,1987,FT.title,86,{stops:GRAD});
+ // a long title shrinks so it never runs into the column headers; when one line would get too small, it splits into two balanced lines
+ {const f=ar?FT.arTitle:FT.title,S0=ar?82:86,S2=S0*0.66,CAP=0.7,o2=ar?{align:'right',stops:[[0,'#b9c9f2'],[0.55,'#ffffff'],[1,'#ffffff']]}:{stops:GRAD};
+  c.direction=ar?'rtl':'ltr';const str=title.trim().replace(/\s+/g,' '),w=str.split(' ');let L=[str],s=fitSize(c,f,str,S0,520);
+  if(s<S2&&w.length>1){let best=1e9;setF(c,f,S0);
+   for(let j=1;j<w.length;j++){const a=w.slice(0,j).join(' '),b=w.slice(j).join(' '),m=Math.max(c.measureText(a).width,c.measureText(b).width);if(m<best){best=m;L=[a,b];}}
+   s=Math.min(S2,...L.map(l=>fitSize(c,f,l,S0,660)));}
+  const lead=s*(ar?1.2:1.05),mid=1987-S0*CAP/2+(L.length>1?12:0);L.forEach((l,i)=>gradText(c,l,X(1795),mid+s*CAP/2+(i-(L.length-1)/2)*lead,f,s,o2));c.direction='ltr';}
  // column headers
  const hdr=ar?['لعب','فاز','خسر','تعادل','+/-','نقاط']:['P','W','D','L','GD','PTS'];
  hdr.forEach((l,i)=>{c.direction=(ar&&l!=='+/-')?'rtl':'ltr';txt(c,l,X(T4.cols[i]),T4.hdrY,FT.arLight,ar?51.5:46,'#cfd5e1','center');});
