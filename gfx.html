@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1798628504">
+<meta name="rsl-build" content="1798663788">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -580,6 +580,8 @@ function stadiumOf(m,ar){if(ar&&m.stadAr)return m.stadAr;if(!ar&&m.stadEn)return
  if(!hasAr(v))return v.toUpperCase();const k=v.replace(/\s+/g,' ');return (STADIUM_EN[k]||'').toUpperCase();}
 function weekdayAr(ds){const d=new Date(ds+'T00:00:00');return isNaN(d)?'':d.toLocaleDateString('ar-u-nu-latn',{weekday:'long'});}
 function ddmm(ds){const d=new Date(ds+'T00:00:00');return isNaN(d)?'':`${d.getDate()}/${d.getMonth()+1}`;}
+// Arabic reads right to left: the day sits on the right, then the month (30 December is drawn as 12/30)
+function ddmmAr(ds){return ddmm(ds).split('/').reverse().join('/');}
 function weekday(ds){const d=new Date(ds+'T00:00:00');return isNaN(d)?'':d.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase();}
 function mwDays(mw){return [...new Set(mwMatches(mw).map(m=>m.date).filter(Boolean))].sort();}
 
@@ -911,7 +913,7 @@ function drawMW(c,o,mode){
    const cxL=U<1?1830:1794,maxTot=Math.max(...day.rows.map(r=>r.length*S_.w+(r.length-1)*90.5))*U,LW=Math.max(200,cxL-maxTot/2-259-70);
    if(!ar){const wd=shortDay(day.date),dm=mmdd(day.date);setF(c,FT.title,100);const big=Math.max(c.measureText(wd).width,c.measureText(dm).width)/100;
     const fs=Math.min(92*LS,LW/Math.max(big,0.01));gradText(c,wd,259,lyc(214.8),FT.title,fs,{stops:GRAD});gradText(c,dm,259,lyc(214.8)+86.4*fs/100.8,FT.title,fs,{stops:GRAD});}
-   else{const wd=weekdayAr(day.date),dd=ddmm(day.date);c.direction='rtl';const fs=fitSize(c,FT.arTitle,wd,84*LS,LW);gradText(c,wd,W-259,lyc(200),FT.arTitle,fs,{align:'right',stops:GRAD});c.direction='ltr';
+   else{const wd=weekdayAr(day.date),dd=ddmmAr(day.date);c.direction='rtl';const fs=fitSize(c,FT.arTitle,wd,84*LS,LW);gradText(c,wd,W-259,lyc(200),FT.arTitle,fs,{align:'right',stops:GRAD});c.direction='ltr';
     const ds=fitSize(c,FT.arTitle,dd,88*LS,LW);gradText(c,dd,W-259,lyc(305),FT.arTitle,ds,{align:'right',stops:GRAD});}
    let ry=0;day.rows.forEach((row,ri)=>{const s2=day.sc[ri],n=row.length;
     const cx=U<1?(ar?W-1830:1830):(ar?W-1794:1794);c.save();c.translate(cx,ry);c.scale(s2,s2);
