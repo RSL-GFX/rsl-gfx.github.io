@@ -1,13 +1,14 @@
 name: Update league data
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may skip some; results land soon after full time)
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub skips most of these; runs keep themselves going, see scripts/run.py)
   workflow_dispatch:
   push:
     branches: [main]
     paths: [scripts/update_data.py, scripts/run.py, .github/workflows/update-data.yml]
 permissions:
   contents: write
+  actions: write   # lets a run start the next one
 concurrency:
   group: update-data
   cancel-in-progress: false
@@ -25,3 +26,8 @@ jobs:
           git config user.name "rsl-gfx-bot"
           git config user.email "actions@users.noreply.github.com"
           python3 -u scripts/run.py
+      - name: Start the next run if a match is on or coming up
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/run.py --handoff
