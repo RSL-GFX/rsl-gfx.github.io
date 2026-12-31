@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1798732872">
+<meta name="rsl-build" content="1798747945">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -238,7 +238,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 31 Dec 19:01</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 31 Dec 23:12</small>
 </header>
 
 <main>
@@ -547,7 +547,10 @@ const team=id=>S.teams.find(t=>t.id===id);
 const isPlayed=m=>Number.isFinite(m.hs)&&Number.isFinite(m.as);
 function mwList(){const s=new Set(S.matches.map(m=>m.mw));return [...s].sort((a,b)=>a-b);}
 // Manual kick-off / stadium changes for the graphics (Studio): kept in this browser and in drafts, never written to the league data.
-function withOvr(m){const v=O.fixOvr&&O.fixOvr[m.id];return v?{...m,...v}:m;}
+// Once a match has kicked off, its official date and time always win: an old hand-set date once left a match out of the day's results.
+function withOvr(m){let v=O.fixOvr&&O.fixOvr[m.id];if(!v)return m;if((v.date||v.time)&&(isPlayed(m)||isLive(m)||new Date((m.date||'')+'T'+(m.time||'23:59')+':00+03:00')<=Date.now())){v={...v};delete v.date;delete v.time;}return{...m,...v};}
+// Matches of this matchweek that a hand-set date has moved to another day
+function movedByHand(mw){return S.matches.filter(m=>m.mw===mw&&withOvr(m).date!==m.date);}
 function mwMatchesRaw(mw){return S.matches.filter(m=>m.mw===mw).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));}
 function mwMatches(mw){return S.matches.filter(m=>m.mw===mw).map(withOvr).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));}
 function lastPlayedMw(){let r=0;S.matches.forEach(m=>{if(isPlayed(m)&&m.mw>r)r=m.mw});return r||(mwList()[0]||1);}
@@ -1694,6 +1697,8 @@ function renderStudio(){
  if(O.tpl==='cmp')hint='Type the players and stats. Add or remove rows: the box grows or shrinks to fit.';
  if(O.tpl==='gs'){const sc=S.scorers,L=gsSynced(O.gsStat);hint=L.length?`Filled from ${O.gsStat==='cs'?((sc&&sc.csSource)||'fotmob.com'):'spl.com.sa'}${sc&&sc.at?', updated '+new Date(sc.at).toLocaleString():''}. Type over any name or number, or pick another club logo.`:'Type each player\'s name and number and pick their club logo.';}
  if(O.tpl==='ft'){const m=ftMatch(o);hint=m&&m.isLive?'Live score: goals are added by themselves, 2 to 3 minutes after they go in.':m&&!isPlayed(m)?'This match has no result yet; the score appears once it is played.':'Pick the match, then type the scorers. The score comes from the synced results.';}
+ if(TEMPLATES[O.tpl].fix||TEMPLATES[O.tpl].mw||isDay){const mv=movedByHand(o.mw).map(m=>{const n=id=>{const t=team(id);return t?(UI.lang==='ar'?(t.ar||t.en):t.en):'?';};return n(m.home)+' v '+n(m.away)+' ('+m.date+' → '+withOvr(m).date+')';});
+  if(mv.length)hint+=(UI.lang==='ar'?' ⚠️ تاريخ معدّل يدويًا: ':' ⚠️ Date changed by hand: ')+mv.join(', ')+'.';}
  $('#o-hint').textContent=hint;
  renderFT(o);
  scheduleDraw();}
