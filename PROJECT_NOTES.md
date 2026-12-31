@@ -6,7 +6,7 @@ Read this first in any new chat about SPL Studio, GFX or Captions.
 | Site | URL | Repo | Main file |
 |---|---|---|---|
 | **SPL Studio** home (two cards: GFX, Captions) | https://rsl-gfx.github.io | `RSL-GFX/rsl-gfx.github.io` | `index.html` |
-| **GFX** (match graphics) | https://rsl-gfx.github.io/gfx.html | `RSL-GFX/rsl-gfx.github.io` | `gfx.html` (moved from index.html; data in `data/`, auto-updated by a GitHub Action every 10 min: rebase before pushing) |
+| **GFX** (match graphics) | https://rsl-gfx.github.io/gfx.html | `RSL-GFX/rsl-gfx.github.io` | `gfx.html` (moved from index.html; data in `data/`, auto-updated by a GitHub Action: rebase before pushing. GitHub skips most of its 10 min timer, up to 14 h, so runs wait for matches up to 18 h ahead and start the next run themselves, see `scripts/run.py`. While a match is played its score so far is in `m.live`; only the Full time post and thumbnail use it (`ftView` in gfx.html), `hs`/`as` stay empty until full time) |
 | **Captions** | https://rsl-gfx.github.io/subtitles/ | `RSL-GFX/subtitles` | `index.html`, `js/` |
 
 - All three share one team password gate (SHA-256 hash in `<meta name="rsl-pass">`, stored in localStorage `rsl-pass`).

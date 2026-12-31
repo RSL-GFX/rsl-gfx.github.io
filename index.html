@@ -34,20 +34,36 @@ h1 span{color:var(--gold)}
 .lead{color:var(--mut);font-size:16px;margin:0 0 32px;max-width:560px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media (max-width:980px){.cards{grid-template-columns:1fr}header,main{padding-left:18px;padding-right:18px}}
-.card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;padding:30px;border-radius:26px;border:1px solid var(--line);overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;transition:transform .25s,border-color .25s}
+.card{position:relative;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding:30px;border-radius:26px;border:1px solid var(--line);overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;transition:transform .25s,border-color .25s}
 .card::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(160deg,#161616,#0D0D0D 60%)}
 .card:hover{transform:translateY(-4px);border-color:var(--c)}
 .tag{position:absolute;top:24px;left:30px;display:flex;align-items:center;gap:8px;font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#cfd6e2}
 .tag::before{content:"";width:6px;height:16px;border-radius:3px;background:var(--c);transform:skewX(-14deg)}
 .card h2{margin:0;font:900 clamp(26px,2.3vw,33px)/1 var(--head);text-transform:uppercase}
 .card p{margin:12px 0 0;color:#c4ccd9;font-size:15px;max-width:440px}
-.card .ar{font-family:"Lama Ar",sans-serif;direction:rtl;text-align:left;color:#fff;opacity:.85;margin-top:6px}
-.go{margin-top:24px;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;border-radius:999px;padding:12px 20px;font:900 12px/1 var(--head);text-transform:uppercase;transition:background .2s}
+.card .ar{font-family:"Lama Ar",sans-serif;direction:rtl;text-align:left;color:#fff;opacity:.85;margin-top:6px;margin-bottom:24px}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;border-radius:999px;padding:11px 22px;font:900 12px/1 var(--head);text-transform:uppercase;transition:background .2s}
 .card:hover .go{background:var(--c)}
-.gfx{--c:var(--gold)}
-.cap{--c:var(--green)}
-.crop{--c:var(--sky)}
+.gfx{--c:#3D8BFF}
+.cap{--c:var(--gold)}
+.crop{--c:var(--green)}
 footer{padding:18px 32px;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between}
+/* phones: the three tools fit on one screen, above Safari's floating bar, with no scrolling */
+@media (max-width:640px){
+ body{min-height:100vh;min-height:100dvh}
+ header{padding:14px 18px 8px}header img{height:38px}
+ main{justify-content:flex-start;padding:30px 18px calc(env(safe-area-inset-bottom,0px) + 74px)}
+ .lead{font-size:13px;margin:0 0 16px}
+ .cards{gap:10px}
+ .card{min-height:0;padding:18px 18px;border-radius:20px;justify-content:center}
+ .tag{position:static;margin-bottom:6px;font-size:10px}.tag::before{height:13px;width:5px}
+ .card h2{font-size:24px}
+ .card p:not(.ar){display:none}
+ .card .ar{font-size:13px;margin-top:6px;margin-bottom:0}
+ .card{padding-right:96px}
+ .go{position:absolute;right:18px;top:50%;transform:translateY(-50%);margin:0;padding:10px 16px}.go svg{width:22px;height:22px}
+ footer{display:none}
+}
 #gate{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;padding:20px}
 #gate form{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 #gate img{width:auto;height:96px;object-fit:contain;margin-bottom:6px}
@@ -64,25 +80,22 @@ footer{padding:18px 32px;color:var(--mut);font-size:11px;letter-spacing:.12em;te
   <p class="lead">Everything the content team needs in one place. Pick a tool.</p>
   <div class="cards">
     <a class="card gfx" href="gfx.html">
-      <span class="tag">Graphics</span>
       <h2>GFX</h2>
       <p>Match-day graphics and templates: results, line-ups, stats, game week, thumbnails.</p>
-      <p class="ar">قوالب الجرافيك والمباريات</p>
-      <span class="go">Open GFX →</span>
-    </a>
-    <a class="card cap" href="subtitles/">
-      <span class="tag">Captions</span>
-      <h2>Captions</h2>
-      <p>Captions on short videos and English + Arabic subtitles (SRT) for long interviews, from any language.</p>
-      <p class="ar">ترجمة وكابشن للفيديوهات، عربي وإنجليزي</p>
-      <span class="go">Open Captions →</span>
+      <p class="ar">قوالب تصاميم الجرافيك</p>
+      <span class="go" aria-label="Open GFX"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></span>
     </a>
     <a class="card crop" href="crop/">
-      <span class="tag">Video</span>
       <h2>Crop &amp; Cut</h2>
       <p>Turns 16:9 match clips into 9:16, 4:5 and 1:1, follows the ball, and cuts out the parts you don't need.</p>
       <p class="ar">قص الفيديو وتحويله لكل المقاسات</p>
-      <span class="go">Open Crop &amp; Cut →</span>
+      <span class="go" aria-label="Open Crop &amp; Cut"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></span>
+    </a>
+    <a class="card cap" href="subtitles/">
+      <h2>Captions</h2>
+      <p>Captions on short videos and English + Arabic subtitles (SRT) for long interviews, from any language.</p>
+      <p class="ar">ترجمة وإضافة نص على الفيديوهات</p>
+      <span class="go" aria-label="Open Captions"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></span>
     </a>
   </div>
 </main>

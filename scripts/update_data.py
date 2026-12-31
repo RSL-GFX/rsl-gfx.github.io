@@ -6,13 +6,14 @@ Updates: results, kick-off dates/times, goalscorers (English + Arabic), the leag
 top scorers and top assists. Everything else in league.json (teams, venues, settings,
 clean sheets, any scorer text that the API can't confirm) is kept as it is.
 """
-import json, sys, time, urllib.parse, urllib.request
+import json, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 SEASON = "spl::Football_Season::3677a75aaa514e43b2840e7fa367c91d"
 BASE = "https://api-sdp.spl.com.sa/v1/spl/football/seasons/" + urllib.parse.quote(SEASON, safe="")
 PATH = "data/league.json"
 RIYADH = timezone(timedelta(hours=3))
+MAX_NEW_DATES = 18  # two matchweeks; more date-only changes than this in one go are not believed
 
 # SPL team short names / acronyms -> studio ids
 NAME = {"al khaleej": "kha", "al hazem": "haz", "al riyadh": "riy", "al qadsiah": "qad", "al nassr": "nas",
@@ -68,6 +69,53 @@ def nlines(s):
     return len([l for l in str(s or "").split("\n") if l.strip()])
 
 
+NOT_LIVE = re.compile(r"FINISH|SCHED|UPCOMING|NOT|PRE|FIXTURE|POSTPON|CANCEL|ABANDON|SUSPEND|TB[CDA]", re.I)
+
+
+def set_live(m, am, now):
+    """Keep m["live"] = the score and scorers so far while a match is being played. True if it changed.
+
+    It is a field of its own: hs/as stay empty until full time, so the table, the results and the
+    fixtures never count a match that isn't over.
+    """
+    old = m.get("live")
+    try:
+        ko = datetime.fromisoformat(f"{m['date']}T{m['time']}:00").replace(tzinfo=RIYADH)
+    except Exception:
+        ko = None
+    st = str(am.get("status") or "")
+    if st == "FINISHED" and m.get("hs") is None and old:
+        return False  # keep showing it until the final result is in
+    if m.get("hs") is not None or not ko or not ko <= now <= ko + timedelta(hours=4) or not st or NOT_LIVE.search(st):
+        m.pop("live", None)
+        return old is not None
+    score = [am.get("providerHomeScore"), am.get("providerAwayScore")]
+    if None in score:
+        score = [am.get("homeScorePush"), am.get("awayScorePush")]
+    new = dict(old or {})
+    if None not in score:
+        new["hs"], new["as"] = int(score[0]), int(score[1])
+    same = old and (old["hs"], old["as"]) == (new.get("hs"), new.get("as"))
+    if not (same and nlines(old["homeScorers"]) == old["hs"] and nlines(old["awayScorers"]) == old["as"]) or None in score:
+        en = ar = {}
+        try:
+            mid = urllib.parse.quote(am["matchId"], safe="")
+            en, ar = get(f"/matches/{mid}/header", tries=1), get(f"/matches/{mid}/header", "ar-SA", tries=1)
+        except Exception as e:
+            print("live scorers skipped", m["id"], e)
+        for side, g in (("home", "hs"), ("away", "as")):
+            for f, src in ((side + "Scorers", en), (side + "ScorersAr", ar)):
+                lines = scorer_lines(src.get(side) or {})
+                if None in score and f == side + "Scorers":
+                    new[g] = len(lines) if src else new.get(g, 0)
+                if src or not same:  # the goal may reach the list a little later than the score
+                    new[f] = "\n".join(lines) if len(lines) <= new[g] else ""
+    print("live", m["id"], st, "provider", am.get("providerHomeScore"), am.get("providerAwayScore"),
+          "push", am.get("homeScorePush"), am.get("awayScorePush"), "->", new["hs"], new["as"])
+    m["live"] = new
+    return new != old
+
+
 def main():
     d = json.load(open(PATH, encoding="utf-8"))
     before = json.dumps(d, ensure_ascii=False, sort_keys=True)
@@ -81,6 +129,7 @@ def main():
     for md in mds:
         res = get("/matches?matchDayId=" + urllib.parse.quote(md["matchSetId"], safe=""))
         api_matches += res.get("matches") or []
+    new_dates = []  # new date from SPL, kick-off time not announced yet
     for am in api_matches:
         h, a = tid(am.get("home")), tid(am.get("away"))
         m = by_pair.get((h, a))
@@ -93,6 +142,10 @@ def main():
             if (m.get("date"), m.get("time")) != (ds, ts):
                 log.append(f"time {m['id']}: {m.get('date')} {m.get('time')} -> {ds} {ts}")
                 m["date"], m["time"] = ds, ts
+        elif am.get("matchDateUtc") and m.get("hs") is None:
+            ds = datetime.fromisoformat(am["matchDateUtc"].replace("Z", "+00:00")).astimezone(RIYADH).strftime("%Y-%m-%d")
+            if m.get("date") != ds:
+                new_dates.append((m, ds))
         if am.get("status") == "FINISHED":
             hs, as_ = am.get("providerHomeScore"), am.get("providerAwayScore")
             if hs is None:
@@ -100,6 +153,14 @@ def main():
             if hs is not None and as_ is not None and (m.get("hs"), m.get("as")) != (hs, as_):
                 log.append(f"result {m['id']}: {hs}-{as_}")
                 m["hs"], m["as"] = int(hs), int(as_)
+
+    if len(new_dates) <= MAX_NEW_DATES:
+        for m, ds in new_dates:
+            log.append(f"date {m['id']}: {m.get('date')} -> {ds} (time not announced)")
+            m["date"] = ds  # the stored time stays until SPL announces one
+    else:
+        print(f"{len(new_dates)} date-only changes at once, looks like placeholder data; ignored:",
+              ", ".join(f"{m['id']} {ds}" for m, ds in new_dates[:40]))
 
     # 2. Goalscorers (EN + AR) for played matches that are missing them or finished in the last 4 days
     for am in api_matches:
@@ -131,6 +192,11 @@ def main():
                         log.append(f"scorers {m['id']} {f}")
                         m[f] = val
         time.sleep(0.3)
+
+    # Matches being played right now
+    for am in api_matches:
+        if am.get("_m") and set_live(am["_m"], am, now):
+            log.append(f"live {am['_m']['id']}")
 
     # 3. League table (official SPL standings)
     try:
