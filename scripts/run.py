@@ -5,7 +5,7 @@ Every run does one full update (update_data.py) and publishes it. If a match kic
 in the last 4 hours (or kicks off within 5 minutes) and has no result yet, the run stays
 on and checks SPL every 30 seconds. As soon as SPL marks the match finished, it pulls the
 score and goalscorers and publishes them straight away, then keeps watching any other
-live match.
+live match. Until then every goal is published as the match's "live" score (Full time graphic only).
 
 GitHub's timer can't be trusted: it is set to 10 minutes but has left gaps of up to 14
 hours (on 31 Dec 2026 nothing ran between 11:24 and 18:45 Riyadh time, so full time was
@@ -87,23 +87,34 @@ def live_targets():
 _md = {}
 
 
-def finished_pairs(mws):
-    """(home, away) pairs SPL marks finished, for the given matchweeks (one request per matchweek)."""
+def spl_matches(mws):
+    """{(home, away): SPL match} for the given matchweeks (one request per matchweek)."""
     if not _md:
         for md in U.get("/matchdays")["matchdays"]:
             try:
                 _md[int(str(md.get("name", "")).split()[-1])] = md["matchSetId"]
             except Exception:
                 pass
-    done = set()
+    out = {}
     for mw in mws:
         sid = _md.get(mw)
         if not sid:
             continue
         for am in U.get("/matches?matchDayId=" + urllib.parse.quote(sid, safe="")).get("matches") or []:
-            if am.get("status") == "FINISHED":
-                done.add((U.tid(am.get("home")), U.tid(am.get("away"))))
-    return done
+            out[(U.tid(am.get("home")), U.tid(am.get("away")))] = am
+    return out
+
+
+def update_live(spl):
+    """Publish the score so far when a goal goes in (or a match kicks off)."""
+    d = json.load(open(U.PATH, encoding="utf-8"))
+    changed = [m for m in d["matches"] if (m["home"], m["away"]) in spl and U.set_live(m, spl[(m["home"], m["away"])], now())]
+    if changed:
+        note = ", ".join(f"{m['id']} {m['live']['hs']}-{m['live']['as']}" if m.get("live") else m["id"] for m in changed)
+        d["sync"] = {"at": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "note": f"live: {note} (auto)"}
+        json.dump(d, open(U.PATH, "w", encoding="utf-8"), ensure_ascii=False)
+        print("Live:", note)
+        publish()
 
 
 def main():
@@ -127,10 +138,11 @@ def main():
             continue
         names = ", ".join(f"{m['home']}-{m['away']}" for m in targets)
         try:
-            done = finished_pairs({m["mw"] for m in targets})
+            spl = spl_matches({m["mw"] for m in targets})
         except Exception as e:
             print("status check failed:", e)
-            done = set()
+            spl = {}
+        done = {p for p, am in spl.items() if am.get("status") == "FINISHED"}
         hit = [m for m in targets if (m["home"], m["away"]) in done]
         if hit:
             print("Full time:", ", ".join(f"{m['home']}-{m['away']}" for m in hit))
@@ -141,6 +153,10 @@ def main():
                 time.sleep(90)  # result not in the feed yet; try again shortly
         else:
             print(now().strftime("%H:%M"), "watching:", names)
+            try:
+                update_live(spl)
+            except Exception as e:
+                print("live score failed:", e)
             time.sleep(30)
     print("Time limit reached")
 
