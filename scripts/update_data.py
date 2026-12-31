@@ -13,6 +13,7 @@ SEASON = "spl::Football_Season::3677a75aaa514e43b2840e7fa367c91d"
 BASE = "https://api-sdp.spl.com.sa/v1/spl/football/seasons/" + urllib.parse.quote(SEASON, safe="")
 PATH = "data/league.json"
 RIYADH = timezone(timedelta(hours=3))
+MAX_NEW_DATES = 18  # two matchweeks; more date-only changes than this in one go are not believed
 
 # SPL team short names / acronyms -> studio ids
 NAME = {"al khaleej": "kha", "al hazem": "haz", "al riyadh": "riy", "al qadsiah": "qad", "al nassr": "nas",
@@ -81,6 +82,7 @@ def main():
     for md in mds:
         res = get("/matches?matchDayId=" + urllib.parse.quote(md["matchSetId"], safe=""))
         api_matches += res.get("matches") or []
+    new_dates = []  # new date from SPL, kick-off time not announced yet
     for am in api_matches:
         h, a = tid(am.get("home")), tid(am.get("away"))
         m = by_pair.get((h, a))
@@ -93,6 +95,10 @@ def main():
             if (m.get("date"), m.get("time")) != (ds, ts):
                 log.append(f"time {m['id']}: {m.get('date')} {m.get('time')} -> {ds} {ts}")
                 m["date"], m["time"] = ds, ts
+        elif am.get("matchDateUtc") and m.get("hs") is None:
+            ds = datetime.fromisoformat(am["matchDateUtc"].replace("Z", "+00:00")).astimezone(RIYADH).strftime("%Y-%m-%d")
+            if m.get("date") != ds:
+                new_dates.append((m, ds))
         if am.get("status") == "FINISHED":
             hs, as_ = am.get("providerHomeScore"), am.get("providerAwayScore")
             if hs is None:
@@ -100,6 +106,14 @@ def main():
             if hs is not None and as_ is not None and (m.get("hs"), m.get("as")) != (hs, as_):
                 log.append(f"result {m['id']}: {hs}-{as_}")
                 m["hs"], m["as"] = int(hs), int(as_)
+
+    if len(new_dates) <= MAX_NEW_DATES:
+        for m, ds in new_dates:
+            log.append(f"date {m['id']}: {m.get('date')} -> {ds} (time not announced)")
+            m["date"] = ds  # the stored time stays until SPL announces one
+    else:
+        print(f"{len(new_dates)} date-only changes at once, looks like placeholder data; ignored:",
+              ", ".join(f"{m['id']} {ds}" for m, ds in new_dates[:40]))
 
     # 2. Goalscorers (EN + AR) for played matches that are missing them or finished in the last 4 days
     for am in api_matches:
