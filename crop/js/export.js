@@ -1,6 +1,6 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect, FADE, flows } from './core.js?v=1798118368';
-import { prepare, drawGraphics } from './graphics.js?v=1798118368';
+import { FORMATS, cropRect, FADE, flows } from './core.js?v=1798734562';
+import { prepare, drawGraphics } from './graphics.js?v=1798734562';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
 // The RSL bug: one full-size transparent PNG per format, already in the right place.
@@ -8,6 +8,13 @@ const bugs = {};
 export function loadBug(fmt) {
   if (!bugs[fmt]) bugs[fmt] = (async () => { const r = await fetch(new URL(`../bugs/${fmt}.png?v=1`, import.meta.url)); if (!r.ok) throw new Error('The bug image could not be loaded. Check the connection and try again.'); return createImageBitmap(await r.blob()); })().catch(e => { delete bugs[fmt]; throw e; });
   return bugs[fmt];
+}
+
+// Some graphics cards hand a picture over before it is complete: blocks of 8 x 4 pixels are still black. Counts the blocks that are pure black.
+function blackBlocks(d, w, h) {
+  const p = new Uint32Array(d.buffer, d.byteOffset, w * h); let n = 0;
+  for (let y = 0; y + 3 < h; y += 4) for (let i = y * w, end = i + w - 7; i < end; i += 8) if (!(p[i] & 0xffffff) && !(p[i + 7] & 0xffffff) && !(p[i + 3 * w] & 0xffffff) && !(p[i + 3 * w + 7] & 0xffffff)) n++;
+  return n;
 }
 
 async function openVideo(MB, { file, name, framing }) {
@@ -28,9 +35,9 @@ export async function exportEdit({ videos, clips, gfx = [], fmt, bug, onProgress
   for (const c of ['avc', 'hevc', 'vp9']) if (await MB.canEncodeVideo(c, { width: F.w, height: F.h, bitrate })) { codec = c; break; }
   if (!codec) throw new Error('This browser cannot create video files. Use Google Chrome on a computer.');
   const target = new MB.BufferTarget(), output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
-  const cv = new OffscreenCanvas(F.w, F.h), ctx = cv.getContext('2d', { alpha: false });
-  ctx.imageSmoothingQuality = 'high';
-  const vs = new MB.CanvasSource(cv, { codec, bitrate, keyFrameInterval: 2 });
+  const canvas = o => { const c = new OffscreenCanvas(F.w, F.h).getContext('2d', { alpha: false, ...o }); c.imageSmoothingQuality = 'high'; return c; };
+  const ctx = canvas(); let safe = null, black = 0;
+  const vs = new MB.VideoSampleSource({ codec, bitrate, keyFrameInterval: 2 });
   output.addVideoTrack(vs);
   // Sound: one track. Videos recorded with another sample rate or channel count are converted to match.
   const sounds = all.map(v => v.at).filter(Boolean), alike = sounds.every(a => a.sampleRate === sounds[0].sampleRate && a.numberOfChannels === sounds[0].numberOfChannels);
@@ -52,12 +59,15 @@ export async function exportEdit({ videos, clips, gfx = [], fmt, bug, onProgress
             const dur = Math.min(s.duration || 1 / own, c.out - src);
             if (mixed ? n / fps >= t + dur - 1e-6 : dur < 0.25 / own || t <= last) continue; // sliver of a frame at a join
             const r = cropRect(W, H, fmt, framing.at(fmt, src));
-            s.draw(ctx, r.x, r.y, r.w, r.h, 0, 0, F.w, F.h);
-            const still = gfx.some(g => t < g.at + g.dur && t + dur > g.at) && mixed && dur > 1.5 / fps ? await createImageBitmap(cv) : null; // this picture is shown for several frames, the graphics move on every one
-            const top = at => { if (gfx.length) drawGraphics(ctx, gfx, fmt, F.w, F.h, at); if (mark) ctx.drawImage(mark, 0, 0, F.w, F.h); };
-            if (!still) top(t);
-            if (mixed) { for (; n / fps < t + dur - 1e-6; n++) { if (still) { ctx.drawImage(still, 0, 0); top(n / fps); } await vs.add(n / fps, 1 / fps); } still && still.close(); } // videos with different frame rates: one steady rate
-            else await vs.add(t, dur);
+            const paint = (c, at) => { s.draw(c, r.x, r.y, r.w, r.h, 0, 0, F.w, F.h); if (gfx.length) drawGraphics(c, gfx, fmt, F.w, F.h, at); if (mark) c.drawImage(mark, 0, 0, F.w, F.h); return c.getImageData(0, 0, F.w, F.h).data; };
+            // The encoder gets the finished pixels, never the canvas itself: reading them waits until the graphics card is done.
+            // If a picture suddenly has more black blocks than the last one, it is drawn again without the graphics card, and that one counts.
+            const add = async (at, len) => {
+              let px = paint(ctx, at), n = blackBlocks(px, F.w, F.h); if (n > black * 1.05 + 4) { safe = safe || canvas({ willReadFrequently: true }); px = paint(safe, at); n = blackBlocks(px, F.w, F.h); } black = n;
+              const q = new MB.VideoSample(px, { format: 'RGBX', codedWidth: F.w, codedHeight: F.h, timestamp: at, duration: len }); try { await vs.add(q); } finally { q.close(); }
+            };
+            if (mixed) for (; n / fps < t + dur - 1e-6; n++) await add(n / fps, 1 / fps); // videos with different frame rates: one steady rate
+            else await add(t, dur);
             last = t; onProgress && onProgress(Math.min(1, t / total));
           } finally { s.close(); }
         }
