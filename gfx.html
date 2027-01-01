@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GFX · SPL Studio</title>
 <meta name="rsl-site" content="1">
-<meta name="rsl-build" content="1798732872">
+<meta name="rsl-build" content="1798748074">
 <meta name="rsl-pass" content="5492dcdcf24546ce707e4c6e370ab4a0736d0defa0cbbf6f66798e57a309c6a1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="assets/spl_icon.png">
@@ -238,7 +238,7 @@ body.team #nav button:not([data-view=studio]):not([data-view=drafts]){display:no
   </nav>
   <div class="langsw" role="group" aria-label="Graphics language"><button data-lang="en">EN</button><button data-lang="ar" lang="ar">عربي</button></div>
   <div id="sync" class="sync"><i></i><span>Starting…</span></div>
-  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 31 Dec 19:01</small>
+  <small id="build" style="font-size:10px;color:var(--mut);letter-spacing:.04em;white-space:nowrap;opacity:.7">Build 31 Dec 23:14</small>
 </header>
 
 <main>
@@ -546,8 +546,12 @@ let DL=null;
 const team=id=>S.teams.find(t=>t.id===id);
 const isPlayed=m=>Number.isFinite(m.hs)&&Number.isFinite(m.as);
 function mwList(){const s=new Set(S.matches.map(m=>m.mw));return [...s].sort((a,b)=>a-b);}
-// Manual kick-off / stadium changes for the graphics (Studio): kept in this browser and in drafts, never written to the league data.
-function withOvr(m){const v=O.fixOvr&&O.fixOvr[m.id];return v?{...m,...v}:m;}
+// Manual changes to kick-offs, stadiums and scorers belong to the design being made: they are saved in its draft only, never in the browser or the league data.
+function clearManual(){O.fixOvr={};O.ftEdit={};}
+// Results always use the official date and time once a match has kicked off, also in drafts: an old hand-set date once left a match out of the day's results.
+function withOvr(m){let v=O.fixOvr&&O.fixOvr[m.id];if(!v)return m;if((v.date||v.time)&&!(TEMPLATES[O.tpl]||{}).fix&&(isPlayed(m)||isLive(m)||new Date((m.date||'')+'T'+(m.time||'23:59')+':00+03:00')<=Date.now())){v={...v};delete v.date;delete v.time;}return{...m,...v};}
+// Matches of this matchweek that a hand-set date has moved to another day
+function movedByHand(mw){return S.matches.filter(m=>m.mw===mw&&withOvr(m).date!==m.date);}
 function mwMatchesRaw(mw){return S.matches.filter(m=>m.mw===mw).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));}
 function mwMatches(mw){return S.matches.filter(m=>m.mw===mw).map(withOvr).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));}
 function lastPlayedMw(){let r=0;S.matches.forEach(m=>{if(isPlayed(m)&&m.mw>r)r=m.mw});return r||(mwList()[0]||1);}
@@ -943,10 +947,9 @@ function groupScorers(L,ar){const out=[],by={};L.forEach(g=>{const k=g.name;if(k
 // Live score: while a match is played, the updater keeps the score so far in m.live. Only the Full time graphic and thumbnail use it.
 const isLive=m=>!isPlayed(m)&&!!m.live&&Number.isFinite(m.live.hs)&&Date.now()-new Date((m.date||'')+'T'+(m.time||'00:00')+':00+03:00')<4*3600e3;
 // Scorers typed by hand stay until that club's scorers change in the data (a new goal).
-const FT_EDIT={};
 function ftView(m){if(!m)return m;const v=isLive(m)?{...m,...m.live,isLive:true}:{...m};
- ['homeScorers','awayScorers','homeScorersAr','awayScorersAr'].forEach(f=>{const e=FT_EDIT[m.id+f];if(e&&e.base===(v[f]||''))v[f]=e.val;});return v;}
-function ftEdit(f,val){const raw=S.matches.find(x=>x.id===O.ftMatch);if(!raw)return;const k=raw.id+f;delete FT_EDIT[k];FT_EDIT[k]={base:ftView(raw)[f]||'',val};scheduleDraw();}
+ ['homeScorers','awayScorers','homeScorersAr','awayScorersAr'].forEach(f=>{const e=(O.ftEdit||{})[m.id+f];if(e&&e.base===(v[f]||''))v[f]=e.val;});return v;}
+function ftEdit(f,val){const raw=S.matches.find(x=>x.id===O.ftMatch);if(!raw)return;const k=raw.id+f;O.ftEdit=O.ftEdit||{};delete O.ftEdit[k];O.ftEdit[k]={base:ftView(raw)[f]||'',val};scheduleDraw();}
 function ftMatch(o){const ms=mwMatches(o.mw),r=[...ms].reverse();return ftView(ms.find(m=>m.id===o.ftMatch)||r.find(isLive)||r.find(isPlayed)||ms[0]);}
 // Score box. dy = how far the box grows upwards for long scorer lists.
 // <=0: the PSD's box (lower when there are few goals). Up to 223: the designer's extended box (6-goal version), positioned by dy.
@@ -1694,6 +1697,8 @@ function renderStudio(){
  if(O.tpl==='cmp')hint='Type the players and stats. Add or remove rows: the box grows or shrinks to fit.';
  if(O.tpl==='gs'){const sc=S.scorers,L=gsSynced(O.gsStat);hint=L.length?`Filled from ${O.gsStat==='cs'?((sc&&sc.csSource)||'fotmob.com'):'spl.com.sa'}${sc&&sc.at?', updated '+new Date(sc.at).toLocaleString():''}. Type over any name or number, or pick another club logo.`:'Type each player\'s name and number and pick their club logo.';}
  if(O.tpl==='ft'){const m=ftMatch(o);hint=m&&m.isLive?'Live score: goals are added by themselves, 2 to 3 minutes after they go in.':m&&!isPlayed(m)?'This match has no result yet; the score appears once it is played.':'Pick the match, then type the scorers. The score comes from the synced results.';}
+ if(TEMPLATES[O.tpl].fix||TEMPLATES[O.tpl].mw||isDay){const mv=movedByHand(o.mw).map(m=>{const n=id=>{const t=team(id);return t?(UI.lang==='ar'?(t.ar||t.en):t.en):'?';};return n(m.home)+' v '+n(m.away)+' ('+m.date+' → '+withOvr(m).date+')';});
+  if(mv.length)hint+=(UI.lang==='ar'?' ⚠️ تاريخ معدّل يدويًا: ':' ⚠️ Date changed by hand: ')+mv.join(', ')+'.';}
  $('#o-hint').textContent=hint;
  renderFT(o);
  scheduleDraw();}
@@ -1926,7 +1931,7 @@ $('#o-hsc').oninput=e=>{if(SITE)return ftEdit('homeScorers'+scF(),e.target.value
 $('#o-asc').oninput=e=>{if(SITE)return ftEdit('awayScorers'+scF(),e.target.value);const m=S.matches.find(x=>x.id===O.ftMatch);if(m){m['awayScorers'+scF()]=e.target.value;scheduleDraw();}};
 $('#o-hsc').onchange=e=>saveScorers('homeScorers'+scF(),e.target.value);
 $('#o-asc').onchange=e=>saveScorers('awayScorers'+scF(),e.target.value);
-$('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(!b)return;O.tpl=b.dataset.tpl;$('#o-title').closest('label').style.display='';O.day='auto';O.title='';$('#o-title').value='';renderStudio();});
+$('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(!b)return;clearManual();O.tpl=b.dataset.tpl;$('#o-title').closest('label').style.display='';O.day='auto';O.title='';$('#o-title').value='';renderStudio();});
 $('#o-mw').onchange=e=>{O.mw=e.target.value;O.day='auto';O.ftMatch='';renderStudio();};
 $('#o-day').onchange=e=>{O.day=e.target.value;renderStudio();};
 $('#o-lang').onchange=e=>setLang(e.target.value,true); // quick switch for this design; the top switch sets the default
@@ -2174,7 +2179,7 @@ const UI_RX=[ // text that carries numbers, dates or names
  [/^(\d+) matches in matchweek (\d+)( \(unplayed matches show their kick-off time\))?\.$/,(m,n,w,u)=>`${n} مباريات في الجولة ${w}${u?' (المباريات التي لم تُلعب تظهر بوقت انطلاقها)':''}.`],
  [/^(\d+) matches on (\w+) (\S+)\. Cards resize to fit the number of matches\.$/,(m,n,d,t)=>`${n} مباريات يوم ${UI_DAYS[d]||d} ${t}. البطاقات تتغير حجمها حسب عدد المباريات.`],
  [/^(\w+) (\d{4}-\d\d-\d\d) · (\d+) matches$/,(m,d,t,n)=>`${UI_DAYS[d]||d} ${t} · ${n} مباريات`],
- [/^(?:Matchweek (\d+)|(\w+) (\d{4}-\d\d-\d\d))\. Changes apply to your graphics only and are kept in this browser; the official data isn't changed\.$/,(m,w,d,t)=>`${w?'الجولة '+w:(UI_DAYS[d]||d)+' '+t}. التعديلات تظهر في تصاميمك فقط وتُحفظ في هذا المتصفح؛ البيانات الرسمية لا تتغير.`],
+ [/^(?:Matchweek (\d+)|(\w+) (\d{4}-\d\d-\d\d))\. Changes are for this graphic only\. Save it as a draft to keep them; everything else follows the official data\.$/,(m,w,d,t)=>`${w?'الجولة '+w:(UI_DAYS[d]||d)+' '+t}. التعديلات لهذا التصميم فقط. احفظه كمسودة للاحتفاظ بها؛ كل ما عداه يتبع البيانات الرسمية.`],
  [/^Official SAFF table after matchweek (\d+)\.$/,'جدول الاتحاد الرسمي بعد الجولة $1.'],[/^Table calculated from results up to matchweek (\d+)$/,'الجدول محسوب من النتائج حتى الجولة $1'],
  [/^Player (\d+)$/,'اللاعب $1'],[/^Player (\d+) club$/,'نادي اللاعب $1'],[/^Player (\d+) · corner text \(empty hides it\)$/,'اللاعب $1 · نص الزاوية (فارغ يخفيه)'],
  [/^Photo (\d+)$/,'صورة $1'],[/^Upload photo (\d+)$/,'رفع الصورة $1'],[/^Photo · player (\d+)$/,'صورة · اللاعب $1'],
@@ -2208,13 +2213,12 @@ function setUILang(l){UI.lang=l==='ar'?'ar':'en';uiApply();}
 uiObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:UI_ATTRS});
 
 /* ---- Manual match times & stadiums (graphics only) ---- */
-try{O.fixOvr=JSON.parse(lsGet('rsl-fix-ovr')||'{}')||{};}catch(e){O.fixOvr={};}
-const ovrSave=()=>lsSet('rsl-fix-ovr',JSON.stringify(O.fixOvr||{}));
+clearManual();try{localStorage.removeItem('rsl-fix-ovr');}catch(e){} // older versions kept these changes in the browser for every design
 function ovrBase(m,ar){return {date:m.date||'',time:m.time||'',stad:stadiumOf(m,ar),city:ar?cityAr(m):cityOf(m)};}
 function renderOvr(){const T=TEMPLATES[O.tpl]||{},w=$('#o-ovr-wrap');w.style.display=(T.fix||T.mw||T.day||T.live)?'':'none';$('#o-ovr').checked=!!O.ovrOn;
  const L=$('#o-ovr-list');if(!O.ovrOn){L.innerHTML='';return;}if(L.contains(document.activeElement))return;
  const ar=O.lang==='ar',mw=resolvedMw(),isDay=!!T.day,day=isDay?resolvedDay(mw):null,ms=mwMatchesRaw(mw).filter(m=>!isDay||m.date===day||withOvr(m).date===day),nm=id=>{const t=team(id);return t?(ar?(t.ar||t.en):t.en):'?';};
- L.innerHTML=`<p class="note" style="margin:-4px 0 10px">${isDay?esc(weekday(day)+' '+day):'Matchweek '+mw}. Changes apply to your graphics only and are kept in this browser; the official data isn't changed.</p>`+ms.map(m=>{const v=(O.fixOvr||{})[m.id]||{},b=ovrBase(m,ar),e=withOvr(m),cur=ovrBase(e,ar);
+ L.innerHTML=`<p class="note" style="margin:-4px 0 10px">${isDay?esc(weekday(day)+' '+day):'Matchweek '+mw}. Changes are for this graphic only. Save it as a draft to keep them; everything else follows the official data.</p>`+ms.map(m=>{const v=(O.fixOvr||{})[m.id]||{},b=ovrBase(m,ar),e=withOvr(m),cur=ovrBase(e,ar);
   return `<div class="ovr-row${Object.keys(v).length?' ed':''}" data-id="${esc(m.id)}"><div class="ovr-h"><b>${esc(nm(m.home))} v ${esc(nm(m.away))}</b>${Object.keys(v).length?'<button class="btn" data-reset>Reset</button>':''}</div>
   <div class="row"><input type="date" data-k="date" value="${esc(cur.date)}"><input type="time" data-k="time" value="${esc(cur.time)}"></div>
   <input type="text" data-k="${ar?'stadAr':'stadEn'}" dir="${ar?'rtl':'ltr'}" placeholder="Stadium" value="${esc(cur.stad)}" style="margin-bottom:8px">
@@ -2223,12 +2227,12 @@ function ovrSet(id,k,val){const m=S.matches.find(x=>x.id===id);if(!m)return;cons
  const base={date:b.date,time:b.time,stadEn:ar?null:b.stad,stadAr:ar?b.stad:null,city:ar?null:b.city,cityAr:ar?b.city:null}[k];
  O.fixOvr=O.fixOvr||{};const v=O.fixOvr[id]||{};val=(val||'').trim();
  if(!val||val===base||(k==='stadEn'&&val.toUpperCase()===String(base||'').toUpperCase()))delete v[k];else v[k]=val;
- if(Object.keys(v).length)O.fixOvr[id]=v;else delete O.fixOvr[id];ovrSave();}
+ if(Object.keys(v).length)O.fixOvr[id]=v;else delete O.fixOvr[id];}
 $('#o-ovr').onchange=e=>{O.ovrOn=e.target.checked;renderOvr();};
 $('#o-ovr-list').addEventListener('input',e=>{const i=e.target.closest('[data-k]');if(!i)return;ovrSet(i.closest('.ovr-row').dataset.id,i.dataset.k,i.value);scheduleDraw();});
 $('#o-ovr-list').addEventListener('change',e=>{const i=e.target.closest('[data-k]');if(!i)return;ovrSet(i.closest('.ovr-row').dataset.id,i.dataset.k,i.value);scheduleDraw();
  const row=i.closest('.ovr-row');row.classList.toggle('ed',!!(O.fixOvr||{})[row.dataset.id]);setTimeout(()=>{if(!$('#o-ovr-list').contains(document.activeElement))renderOvr();},0);if(i.dataset.k==='date'){const a=document.activeElement;if(a&&a.blur)a.blur();renderStudio();}});
-$('#o-ovr-list').addEventListener('click',e=>{const r=e.target.closest('[data-reset]');if(!r)return;const id=r.closest('.ovr-row').dataset.id;if(O.fixOvr)delete O.fixOvr[id];ovrSave();
+$('#o-ovr-list').addEventListener('click',e=>{const r=e.target.closest('[data-reset]');if(!r)return;const id=r.closest('.ovr-row').dataset.id;if(O.fixOvr)delete O.fixOvr[id];
  const a=document.activeElement;if(a&&a.blur)a.blur();renderStudio();});
 
 /* ---- Drafts: saved in this browser (IndexedDB), photos included ---- */
@@ -2258,8 +2262,9 @@ function drSaveDlg(){const cur=DR.cur;
   box.querySelector('#dr-new').onclick=()=>go(null);const u=box.querySelector('#dr-upd');if(u)u.onclick=()=>go(cur.id);$('#dr-x').onclick=closeDlg;});}
 async function drOpen(id){const d=await drGet(id);if(!d){toast('Draft not found');return;}if(d.lang&&d.lang!==LANG.pref)setLang(d.lang);
  if(!TEMPLATES[d.tpl]){toast('This draft uses a template that no longer exists');return;}
+ clearManual(); // only this draft's own changes
  for(const k in d.O){const ds=Object.getOwnPropertyDescriptor(O,k);if(ds&&ds.get&&!ds.set)continue;try{O[k]=d.O[k];}catch(e){}}for(const k in PHOTO_MEM)delete PHOTO_MEM[k];Object.assign(PHOTO_MEM,d.photos||{});
- if(d.O&&d.O.fixOvr)ovrSave();DR.cur={id:d.id,name:d.name};closeDlg();show('studio');renderStudio();toast('Opened “'+d.name+'”');}
+ DR.cur={id:d.id,name:d.name};closeDlg();show('studio');renderStudio();toast('Opened “'+d.name+'”');}
 async function drList(){const g=$('#dr-page'),note=$('#dr-note');let list=[];
  try{list=await drAll();}catch(e){note.textContent='This browser doesn\'t allow saving drafts (private browsing can block it).';g.innerHTML='';return;}
  const when=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});};
