@@ -2,11 +2,11 @@
 // A graphic on the timeline: {id, tpl, at, dur, v: {field: value}, size, pos: {fmt: {part: {x, y}}}}. at and dur are timeline seconds.
 // "Of the week" is an intro and one or more name tags, each a graphic of its own. The ones that were added together share `set`.
 // The original is 1080 x 1920; every part is drawn in those pixels and then scaled and placed for the size of the video.
-import { clamp, clipStart } from './core.js?v=1798813985';
-import { M, PLATE } from './graphics-data.js?v=1798813985';
-import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1798813985';
-import * as B from './score.js?v=1798813985';
-import { FULL, LEAST } from './thousand.js?v=1798813985';
+import { clamp, clipStart } from './core.js?v=1798817016';
+import { M, PLATE } from './graphics-data.js?v=1798817016';
+import { drawCounter, forget, IN, SETTLE } from './counter.js?v=1798817016';
+import * as B from './score.js?v=1798817016';
+import { FULL, LEAST } from './thousand.js?v=1798817016';
 
 export const CLUBS = [ // the colour behind the badge, same as in the GFX studio
   ['ahl', 'Al Ahli', '#009753'], ['ett', 'Al Ettifaq', '#056049'], ['fai', 'Al Faisaly', '#812726'], ['fat', 'Al Fateh', '#0025FF'], ['fay', 'Al Fayha', '#E87400'], ['haz', 'Al Hazem', '#FDBC00'],
@@ -75,7 +75,7 @@ function nameWidth(name) { ruler = ruler || new OffscreenCanvas(8, 8).getContext
 const written = new Map();
 function nameArt(name, n, k) { k = Math.max(1, k * 2); // the first n letters. The template uses a slightly lighter cut of the font than ours, so a hair is taken off the edge.
   const key = `${name}|${n}|${k.toFixed(3)}`; if (written.has(key)) return written.get(key);
-  const cv = new OffscreenCanvas(Math.ceil((nameWidth(name) + 40) * k), Math.ceil(150 * k)), c = cv.getContext('2d'), ar = isAr(name), t = ar ? name : name.slice(0, n);
+  const cv = new OffscreenCanvas(Math.ceil((nameWidth(name) + 40) * k), Math.ceil(150 * k)), c = cv.getContext('2d', { willReadFrequently: true }), ar = isAr(name), t = ar ? name : name.slice(0, n);
   c.scale(k, k); c.font = nameFont(); c.letterSpacing = ar ? '0px' : '-1.5px'; c.direction = ar ? 'rtl' : 'ltr'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText(t, 10, 110);
   if (!ar) { c.globalCompositeOperation = 'destination-out'; c.lineWidth = 1.7; c.miterLimit = 3; c.strokeText(t, 10, 110); }
   if (written.size > 80) written.clear(); written.set(key, cv); return cv;
@@ -93,7 +93,7 @@ function tag(ctx, award, v, f, end, k) { // the name tag, f = frame, end = frame
     ctx.save(); ctx.beginPath(); ctx.roundRect(77.9, top, right - 77.9, 144, [29, 26, 26, 0]); ctx.clip();
     const move = right - full, ramp = (c, dx, dy, m) => { const g = c.createLinearGradient(dx + (400 + move) / 1.64, dy - .8 * (400 + move) / 1.64, dx + (740 + move) / 1.64, dy - .8 * (740 + move) / 1.64); for (const [u, q] of PLATE) g.addColorStop((u - 400) / 340, rgb(q, m)); return g; };
     ctx.fillStyle = ramp(ctx, 0, top, 1); ctx.fillRect(77.9, top, right - 77.9, 144);
-    shade = shade || new OffscreenCanvas(400, 288); const c = shade.getContext('2d'), px = 600 + (full - 866.15) / 2; // the league pattern, a little lighter than the plate
+    shade = shade || new OffscreenCanvas(400, 288); const c = shade.getContext('2d', { willReadFrequently: true }), px = 600 + (full - 866.15) / 2; // the league pattern, a little lighter than the plate
     c.setTransform(2, 0, 0, 2, 0, 0); c.globalCompositeOperation = 'copy'; c.fillStyle = ramp(c, -px, 0, 1.3); c.fillRect(0, 0, 200, 144); c.globalCompositeOperation = 'destination-in'; c.drawImage(pic('pattern'), 0, 0, 200, 144);
     ctx.drawImage(shade, px, top, 200, 144);
     const name = tagName(v), n = into && back < HOLD ? Math.ceil(name.length * at(LETTERS, f - 16 - ((award === 'save' ? 1.25 : award === 'goal' ? .25 : 0))) - 1e-6) : name.length;
@@ -228,7 +228,7 @@ export const onAt = (g, t) => t >= g.at && t < endOf(g);
 
 const inks = new Map();
 function badgeSize(img) { // the badges fill their pictures differently: none gets taller or wider than 71 on the scoreboard
-  if (inks.has(img)) return inks.get(img); const n = 90, c = new OffscreenCanvas(n, n).getContext('2d'); c.drawImage(img, 0, 0, n, n); const d = c.getImageData(0, 0, n, n).data; let x0 = n, x1 = 0, y0 = n, y1 = 0;
+  if (inks.has(img)) return inks.get(img); const n = 90, c = new OffscreenCanvas(n, n).getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0, n, n); const d = c.getImageData(0, 0, n, n).data; let x0 = n, x1 = 0, y0 = n, y1 = 0;
   for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 127) { const x = i % n, y = i / n | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
   const q = Math.min(104, 71 * n / Math.max(1, x1 - x0, y1 - y0)); inks.set(img, q); return q;
 }

@@ -1,8 +1,8 @@
 // The ball finder (RF-DETR Nano), running on this computer's graphics card. Looks at pieces of the picture sent by the scan workers,
 // and works out the path to follow once everything has been seen.
 import * as ort from './vendor/ort/ort.webgpu.bundle.min.mjs';
-import { grassAt } from './motion.js?v=1798813985';
-import { findTargets } from './core.js?v=1798813985';
+import { grassAt } from './motion.js?v=1798817016';
+import { findTargets } from './core.js?v=1798817016';
 ort.env.wasm.wasmPaths = new URL('./vendor/ort/', import.meta.url).href;
 ort.env.wasm.numThreads = 1;
 ort.env.logLevel = 'error';
@@ -67,7 +67,9 @@ async function pump() {
   while (queue.length) {
     const { port, run, t, jobs, small } = queue.shift(); let r = null;
     if (!dead) try {
-      r = await lookAt(jobs);
+      try { r = await lookAt(jobs); } catch (e) { // the graphics card gave up in the middle (sleep, driver restart, too little memory): go on with the processor
+        if (kind === 'cpu') throw e; console.warn(e); await start('full', 'wasm'); postMessage({ type: 'ready', kind }); r = await lookAt(jobs);
+      }
       const d = new Uint8ClampedArray(small); r.balls.forEach(b => { b.grass = grassAt(d, b.x, b.y); });
     } catch (e) { dead = true; r = null; postMessage({ type: 'failed', message: String(e && e.message || e) }); }
     postMessage({ type: 'seen', run, t, ok: !!r, ...(r || { balls: [], people: [] }) }); port.postMessage(1);

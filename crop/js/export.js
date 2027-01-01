@@ -1,6 +1,7 @@
 // Renders the edit: every kept frame is cropped to the camera path and encoded on this computer.
-import { FORMATS, cropRect, FADE, flows } from './core.js?v=1798813985';
-import { prepare, drawGraphics } from './graphics.js?v=1798813985';
+import { FORMATS, cropRect, FADE, flows } from './core.js?v=1798817016';
+import { reader } from './reader.js?v=1798817016';
+import { prepare, drawGraphics } from './graphics.js?v=1798817016';
 const load = () => import('./vendor/mediabunny.min.mjs');
 
 // The RSL bug: one full-size transparent PNG per format, already in the right place.
@@ -10,21 +11,23 @@ export function loadBug(fmt) {
   return bugs[fmt];
 }
 
-// Black blocks of 8 x 4 pixels have been seen in single frames of finished videos, left behind by a graphics card. So no graphics card takes part in
-// reading and drawing the pictures, and while the video is written, every frame of it is read back and compared with what was drawn.
-function darkBlocks(w, h, dark) { // for every block: are all four of its corners dark?
+// Graphics cards differ from computer to computer, and some leave black blocks of 8 x 4 pixels in single frames of a finished video. So no graphics card takes
+// part in an export: reading, drawing and writing are all done by the processor, the same way on every computer. Only where a browser cannot write without one
+// (not Chrome or Edge on a computer), every finished frame is read back and compared with what was drawn.
+function tones(w, h, light) { // brightness of every block, from its four corners
   const C = w >> 3, R = h >> 2, out = new Uint8Array(C * R);
-  for (let r = 0, k = 0; r < R; r++) for (let c = 0, i = r * 4 * w; c < C; c++, k++, i += 8) if (dark(i) && dark(i + 7) && dark(i + 3 * w) && dark(i + 3 * w + 7)) out[k] = 1;
+  for (let r = 0, k = 0; r < R; r++) for (let c = 0, i = r * 4 * w; c < C; c++, k++, i += 8) out[k] = (light(i) + light(i + 7) + light(i + 3 * w) + light(i + 3 * w + 7)) / 4;
   return out;
 }
-const darkIn = (d, w, h) => darkBlocks(w, h, i => d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2] < 84);
-function proofreader() { // packets in, `bad` = how many frames have black blocks that were not drawn
-  const drawn = new Map(); let dec = null, line = Promise.resolve(), off = false; const P = { bad: 0, seen: 0, expect: (t, blocks) => drawn.set(Math.round(t * 1e4), blocks) };
+const tonesOf = (d, w, h) => tones(w, h, i => 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]);
+const spoiled = (was, is) => Math.abs(was - is) > 48 || (is < 5 && was > 24); // for every block: another picture than the one that was drawn
+function proofreader() { // packets in, `bad` = how many frames came out damaged, `sure()` = every frame could be checked
+  const drawn = new Map(); let dec = null, line = Promise.resolve(), off = false; const P = { bad: 0, sure: () => !off && !drawn.size, expect: (t, blocks) => { if (!off) drawn.set(Math.round(t * 1e4), blocks); } };
   async function look(f) {
     try {
-      const w = f.codedWidth, h = f.codedHeight, buf = new Uint8Array(f.allocationSize()), [y] = await f.copyTo(buf), W = f.visibleRect.width, H = f.visibleRect.height, lim = f.colorSpace && f.colorSpace.fullRange ? 5 : 20, d = new Uint8Array(W * H);
+      const w = f.codedWidth, h = f.codedHeight, buf = new Uint8Array(f.allocationSize()), [y] = await f.copyTo(buf), W = f.visibleRect.width, H = f.visibleRect.height, wide = f.colorSpace && f.colorSpace.fullRange, d = new Uint8Array(W * H);
       if (!/^(I420|NV12)/.test(f.format || '') || !w || !h) { off = true; return; } for (let r = 0; r < H; r++) d.set(buf.subarray(y.offset + r * y.stride, y.offset + r * y.stride + W), r * W);
-      const key = Math.round(f.timestamp / 100), had = drawn.get(key); drawn.delete(key); if (!had) return; let n = 0; darkBlocks(W, H, i => d[i] <= lim).forEach((v, k) => { if (v && !had[k]) n++; }); P.seen++; if (n > 3) P.bad++;
+      const key = Math.round(f.timestamp / 100), had = drawn.get(key); drawn.delete(key); if (!had) return; let n = 0; tones(W, H, i => wide ? d[i] : Math.max(0, Math.min(255, (d[i] - 16) * 255 / 219))).forEach((v, k) => { if (spoiled(had[k], v)) n++; }); if (n > 3) P.bad++;
     } catch (e) { off = true; } finally { f.close(); }
   }
   P.packet = (packet, meta) => {
@@ -45,29 +48,27 @@ async function openVideo(MB, { file, name, framing }) {
   const vt = await input.getPrimaryVideoTrack(), at = await input.getPrimaryAudioTrack();
   if (!vt || !await vt.canDecode()) throw new Error(`This browser cannot read “${name}”. Export it from Premiere as H.264 MP4 and try again.`);
   const stats = await vt.computePacketStats(120);
-  // Chrome brings its own H.264 reader. For a few other formats there is only the one of the computer
-  let soft = false; try { soft = (await VideoDecoder.isConfigSupported({ ...await vt.getDecoderConfig(), hardwareAcceleration: 'prefer-software' })).supported; } catch (e) {}
-  return { vt, read: soft ? { hardwareAcceleration: 'prefer-software' } : {}, at: at && await at.canDecode() ? at : null, fps: stats.averagePacketRate || 25, framing };
+  return { vt, read: await reader(vt), at: at && await at.canDecode() ? at : null, fps: stats.averagePacketRate || 25, framing };
 }
 
 // videos: [{file, name, framing}], clips: [{v, in, out}] in timeline order
 export async function exportEdit(o) {
-  const a = await render(o, false); if (!a.bad) return a.blob;
-  console.warn(`Crop & Cut: ${a.bad} frames came out of the graphics card with black blocks. Writing the video again without it.`);
-  return (await render(o, true)).blob;
+  const MB = await load(), F = FORMATS[o.fmt], bitrate = Math.round(18e6 * Math.sqrt(F.w * F.h / (1080 * 1920)));
+  const pick = async (list, how) => { for (const codec of list) if (await MB.canEncodeVideo(codec, { width: F.w, height: F.h, bitrate, ...how })) return { codec, how, bitrate }; return null; };
+  const cpu = { hardwareAcceleration: 'prefer-software' }, plain = await pick(['avc'], cpu); if (plain) return (await render(o, plain)).blob;
+  const card = await pick(['avc', 'hevc', 'vp9'], {}); if (!card) throw new Error('This browser cannot create video files. Use Google Chrome on a computer.');
+  for (let go = 0; go < 2; go++) { const a = await render(o, card); if (!a.bad) { if (!a.sure) console.warn('Crop & Cut: this browser could not check the finished video.'); return a.blob; } console.warn(`Crop & Cut: the graphics card damaged ${a.bad} frames. Writing the video again.`); }
+  const last = await pick(['vp9'], cpu); if (last) return (await render(o, last)).blob;
+  throw new Error('The graphics card of this device damages the video. Open this page in Google Chrome on a computer and export again.');
 }
-async function render({ videos, clips, gfx = [], fmt, bug, onProgress, isCancelled }, plain) { // plain: the graphics card does not write the video either
-  const MB = await load(), F = FORMATS[fmt], mark = bug ? await loadBug(fmt) : null; if (gfx.length) await prepare(gfx);
+async function render({ videos, clips, gfx = [], fmt, bug, onProgress, isCancelled }, { codec, how, bitrate }) { // how: with or without the graphics card
+  const plain = !!how.hardwareAcceleration, MB = await load(), F = FORMATS[fmt], mark = bug ? await loadBug(fmt) : null; if (gfx.length) await prepare(gfx);
   const V = []; for (const c of clips) if (!V[c.v]) V[c.v] = await openVideo(MB, videos[c.v]);
   const all = V.filter(Boolean), fps = Math.max(...all.map(v => v.fps)), mixed = all.some(v => Math.abs(v.fps - fps) > 0.5);
-  const bitrate = Math.round(18e6 * Math.sqrt(F.w * F.h / (1080 * 1920)));
-  let codec = null;
-  for (const c of ['avc', 'hevc', 'vp9']) if (await MB.canEncodeVideo(c, { width: F.w, height: F.h, bitrate })) { codec = c; break; }
-  if (!codec) throw new Error('This browser cannot create video files. Use Google Chrome on a computer.');
   const target = new MB.BufferTarget(), output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
   const canvas = o => { const c = new OffscreenCanvas(F.w, F.h).getContext('2d', { alpha: false, ...o }); c.imageSmoothingQuality = 'high'; return c; };
   const ctx = canvas({ willReadFrequently: true }), check = proofreader(); // such a canvas lives in the computer's own memory
-  const vs = new MB.VideoSampleSource({ codec, bitrate, keyFrameInterval: 2, ...(plain ? { hardwareAcceleration: 'prefer-software' } : {}), onEncodedPacket: (q, meta) => { if (!plain) check.packet(q, meta); } });
+  const vs = new MB.VideoSampleSource({ codec, bitrate, keyFrameInterval: 2, ...how, onEncodedPacket: (q, meta) => { if (!plain) check.packet(q, meta); } });
   output.addVideoTrack(vs);
   // Sound: one track. Videos recorded with another sample rate or channel count are converted to match.
   const sounds = all.map(v => v.at).filter(Boolean), alike = sounds.every(a => a.sampleRate === sounds[0].sampleRate && a.numberOfChannels === sounds[0].numberOfChannels);
@@ -75,7 +76,7 @@ async function render({ videos, clips, gfx = [], fmt, bug, onProgress, isCancell
   let as = null;
   if (sounds.length) for (const c of ['aac', 'opus']) if (await MB.canEncodeAudio(c, { numberOfChannels: ch, sampleRate: sr, bitrate: 192e3 })) { as = new MB.AudioBufferSource({ codec: c, bitrate: 192e3 }); output.addAudioTrack(as); break; }
   const total = clips.reduce((s, c) => s + c.out - c.in, 0);
-  output.setMetadataTags({ comment: `Crop & Cut ${new URL(import.meta.url).searchParams.get('v') || ''}${plain ? ' plain' : ''}` }); // tells which version of the site made a file
+  output.setMetadataTags({ comment: `Crop & Cut ${new URL(import.meta.url).searchParams.get('v') || ''}${plain ? '' : ' card'}` }); // tells which version of the site made a file
   await output.start();
   const stop = () => { if (isCancelled && isCancelled()) throw Object.assign(new Error('Cancelled'), { cancelled: true }); };
   try {
@@ -93,7 +94,7 @@ async function render({ videos, clips, gfx = [], fmt, bug, onProgress, isCancell
             const paint = (c, at) => { s.draw(c, r.x, r.y, r.w, r.h, 0, 0, F.w, F.h); if (gfx.length) drawGraphics(c, gfx, fmt, F.w, F.h, at); if (mark) c.drawImage(mark, 0, 0, F.w, F.h); return c.getImageData(0, 0, F.w, F.h).data; };
             const add = async (at, len) => { // the encoder gets the finished pixels, never the canvas itself
               const px = paint(ctx, at), q = new MB.VideoSample(px, { format: 'RGBX', codedWidth: F.w, codedHeight: F.h, timestamp: at, duration: len });
-              if (!plain) { check.expect(at, darkIn(px, F.w, F.h)); await check.wait(); } try { await vs.add(q); } finally { q.close(); }
+              if (!plain) { check.expect(at, tonesOf(px, F.w, F.h)); await check.wait(); } try { await vs.add(q); } finally { q.close(); }
             };
             if (mixed) for (; n / fps < t + dur - 1e-6; n++) await add(n / fps, 1 / fps); // videos with different frame rates: one steady rate
             else await add(t, dur);
@@ -165,5 +166,5 @@ async function render({ videos, clips, gfx = [], fmt, bug, onProgress, isCancell
     await Promise.all([video(), audio()]);
     await output.finalize(); await check.end();
   } catch (e) { check.close(); try { await output.cancel(); } catch (_) {} throw e; }
-  return { blob: new Blob([target.buffer], { type: 'video/mp4' }), bad: check.bad, seen: check.seen };
+  return { blob: new Blob([target.buffer], { type: 'video/mp4' }), bad: check.bad, sure: plain || check.sure() };
 }
