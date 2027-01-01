@@ -1,7 +1,8 @@
 // Goal 1000: the counter bursts open and fills the whole picture, 1000 slams in digit by digit, and everything goes back into the box.
 // d = frames (25 a second) after the ball went in. The build-up is drawn by the counter itself, this is what comes from BURST on.
-import { clamp } from './core.js?v=1798817016';
-import { adv, box, ease, NAVY, numFont, soft, wave, wideOf } from './counter.js?v=1798817016';
+import { OWN } from './reader.js?v=1798817509';
+import { clamp } from './core.js?v=1798817509';
+import { adv, box, ease, NAVY, numFont, soft, wave, wideOf } from './counter.js?v=1798817509';
 
 export const BURST = 26, BACK = 15, LEAST = 92, FULL = 124; // frames: the box bursts, the way back into the box, and the room the whole thing needs, at least and at best
 export const holdOf = room => clamp(room - BACK - 6, LEAST - BACK - 6, FULL - BACK - 6); // when it starts to go back
@@ -10,13 +11,13 @@ const mix = (a, b, t) => a + (b - a) * t, inOut = x => { x = clamp(x, 0, 1); ret
 
 let art = null, artOf = null; // the big cut-out, running out into nothing below the shoulders
 function cutout(face) {
-  if (artOf === face) return art; const cv = new OffscreenCanvas(face.width, face.height), c = cv.getContext('2d', { willReadFrequently: true }), h = face.height; c.drawImage(face, 0, 0);
+  if (artOf === face) return art; const cv = new OffscreenCanvas(face.width, face.height), c = cv.getContext('2d', OWN), h = face.height; c.drawImage(face, 0, 0);
   c.globalCompositeOperation = 'destination-out'; const g = c.createLinearGradient(0, h * .57, 0, h * .71); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, h * .57, h, h * .43);
   artOf = face; return art = cv;
 }
 let strip = null; // one row of outlined 1000s, for the background
 function row() {
-  if (strip) return strip; const w = 4 * (adv(0) * 3 + adv(1) + 46), cv = new OffscreenCanvas(Math.ceil(w), 130), c = cv.getContext('2d', { willReadFrequently: true }); c.font = numFont(114); c.strokeStyle = '#f5b700'; c.lineWidth = 2.5; c.textBaseline = 'alphabetic';
+  if (strip) return strip; const w = 4 * (adv(0) * 3 + adv(1) + 46), cv = new OffscreenCanvas(Math.ceil(w), 130), c = cv.getContext('2d', OWN); c.font = numFont(114); c.strokeStyle = '#f5b700'; c.lineWidth = 2.5; c.textBaseline = 'alphabetic';
   for (let i = -1; i < 5; i++) c.strokeText('1000', i * w / 4 + 20, 108); return strip = cv;
 }
 

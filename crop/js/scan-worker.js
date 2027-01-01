@@ -1,11 +1,11 @@
 // Reads one stretch of the video on this computer: scene cuts, timeline thumbnails, camera movement and ball-like spots,
 // 25 times a second. Eight times a second it also cuts out the pieces of the picture that the ball finder looks at.
 import * as MB from './vendor/mediabunny.min.mjs';
-import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1798817016';
-import { SW, SH, findSpots } from './spots.js?v=1798817016';
-import { findGoals } from './goal.js?v=1798817016';
-import { reader } from './reader.js?v=1798817016';
-import { plate, findMovers } from './movers.js?v=1798817016';
+import { MW, MH, toGray, pyramid, estimateMotion, grassAt } from './motion.js?v=1798817509';
+import { SW, SH, findSpots } from './spots.js?v=1798817509';
+import { findGoals } from './goal.js?v=1798817509';
+import { reader, OWN } from './reader.js?v=1798817509';
+import { plate, findMovers } from './movers.js?v=1798817509';
 
 const GRID = 0.04, LOOK = 3, SIZE = 384, CW = 64, CH = 36, LEAD = 0.4;
 const canvas = (w, h) => { const c = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true, alpha: false }); c.imageSmoothingQuality = 'medium'; return c; };
@@ -51,7 +51,7 @@ self.onmessage = async ({ data: { file, from, to, every, look, port } }) => {
   try {
     const input = new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS }), vt = await input.getPrimaryVideoTrack();
     if (!vt || !await vt.canDecode()) throw new Error('This browser cannot read the video. Export it from Premiere as H.264 MP4 and try again.');
-    const W = vt.displayWidth, H = vt.displayHeight, th = new OffscreenCanvas(160, 90), tc = th.getContext('2d', { willReadFrequently: true });
+    const W = vt.displayWidth, H = vt.displayHeight, th = new OffscreenCanvas(160, 90), tc = th.getContext('2d', OWN);
     let cell = -1, prev = null, pyr = null, avg = 0, calm = null, lastCut = -1, k = 0, n = 0, thumb = Math.ceil(from / every - 1e-6) * every, sent = 0, between = [];
     let late = null, two = null, one = null; // a picture is compared with the one after it too, so its results wait for one picture
     const send = next => { if (late) { if (two && one && next && late.q.cam && next.cam && one.k === two.k + 1) late.q.moves = findMovers(two.plate, one.plate, next.plate, full(late.q.cam), full(next.cam)); postMessage({ type: 'sample', q: late.q }); late = null; } };
