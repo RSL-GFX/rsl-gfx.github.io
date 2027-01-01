@@ -1,8 +1,8 @@
-import * as C from './core.js?v=1798734562';
-import { exportEdit, loadBug } from './export.js?v=1798734562';
-import { track, stop, warmUp } from './tracker.js?v=1798734562';
-import * as G from './graphics.js?v=1798734562';
-import * as D from './drafts.js?v=1798734562';
+import * as C from './core.js?v=1798813985';
+import { exportEdit, loadBug } from './export.js?v=1798813985';
+import { track, stop, warmUp } from './tracker.js?v=1798813985';
+import * as G from './graphics.js?v=1798813985';
+import * as D from './drafts.js?v=1798813985';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -15,10 +15,12 @@ let bugOn = ls.get('crop-bug') !== '0', bugImg = null;
 let pos = 0, playing = false; // playhead, in timeline seconds
 
 // ---------- newest version (GitHub caches pages ~10 min) + password gate, same as Captions ----------
-(async () => { try {
+let newer = false; // a newer version of the site came out while this page was open
+const lookNew = async () => { try {
   const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/name="spl-build" content="([^"]+)"/);
-  if (m && m[1] !== BUILD && !S && !taking && sessionStorage.getItem('crop-reloaded') !== m[1]) { sessionStorage.setItem('crop-reloaded', m[1]); location.replace(location.pathname + '?v=' + m[1]); }
-} catch (e) {} })();
+  if (m && m[1] !== BUILD) newer = true; if (newer && !S && !taking && sessionStorage.getItem('crop-reloaded') !== m[1]) { sessionStorage.setItem('crop-reloaded', m[1]); location.replace(location.pathname + '?v=' + m[1]); }
+} catch (e) {} };
+lookNew(); addEventListener('visibilitychange', () => { if (!document.hidden) lookNew(); });
 async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 (function gate() {
   const H = document.querySelector('meta[name="rsl-pass"]').content;
@@ -29,7 +31,7 @@ async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new Text
   g.querySelector('form').onsubmit = async e => { e.preventDefault(); const v = inp.value.trim().replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0); if (await sha(v) === H) { ls.set('rsl-pass', H); g.remove(); warmUp(); } else { g.querySelector('p').textContent = 'Wrong password'; inp.select(); } };
 })();
 
-function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2800); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', Math.max(2800, t.length * 70)); }
 let now = 'start';
 function view(v) { now = v; document.body.classList.toggle('editing', v === 'ed'); for (const k of ['start', 'ed', 'drafts']) $('#' + k).style.display = k === v ? 'block' : 'none'; $('#draftsBtn').textContent = v === 'drafts' ? (S ? 'Back to the video' : 'Close drafts') : 'Drafts'; }
 if (!('VideoEncoder' in window)) $('#warn').textContent = 'This browser cannot create videos. Open this page in Google Chrome on a computer.';
@@ -445,12 +447,12 @@ async function download(list) {
   if (!S || exporting || waiting()) return; pause(); exporting = true; cancelExport = false;
   const lock = ['#dl', '#dlAll', '#newBtn', '#addTile', '#left', '#right', '#saveBtn', '#draftsBtn', '#split', '#del', '#undo', '#play', '#delKey']; lock.forEach(s => $(s).disabled = true); $('#stopDl').hidden = false;
   try {
-    for (const f of list) {
+    lookNew(); for (const f of list) {
       const L = C.FORMATS[f].label;
       const blob = await exportEdit({ videos: S.videos, clips: S.clips, gfx: S.gfx, fmt: f, bug: bugOn, isCancelled: () => cancelExport, onProgress: p => { $('#dl').textContent = `Rendering ${L} ${Math.round(p * 100)}%`; } });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${S.name.replace(/[\\/:*?"<>|]+/g, '-')}_${f}.mp4`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
-    toast(list.length > 1 ? 'All sizes are in your Downloads' : 'The video is in your Downloads');
+    toast((list.length > 1 ? 'All sizes are in your Downloads' : 'The video is in your Downloads') + (newer ? '. This page is an old version: save a draft and refresh it' : ''));
   } catch (e) { if (e.cancelled) toast('Export cancelled'); else { console.error(e); toast('Export failed: ' + (e.message || e)); } }
   finally { exporting = false; lock.forEach(s => $(s).disabled = false); lockDl(); $('#stopDl').hidden = true; setFmt(fmt); renderTimeline(); }
 }
